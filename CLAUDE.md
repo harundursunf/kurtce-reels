@@ -1,0 +1,204 @@
+# Kürtçe Reels · paranormal dizi
+
+Instagram'da **Kürtçe**, bölümlü, cinli-perili hikâyeler: cinayet, sorgu, her bölüm sonunda bir sonrakini merak ettiren kanca.
+Türkçede bu tür çok, Kürtçede boşluk var. Kullanıcı Türkçe konuşur; video metinleri Kürtçe, notlar ve dokümanlar Türkçe.
+
+## Altyapı
+`C:\reelsvideo`daki Türkçe Reels altyapısının (Remotion + Gemini TTS + numpy müzik/efekt) mantığı burada yeniden kurulur;
+`C:\reelsvideo`ya dokunulmaz. Nasıl çalıştığı: `notlar/01-turkce-altyapi-nasil-yapiliyor.md`. `node_modules` oradan kopyalandı (Remotion 4.0.535).
+
+## Kararlar
+- **Stil: 3 · Renkli 2D animasyon** (kullanıcı seçti, 2026-12-05). Kod `src/stiller/Animasyon.jsx`.
+- **Lehçe: Kurmancî.** Kullanıcı örnek metni okunaklı buldu.
+- **Sayfa antoloji olacak:** her hikâye ayrı bir dizi. **İlk hikâye: *Derzî* (İğne)**, elk/meyreman inancı üstüne.
+  Bu hikâyede "cin mi, insan mı?" belirsizliği yok: elk gerçek; soru "iğneyi kim çekti, neden?".
+  Taslak: `notlar/03-derzi-senaryo-taslak.md`. Folklor kaynağı: `notlar/02-hikaye-arastirmasi.md`.
+- **Kanal: Instagram @hebutunebuu** ("Hebû tune bû" = bir varmış bir yokmuş; kullanıcı açtı). Ad alanı önerisi:
+  "Hebû Tune Bû | Kürtçe Paranormal Hikayeler" (kullanıcı "cin hikayeleri" demek istemedi). Her bölüm anlatıcının "Hebû tune bû…" sözüyle açılır.
+  Sayfada **genel hikâyeler de** paylaşılacak, yalnızca korku değil (2026-12-05); ad alanında "Paranormal" yerine örn. "Kürtçe Hikâyeler" önerildi.
+- **Profil fotoğrafı (kesin, 2026-12-05):** yazı + kilim halkası (ilk turdaki 6): koyu zemin, kırmızı kilim halkası, hilal, "HEBÛ / TUNE BÛ"
+  (Montserrat 900), kırmızı çizgi, "ÇÎROKÊN KURDÎ". Yüklenecek dosya `ciktilar/hebutunebuu-profil.png` (1080×1080). Kod `src/profil/Profil.jsx`
+  → `P6`; öteki denemeler `ciktilar/profil/` (`PP-Hepsi.png` resimli 1–6, `L-Hepsi.png` aynı tarzda 5 çeşit). Yeniden çıkarmak:
+  `node araclar/pp-kareleri.mjs PP-6` (ayrı giriş ve paket, `Root.jsx`'e ve `out/bundle`'a dokunmaz; başka sohbette render sürerken çalıştırma).
+- **Anlatıcı: erkek, normal anlatıcı** (korku filmi sesi değil; yer yer gergin, kilit cümlelerde fısıltı). Nine sesi denendi, beğenilmedi.
+  Erkek denemeleri: `ses-ornekleri/anlatici-A-Charon.wav` (sakin, derin), `-B-Enceladus` (fısıltılı, yakın), `-C-Algenib` (pürüzlü köylü).
+  Araç `araclar/ses-ornek.mjs` (`--bekle N`: dakikada 3 sınırı için). Kullanıcı Gemini kotasını (günde 10) idareli harcamamızı
+  istiyor: istekleri boşa harcama. Ücretliye geçmeyecek. İkinci hesabın anahtarı `c:\KürtçeReels\.gemini-key` dosyasında
+  (2026-12-05 kondu, çalışıyor, `gemini-3.8-flash-tts` erişilebilir); araç önce ona bakar, yoksa `C:\reelsvideo\.gemini-key`.
+  Kalan hak API'den okunamaz: AI Studio'nun kullanım sayfasında görünür. Günlük hak Pasifik gece yarısı (Türkiye 11:00) yenilenir.
+- **Beğenilenler (2026-12-05):** Anlatıcı B (Enceladus) ve nine Sulafat. Öneri: nine = çerçeve (her bölümü "Hebû tune bû…" ile açar,
+  efsane kısmı ve "Dê bidome…"), B = olaylar ve gerilim. Kullanıcı onayı bekleniyor. Hecê'nin sesi nineden belirgin farklı olmalı.
+- Karakter ses denemeleri: `ses-ornekleri/rojin-Leda.wav`, `rojin-Despina.wav`, `bese-Kore.wav`, `hece-Gacrux.wav`.
+- **Altyazı:** Kürtçe büyük, hemen altında küçük Türkçe çeviri (kullanıcı istedi); konuşanın adı küçük renkli hap. Yazı tipi Baloo 2
+  (Fredoka'da kalın konturla î şapkası ĩ gibi görünüyordu). En alta değil, 1170–1500 arasına (1500 altını Instagram örter).
+- Video öncesi kare onayı: `ciktilar/derzi/D1-Kapi.png`, `D1-Tandir.png` (kod `src/derzi/`).
+- Derzî kararları: sorgucu Rojîn (ölen gelinin kız kardeşi), katil kaynana Besê (silahı elk), dönem eski yıllar (telefonsuz köy),
+  finalde iğne Rojîn'de kalır.
+
+## Yazı stili: 2 · SİNEMA (kesin, 2026-12-05)
+Kullanıcı sinemayı seçti; `Derzi1` varsayılanı `yazi = 2`. Sol üstte kırmızı dikey çizgili ince başlık (HEBÛ TUNE BÛ / Derzî — Beşa N /
+@hebutunebuu, Montserrat); altta yarı saydam koyu kutuda satır bir kerede; konuşanın adı satır başında pembe; anlatıcı italik; Türkçe
+çeviri altında daha açık kutuda, italik. Yeni bölümler bu stille yapılır. Yayın dosyası: `ciktilar/derzi-01-yayin.mp4`.
+
+## Antoloji ilkesi (kullanıcı, 2026-12-05)
+Kullanıcı çok sayıda hikâye paylaşacak: kanal geneli öğeler (profil fotoğrafı, marka, başlık/kapanış dili) tek bir hikâyeye (Derzî)
+dayanmasın; hikâyeye özel olan yalnızca bölümün kendisi ve kapanış kancası.
+
+## Hikâye 2: Dengê Dayikê (Annenin Sesi) · seçildi (2026-12-05) · 3 bölüm × ~2 dk
+Xapxapok inancı (annenin sesiyle çocuğu çağırır, yaklaştıkça uzaklaşır). Ters köşe: tarladan çağıran yaralı gerçek anne, evdeki anne
+yaratık; ipucu "Xapxapok asla yaklaşmaz". Plan `notlar/04-dengedayike-plan.md` (bölümler, kişiler, görünüm, son seçenekleri A/B/C),
+1. bölüm metni `metinler/dengedayike-01-metin.md` (onay bekliyor). Yaz/hasat görünümü, Derzî'den farklı yüzler ve sesler.
+
+## Görsel üretici denemesi (2026-12-05) · REDDEDİLDİ, silindi
+Gemini API ücretsiz hesapta görsel üretmiyor (görsel modelleri 429, kota 0). Yerel Stable Diffusion (OpenVINO, işlemci) kurulup 5 stil
++ derinlikle canlandırma denendi; kullanıcı beğenmedi, model ve örnekler tamamen silindi. Kullanıcı **kodla çizdiğimiz yapıda** kalmak,
+ama daha gerçekçi görünen kod stilleri görmek istiyor (bkz. "Stil denemeleri 2").
+
+## Dengê Dayikê · Beşa 1 "Bang" (2026-12-06, render)
+Senaryo `src/senaryo/dengedayike-01.js`, video `src/dengedayike/Bolum1.jsx` → `DengeDayike-1` (~118 sn) → `ciktilar/dengedayike-01.mp4`.
+Sesler: nine = Sulafat, anlatıcı = Enceladus, Nazê = Achernar, Baran = Zephyr, Dilan = Aoede, Apê Silo = Charon. Nazê'nin uzaktan
+çağrıları (k0, z10, z12, z17, z24) alçak geçiren + yankı (ham `_<id>-ham.wav`). Elle kesim gerekti: nine (Xapxapok kayması), Nazê
+(k0'ın "were"si z7'ye kaymıştı), anlatıcı (kayıtta a2/a3 de vardı, `_atla`). "Dê bidome…" Derzî 1'den. a8 `ku`: "bi tenê".
+Görsel: dört 3B dünya (tarla, ev sabah/akşam, gelî, oda), sahne başına kamera anahtarları (`kam3`), ağız `konusma`, göz kırpma, yürüme.
+Yüzler `src/uc/yuz3.jsx` (biçimli kafa, iris dokulu göz, kapak, kaş, burun, dudak, kulak, deri dokusu). Efekt: `agustos`, `cirk`
+(efekt-derzi.py). Müzik: `--dizi kurdi` (yeni), `--gece 46.88 --donus 100.55 --vurus 77.74 --kapanis 111.46 --ara 78.6`.
+Hak durumu 2026-12-06 gece: `.gemini-key-4` 0, `.gemini-key-3` 1; metin modeli (dinletme) 4. anahtarda doldu.
+
+## Dengê Dayikê görsel stili: 6 · GERÇEK 3D (kullanıcı seçti, 2026-12-05)
+three.js (0.178) ile Remotion içinde. Motor `src/uc/temel.jsx` (`Uc3`: sahne her sekmede bir kez kurulur, her karede `guncelle` +
+çizim; ışık `isiklar`, kamera `kameraYap`, tuval dokuları `lekeli`/`gokDoku`; rastgelelik daima remotion `random`). Karakterler
+`src/uc/kisiler3.jsx` (Baran, Naze, Dilan, Silo; ön yüz +z, `poz`, `yuru`, ağız ve göz kırpma), mekânlar `src/uc/mekanlar3.jsx`
+(tarla: rüzgârda dalgalanan instanced başak; ev + avlu; gelî: kenarı düz kanyon duvarları, derine doğru kararır; gece odası).
+Ana kareler (onay bekliyor) `src/dengedayike/Kareler3.jsx` → `DD-K1..K5`, PNG `ciktilar/dengedayike/` (`DD-Kareler.png`).
+`UstBaslik` artık `hikaye` alır (varsayılan Derzî). Render kare başına ~1,5 sn.
+
+## Stil denemeleri 2 (2026-12-05, "daha gerçekçi" kod stilleri, Dengê Dayikê için seçim bekleniyor)
+Aynı sahne (öğle, buğday tarlası, patikada arkası dönük Baran, uzakta kırmızı yazmalı kadın, kanca yazısı): ortak `src/stiller2/ortak2.jsx`.
+SVG: `src/stiller2/Stiller2.jsx` → G1 Sinematik ışık · G2 Gölgeli 2D · G3 Fırça boyası · G4 Kil · G5 Dokulu manzara. Gerçek 3D:
+`src/stiller2/Uc.jsx` → G6 (three.js 0.178, `npm install three` ile eklendi; WebGL headless Chrome'da yazılımla çalışıyor; kare başına
+~1,5 sn, 2 dk'lık bölüm ≈ 90 dk render). Kareler `ciktilar/stiller2/` (`Stiller2-Hepsi.png`). Yeniden: `node araclar/stil-kareleri.mjs
+G1-Isik G2-Golgeli G3-Boyali G4-Kil G5-Manzara G6-Uc --klasor stiller2 --kare 10`.
+
+## Yeni hikâyeler için ilkeler (kullanıcı, 2026-12-05; Derzî'ye geri dönülmez)
+- **Açılışta kanca:** her bölüm ilk 1–2 sn'de hikâyenin en çarpıcı anı ya da ekranda büyük Kürtçe soru (+ küçük Türkçe) ile açılır;
+  "Hebû tune bû…" kancadan sonra gelir. Sebep: Derzî ilk saatte üç platformda 40 izlenme aldı; yavaş açılış yabancı izleyiciyi kaçırıyor
+  olabilir. Kare kontrolünde ilk kareye ayrıca bakılır.
+- **YouTube geliri (YPP):** YouTube yapay zekâyı yasaklamıyor ama "özgün olmayan içerik" (seri üretim, şablon tekrarı, düşük emek)
+  paradan çıkarılıyor, ihlal tüm kanala yansıyabiliyor. Bu yüzden: her hikâyeye kendi mekânı/karakteri/renkleri/müzik motifi; özgün
+  senaryo + folklor araştırması (açıklamada kaynak); sahne ve kamera çeşitliliği; insan katkısı görünür (öneri: kullanıcının kendi
+  sesiyle kısa giriş ya da hikâyenin kaynağını anlatan bölüm); aynı videoyu kopya halinde çoğaltmamak. Çizgi film olduğu için
+  "gerçekçi sentetik içerik" bildirimi gerekmez.
+- Yayın: Instagram + TikTok + YouTube (Shorts ayrı bölümler, uzun video tek parça film). Küçük resim `ciktilar/youtube/`.
+
+## Derzî 2 "Por" HAZIR (2026-12-05) · sıradaki Derzî 3 (kullanıcı: "çok daha uzun olacak")
+Yayın: `ciktilar/derzi-02-yayin.mp4` (97,5 sn; ses ölçümü temiz; video sesi dinletildi, 22 cümle altyazıyla uyumlu; küçük ağız farkları:
+"tirsiyan→tirsin", "kî→kê", "neynûkên→neynûkê"). Kod `src/derzi/Bolum2.jsx`; **ortak motor `src/derzi/motor.jsx`** (zaman, kamera, ağız,
+sinema altyazısı, ses; vuruşta `ku` = sesin gerçekte söylediği altyazı). 3–4. bölümler motoru kullanır; Bölüm 1 kendi eski kopyasında.
+Yeni sesler: Ferhat = Fenrir, Gulê'nin sesi = Leda (+ yankı, ham `_gule-ham.wav`). Yeni çizimler: `Ferhat`, `Meyreman` (`don`: baş çevirme),
+Rojîn `el: 'uzan'|'lamba'`, Hecê `tesi`/`tesiDus`. "Beşa berê" kareleri `public/derzi/onceki-*.png` (`Derzi-1-Yalin`'den). Kapanış
+`KapanisKanca` artık `sahne: 'el'|'ferhat'` alır. Üçüncü hesap anahtarı `.gemini-key-3` (bugün 7 istek kullanıldı); araçlara
+`--anahtar <dosya>` verilir (ses-dinle'de sona yazılır). Rüzgâr dosyası 200 sn (95 sn'lik eski dosya 97 sn'lik bölümde bitmişti).
+
+## Derzî 4 "Dawî" HAZIR (2026-12-05) · Derzî bitti (4 bölüm)
+Yayın: `ciktilar/derzi-04-yayin.mp4` (174 sn; ses ölçümü temiz; video sesi 4 parçada 3.8 ile dinletildi, 37 cümle altyazıyla uyumlu).
+Son 2 "Döngü" + ders cümlesi 1 ("Heta ku tu nekevî şûna wan, nebêje "ez qet wisa nakim"."). Kod `src/derzi/Bolum4.jsx`, senaryo
+`src/senaryo/derzi-04.js`, metin `metinler/derzi-04-metin.md`. Sesler `.gemini-key-4`'ten 8 istek (meyreman = Leda, ayrı tarif; sonra pes
+×1,25 aşağı + yankı, ham `_b2-ham.wav`, `_b5-ham.wav`; Gulê a2/g2/g4 yankılı). `bahar` klibinin sonu kesik bölünmüştü ("gu-"):
+tam kayıttan uzatıldı, +3,5 dB (ham `_bahar-ham.wav`). Altyazı sese uyduruldu (`ku`): s3 "destpêkê de", n1 "nemaye"; y3'te ses
+"derxist" der, yazı "derxe" kaldı. Yeni çizimler: `MeyremanAyakta` `igne/uzan/goz/diz`, Rojîn `el: 'kundak'|'igne'`, `altin`,
+Zelal `el=[x,y]` + `igne`, ağız `gulus`; `OdaArka` Bolum3'ten dışa açıldı. Önceki bölüm kareleri `public/derzi/onceki4-*.png`
+(`Derzi-3-Yalin`). Kapanış hikâyeye özel: DAWÎ + "Çîroka din zû tê" + hesap + hikâye çağrısı (KapanisKanca değil). Müzik aracına
+`--ara` (vurus–kapanis arasında alçak drone) ve `--motifler` eklendi; Derzî 4: `--gece 45.71 --donus 28.85 --vurus 85.37
+--kapanis 131.15 --ara 106 --motifler 136.4,142.2,157,168`. Hak durumu 2026-12-05 akşamı: `.gemini-key-4` 2, `.gemini-key-3` 3, ötekiler 0.
+
+## YouTube: Derzî tek parça film (2026-12-05, kullanıcı C seçeneğini seçti)
+`src/film/DerziFilm.jsx` → kompozisyon `Derzi-Film` (1920×1080, ~7:20) → `ciktilar/derzi-film-youtube.mp4`. Ortada bölümlerin yazısız
+görüntüsü 4:5 pano (dikey kare y 160–1510, ×0,8), altyazı altta tam genişlikte (motor KELIME'leri, bölüm saatine çevrilmiş), solda
+"HEBÛ TUNE BÛ / Derzî / İğne", sağda bölüm listesi (geçerli bölüm kırmızı), iki yanda kilim şeridi. Kesim: 1. bölüm baştan kapanışa,
+2–4 başlık kartından kapanışa (açılış, "Beşa berê", "Dê bidome" çıkar); sonda 10 sn kart (DAWÎ, "Çîroka din zû tê", "Bibe abone",
+hikâye çağrısı → "Yorumlara yaz"). Ses: yayın mp4'lerinden çıkarılan `public/film/derzi-0N.wav` (bölüm bileşenleri `sessiz` prop'u
+alır). Bölüm başları: 0:00 · 1:14 · 2:34 · 4:34 · son kart 7:10. Kapak denemeleri (Reels): `src/kapak/Kapak.jsx`, `ciktilar/kapak/`.
+
+## Bölüm kapakları (Instagram, 2026-12-06) · Derzî 1–4 HAZIR
+Kullanıcı sensec.tv "KARGO" düzenini istedi, 1. bölümde A'yı seçti; aynı düzende 4 bölüm yapıldı. Yukarıdan aşağı: aralıklı "D E R Z Î",
+büyük Kürtçe kanca (1–2 satır), bölümün kendi karesi (yazısız sürüm, `Freeze`), "BEŞA" + kırmızı kutuda numara, altta Kürtçe alıntı
+(Cormorant italik) ve Türkçesi. Her şey 3:4 profil kırpmasında (y 240–1680). Yüklenecekler `ciktilar/kapak/derzi-0N-kapak.png`
+(1080×1920), hepsi yan yana `KB-Hepsi.png`. Kod `src/kapak/KapakBolum.jsx` → `KAPAK_BOLUM` (bolum, kare, kirp {fx,fy,s,cy}, kanca,
+alinti, alintiTr, parlaklik), kompozisyonlar `KB-Derzi-N`. Kancalar: 1 "KÊ DERZÎ RAKIR?" (bizim cümle), 2 "GUR POR NAHONIN.",
+3 "TU LI ÇI DIGERÎ, ROJÎN?", 4 "TU GULÊ YÎ?" (2–4 senaryodan). Kapak kompozisyonu bölüm kadar uzun olmalı (`kapakSure`), yoksa
+bölümdeki `Sequence`'lar kırpılır, kare siyah çıkar. Çıkarmak: `node araclar/stil-kareleri.mjs KB-Derzi-1 KB-Hepsi --klasor kapak --kare 0`
+(çıktı `KB-Derzi-N.png`, yayın adına çevrilir). Kare seçimi: `node araclar/kareler.mjs Derzi-N-Yalin derzi-0N --oran 0.6`.
+Yeni hikâyede `BOLUMLER`'e hikâye (ad, renk, bölüm bileşenleri, süreler) eklenir; renk hikâyeye özel olsun. Eski denemeler `Kapak.jsx`.
+
+## Derzî 3 "Lêpirsîn" HAZIR (2026-12-05) · sıradaki Derzî 4 (son bölüm)
+Yayın: `ciktilar/derzi-03-yayin.mp4` (138 sn; ses ölçümü temiz; video sesi dinletildi, 33 cümle altyazıyla uyumlu). Kod `src/derzi/Bolum3.jsx`,
+senaryo `src/senaryo/derzi-03.js`, metin `metinler/derzi-03-metin.md`. Yeni sesler: Kalo = Algenib, Zelal = Zephyr (`.gemini-key`'den 7 istek).
+Yeni çizimler: `Kalo` (`elKalk`), `Zelal` (`orgu`, bez bebek), `Ferhat balta={0–1}`, `Sindoq` (`ac`, `yazma`, `parilti`), `Dergus bos`,
+`MeyremanAyakta` (kundaklı); kapanış `sahne: 'zarok'`. Önceki bölüm kareleri `public/derzi/onceki3-*.png` (`Derzi-2-Yalin`).
+**Ders:** ninenin, Rojîn'in ve anlatıcının kaydı otomatik yanlış bölündü (nine uyum 8,55; Rojîn "Kê girt?"i iki kez söylemiş; anlatıcıda
+"Wê şevê" önceki klibe kaymış). Doğrulamayı **yalnızca gemini-3.8-flash** ile yap (3.5-flash cümleleri doğru sırada duyar ama saniyeleri
+uydurur; yanlış kesimi kaçırdı). 3.8 yoğunsa (503) birazdan yeniden dene. Elle kesim aracı: `python -I araclar/elle-kes.py <video> <kim>
+<id,…> <sınır,…> [--kazanc id=dB]` (sınırları en yakın sessizliğe oturtur, JSON'u günceller). Tekrarlanan söz kesilmeyip altyazıya
+`ku` ile yazıldı. Kısık konuşan satırlara +2,5–4 dB (ham `_f7-ham.wav`, `_f8-ham.wav`).
+
+## Derzî planı
+**Derzî toplam 4 bölüm** (kullanıcı kararı; yayındaki 1. bölüm değişmez). Yeni plan: `notlar/03-derzi-senaryo-taslak.md` başı.
+`metinler/derzi-02-metin.md` 4 bölümlük plana göre yeniden yazıldı (23 satır; sonda gom sahnesi ve Gulê'nin sesiyle "Rojîn…" kancası).
+Varlığın adı **meyreman** (elk değil; kullanıcı onayladı). Türkçe altyazıda "al karısı" açıklaması yok (kullanıcı istemedi). 1. bölüm yayına hazır:
+`ciktilar/derzi-01-yayin.mp4` (kullanıcı 24. sn'deki "re/da" farkını sorun saymadı).
+
+## Kapanış kartı: 2 · SONRAKİ BÖLÜM KANCASI + hikâye çağrısı (kesin, 2026-12-05)
+`src/stiller/Kapanislar.jsx` → `KapanisKanca({ r, f, dbAn, soru, soruTr, bolum })`; `Bolum1.jsx` → `Kapanis` bunu kullanır. Sıra: soru
+(bir sonraki bölümden), el kapı aralığından uzanır (kapı sesi), "Dê bidome…" (nine), @hebutunebuu, "Çîrokeke te heye? Ji me re
+binivîse." Kapanış vuruşu 6,5 sn. Her yeni bölümde soru ve kanca görüntüsü bir sonraki bölüme göre değişir.
+
+### Kapanış denemeleri (kayıt)
+5 örnek: 1 Sinema jeneriği · 2 Sonraki bölüm kancası (ahır kapısını kavrayan uzun tırnaklı el, "Kî li axurê ye?") · 3 Donan son
+kare (yele, eski film rengi, kırmızı damga) · 4 Takip ve paylaş (rozet, düğmeler, "Çîrokeke te heye? Ji me re binivîse.") · 5 İğne
+ve iplik. Kareler `ciktilar/kapanis/` (`Kapanis-Hepsi.png`), kod `src/stiller/Kapanislar.jsx`. Seçilen, `Bolum1.jsx` → `Kapanis`'a uygulanır.
+
+### Denenen öteki stiller (kayıt)
+Video beğenildi; kullanıcı yazı katmanı (üst başlık, isim, Kürtçe satır, Türkçe çeviri) için 6 seçenek istedi:
+1 Şimdiki (yuvarlak) · 2 Sinema · 3 Masal kitabı · 4 Konuşma balonu · 5 Karaoke (Reels) · 6 Kilim.
+Kareler `ciktilar/yazi/` (`Yazi-Hepsi.png` hepsi bir arada), kod `src/stiller/YaziStilleri.jsx`. Kullanıcı 2, 3, 4'ü videoda görmek
+istedi: `Derzi1` artık `yazi` prop'u alır (1 şimdiki · 2 sinema · 3 masal · 4 balon; üst başlık `src/derzi/YaziKatmani.jsx`, altyazılar
+`Bolum1.jsx` → `AltyaziSinema/Masal/Balon/Karaoke`; balon, konuşanın başını `kafa()` ile kameradan bulur; karaoke cümleyi ≤16 harflik,
+noktalamada bölünen parçalara ayırır, söylenen kelime sarı kutuda). Kompozisyonlar `Derzi-1-Y2..Y5`, videolar
+`ciktilar/derzi-01-yazi{2,3,4,5}.mp4`. Seçim bekleniyor.
+
+## Sesler (kesin, 2026-12-05)
+nine = Sulafat (çerçeve: açılış "Hebû tune bû…", efsane kısmı, "Dê bidome…") · anlatici = Enceladus (olaylar, gerilim, fısıltı) ·
+Rojîn = Despina · Besê = Kore · Hecê = Gacrux. Tarif cümleleri `src/senaryo/derzi-01.js` → `SESLER` (aynı tarif = aynı ses).
+
+## Bölüm üretimi (Derzî 1 ile kuruldu)
+1. Senaryo: `src/senaryo/derzi-NN.js` (`SESLER`, `ISIM`, `RENK`, `SENARYO.vuruslar`: `id, sahne, sure, kim, ses{bas,metin}, tr, kirmizi, efekt`).
+2. Ses: `node araclar/ses-gemini-coklu.mjs derzi-NN` (karakter başına 1 istek). `--hazir`: `public/ses/<video>/_tamami-<kim>.wav`
+   elle konmuşsa istek atmadan böler (aynı metinli deneme kayıtları için). `--bol` yeniden böler.
+   **Kesimi mutlaka dinleterek doğrula:** `node araclar/ses-dinle.mjs <wav> "cümle1|cümle2|…"` (Gemini metin modeli dinler, ne söylendiğini
+   saniyesiyle yazar; TTS kotası harcamaz). Derzî 1'de nine kaydı (uyum hatası 2,24) yanlış bölündü: yavaş ve fısıltılı okumada sessizliğe
+   göre bölme cümleleri bir satır kaydırdı, fısıltılar ("Gulê mir", "Dê bidome…") eşik altında kalıp "nefes" sanıldı. Uyum hatası > 1
+   ise sınırları ses-dinle çıktısına göre elle kes (Python ile; fısıltıya +4–7 dB). Render sonrası da videonun sesini dinlet, altyazı
+   zamanlarıyla karşılaştır (kullanıcı ses ve yazının "tam uyuşmasını" istiyor).
+3. Efekt: `python -I araclar/efekt-derzi.py` (ruzgar, gicirti, kapi, adim, darbe, tin, ates, toynak, pof, vurus → `public/efekt/`).
+4. Müzik: `python -I araclar/muzik-derzi.py derzi-NN --sure … --gece … --donus … --vurus … --kapanis …` (Hicaz tel motifi, drone,
+   gecede kalp atışı, vurusta kesilir).
+5. Görsel: `src/derzi/BolumN.jsx` (sahneler + kamera anahtarları + kelime kelime altyazı + ağız), parçalar `kisiler.jsx`, `esyalar.jsx`,
+   `Bolum1Kareler.jsx` (KapiSahnesi, TandirSahnesi, Etiket, Kar…). `src/Root.jsx`'e kayıt.
+6. Kontrol: `node araclar/kareler.mjs Derzi-N derzi-NN` → `out/kontrol/` temas sayfaları.
+7. Render: `node araclar/render.mjs Derzi-N ciktilar/derzi-NN.mp4` (arka planda, ~20 dk).
+
+## Geçmiş (2026-12-05) · görsel stil seçimi
+Aynı sahne (gece köy evi, pencerede kadın, ağaç dibinde uzun cin) altı stilde çizildi; kullanıcı seçecek:
+1 Siluet · 2 Noir çizgi roman · 3 Renkli 2D animasyon · 4 Kâğıt kesik · 5 Dosya/sorgu (true crime) · 6 Güvenlik kamerası/VHS.
+Kareler `ciktilar/stiller/` (`Stiller-Hepsi.png` = hepsi yan yana). Kod `src/stiller/`, ortak sahne `src/stiller/sahne.jsx`.
+Yeniden çıkarmak: `node araclar/stil-kareleri.mjs [Kompozisyon ...]` (~45 sn). Gerçekçi görsel isteniyorsa yedinci yol:
+görsel üretici çizer, biz koddan canlandırırız (Türkçe projedeki ders: insan yüzü elle SVG ile çizilmez).
+
+## Açık konular
+- Dizi adı henüz yok ("Şeva Reş" = Kara Gece yalnızca yer tutucu).
+- Gemini TTS'in Kürtçe okuması denenmedi: stil seçilince 2–3 sesle kısa örnek (ses başına 1 istek; günde 10 istek kotası).
+- Kürtçe metinleri yayından önce kullanıcı (ya da anadili Kürtçe biri) kontrol eder.
+
+## Çalışma düzeni
+Seçimler PNG kare görerek yapılır. Sıra: metin → kareler → ses → müzik → render. Makine 7,4 GB RAM, GPU yok: aynı anda tek render,
+`--concurrency=2`. Yazı tiplerinde `latin-ext` şart (ê î û ş ç).

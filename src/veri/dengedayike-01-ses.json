@@ -1,0 +1,556 @@
+{
+  "klipler": {
+    "n1": {
+      "dosya": "n1.wav",
+      "metin": "Hebû tune bû…",
+      "soz": "Hebû tune bû…",
+      "sure": 2.29,
+      "duraklar": [
+        [
+          1.04,
+          1.24
+        ],
+        [
+          1.67,
+          1.79
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim (elle-kes.py): kayıt 0.00-2.29 sn"
+    },
+    "kapanis": {
+      "dosya": "kapanis.wav",
+      "metin": "Dê bidome…",
+      "soz": "Dê bidome…",
+      "sure": 1.45,
+      "duraklar": [],
+      "kim": "nine",
+      "not": "elle kesim (elle-kes.py): kayıt 16.20-17.01 sn"
+    },
+    "a2": {
+      "dosya": "a2.wav",
+      "metin": "Li gundên me dibêjin: li zeviyan tiştek heye, ku bi dengê dayikan gazî zarokan dike.",
+      "soz": "Li gundên me dibêjin: li zeviyan tiştek heye, ku bi dengê dayikan gazî zarokan dike.",
+      "sure": 8.57,
+      "duraklar": [
+        [
+          0.19,
+          0.56
+        ],
+        [
+          1.96,
+          2.62
+        ],
+        [
+          3.4,
+          3.49
+        ],
+        [
+          4.46,
+          4.81
+        ],
+        [
+          4.87,
+          5.07
+        ],
+        [
+          6.23,
+          6.31
+        ],
+        [
+          6.59,
+          6.84
+        ],
+        [
+          7.64,
+          7.72
+        ],
+        [
+          7.89,
+          8.03
+        ],
+        [
+          8.08,
+          8.18
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim (elle-kes.py): kayıt 2.83-11.40 sn"
+    },
+    "a3": {
+      "dosya": "a3.wav",
+      "metin": "Jê re dibêjin Xapxapok.",
+      "soz": "Jê re dibêjin Xapxapok.",
+      "sure": 2.54,
+      "duraklar": [
+        [
+          1.05,
+          1.35
+        ],
+        [
+          1.55,
+          1.64
+        ],
+        [
+          1.85,
+          1.98
+        ],
+        [
+          2.17,
+          2.33
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim (elle-kes.py): kayıt 12.37-14.91 sn"
+    },
+    "a5": {
+      "dosya": "a5.wav",
+      "metin": "Havîn bû, dema dirûnê. Bavê Baran li xerîbiyê bû.",
+      "soz": "Havîn bû, dema dirûnê. Bavê Baran li xerîbiyê bû.",
+      "sure": 5.13,
+      "duraklar": [
+        [
+          0.15,
+          0.36
+        ],
+        [
+          1.09,
+          1.66
+        ],
+        [
+          2.4,
+          3.57
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 10.56-15.69 sn"
+    },
+    "a6": {
+      "dosya": "a6.wav",
+      "metin": "Nazê, bi keça xwe Dilan û kurê xwe yê biçûk Baran re, li gund dima.",
+      "soz": "Nazê, bi keça xwe Dilan û kurê xwe yê biçûk Baran re, li gund dima.",
+      "sure": 4.85,
+      "duraklar": [
+        [
+          0.51,
+          1
+        ],
+        [
+          2.24,
+          2.34
+        ],
+        [
+          3.21,
+          3.3
+        ],
+        [
+          3.82,
+          4.12
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 16.57-21.42 sn"
+    },
+    "a8": {
+      "dosya": "a8.wav",
+      "metin": "Baran bi tena serê xwe ket riya zeviyê.",
+      "soz": "Baran bi tena serê xwe ket riya zeviyê.",
+      "sure": 2.02,
+      "duraklar": [],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 22.59-24.61 sn"
+    },
+    "a9": {
+      "dosya": "a9.wav",
+      "metin": "Nîvro bû. Germ bû. Kes li ser rê tune bû.",
+      "soz": "Nîvro bû. Germ bû. Kes li ser rê tune bû.",
+      "sure": 4.09,
+      "duraklar": [
+        [
+          0.65,
+          1.54
+        ],
+        [
+          2.04,
+          2.79
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 25.36-29.45 sn"
+    },
+    "a13": {
+      "dosya": "a13.wav",
+      "metin": "Her ku Baran nêzîk dibû, deng dûrtir dibû.",
+      "soz": "Her ku Baran nêzîk dibû, deng dûrtir dibû.",
+      "sure": 3.27,
+      "duraklar": [
+        [
+          1,
+          1.12
+        ],
+        [
+          1.38,
+          1.63
+        ],
+        [
+          1.88,
+          2.26
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 30.64-33.91 sn"
+    },
+    "a14": {
+      "dosya": "a14.wav",
+      "metin": "Deng ber bi geliyê ve diçû.",
+      "soz": "Deng ber bi geliyê ve diçû.",
+      "sure": 1.86,
+      "duraklar": [
+        [
+          0.3,
+          0.39
+        ],
+        [
+          0.5,
+          0.68
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 34.71-36.57 sn"
+    },
+    "a16": {
+      "dosya": "a16.wav",
+      "metin": "Baran li qiraxa geliyê sekinî.",
+      "soz": "Baran li qiraxa geliyê sekinî.",
+      "sure": 3.17,
+      "duraklar": [
+        [
+          0.54,
+          0.75
+        ],
+        [
+          2.14,
+          2.8
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 37.81-40.98 sn"
+    },
+    "a23": {
+      "dosya": "a23.wav",
+      "metin": "Wê şevê, Dilan bi dengekî şiyar bû.",
+      "soz": "Wê şevê, Dilan bi dengekî şiyar bû.",
+      "sure": 3.15,
+      "duraklar": [
+        [
+          0.63,
+          1.58
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 41.63-44.78 sn"
+    },
+    "a25": {
+      "dosya": "a25.wav",
+      "metin": "Lê diya wan, li ber deriyê odeyê, li wan dinêrî.",
+      "soz": "Lê diya wan, li ber deriyê odeyê, li wan dinêrî.",
+      "sure": 3.87,
+      "duraklar": [
+        [
+          0.69,
+          1.32
+        ],
+        [
+          2.3,
+          2.67
+        ],
+        [
+          2.79,
+          2.92
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 45.57-49.44 sn"
+    },
+    "k0": {
+      "dosya": "k0.wav",
+      "metin": "Baran… were…",
+      "soz": "Baran… were…",
+      "sure": 3.61,
+      "duraklar": [
+        [
+          1.4,
+          1.72
+        ]
+      ],
+      "kim": "naze",
+      "not": "elle kesim (elle-kes.py): kayıt 0.00-2.61 sn"
+    },
+    "z7": {
+      "dosya": "z7.wav",
+      "metin": "Baran, nan û dew bibe ji xwişka xwe re. Zû vegere!",
+      "soz": "Baran, nan û dew bibe ji xwişka xwe re. Zû vegere!",
+      "sure": 3.53,
+      "duraklar": [
+        [
+          0.43,
+          0.66
+        ],
+        [
+          2.1,
+          2.74
+        ]
+      ],
+      "kim": "naze",
+      "not": "elle kesim (elle-kes.py): kayıt 3.57-7.10 sn"
+    },
+    "z10": {
+      "dosya": "z10.wav",
+      "metin": "Baran… were, lawo…",
+      "soz": "Baran… were, lawo…",
+      "sure": 3.4,
+      "duraklar": [
+        [
+          1.19,
+          1.53
+        ]
+      ],
+      "kim": "naze",
+      "not": "elle kesim (elle-kes.py): kayıt 8.32-10.72 sn"
+    },
+    "z12": {
+      "dosya": "z12.wav",
+      "metin": "Were… were ba min…",
+      "soz": "Were… were ba min…",
+      "sure": 3.02,
+      "duraklar": [
+        [
+          0.58,
+          1.17
+        ]
+      ],
+      "kim": "naze",
+      "not": "elle kesim (elle-kes.py): kayıt 11.20-13.22 sn"
+    },
+    "z17": {
+      "dosya": "z17.wav",
+      "metin": "Were jêr, lawo…",
+      "soz": "Were jêr, lawo…",
+      "sure": 2.39,
+      "duraklar": [],
+      "kim": "naze",
+      "not": "elle kesim (elle-kes.py): kayıt 13.50-14.69 sn"
+    },
+    "z20": {
+      "dosya": "z20.wav",
+      "metin": "Ez ji sibê ve li malê me, lawo.",
+      "soz": "Ez ji sibê ve li malê me, lawo.",
+      "sure": 1.85,
+      "duraklar": [],
+      "kim": "naze",
+      "not": "elle kesim (elle-kes.py): kayıt 15.12-16.97 sn"
+    },
+    "z24": {
+      "dosya": "z24.wav",
+      "metin": "Dilan… Baran… Ez im, diya we…",
+      "soz": "Dilan… Baran… Ez im, diya we…",
+      "sure": 4.84,
+      "duraklar": [
+        [
+          0.84,
+          1.3
+        ],
+        [
+          2.24,
+          2.78
+        ]
+      ],
+      "kim": "naze",
+      "not": "elle kesim (elle-kes.py): kayıt 17.66-21.50 sn"
+    },
+    "b11": {
+      "dosya": "b11.wav",
+      "metin": "Dayê? Tu li vir çi dikî?",
+      "soz": "Dayê? Tu li vir çi dikî?",
+      "sure": 2.69,
+      "duraklar": [
+        [
+          0.61,
+          1.52
+        ]
+      ],
+      "kim": "baran"
+    },
+    "b19": {
+      "dosya": "b19.wav",
+      "metin": "Diya min bû! Min dengê wê nas kir!",
+      "soz": "Diya min bû! Min dengê wê nas kir!",
+      "sure": 2.85,
+      "duraklar": [
+        [
+          0.99,
+          1.32
+        ]
+      ],
+      "kim": "baran"
+    },
+    "d15": {
+      "dosya": "d15.wav",
+      "metin": "Baran?! Baran, tu li ku yî?",
+      "soz": "Baran?! Baran, tu li ku yî?",
+      "sure": 2.37,
+      "duraklar": [
+        [
+          0.61,
+          0.71
+        ],
+        [
+          0.76,
+          0.88
+        ],
+        [
+          1,
+          1.12
+        ]
+      ],
+      "kim": "dilan"
+    },
+    "d18": {
+      "dosya": "d18.wav",
+      "metin": "Baran! Vegere!",
+      "soz": "Baran! Vegere!",
+      "sure": 1.49,
+      "duraklar": [
+        [
+          0.51,
+          0.79
+        ]
+      ],
+      "kim": "dilan"
+    },
+    "s21": {
+      "dosya": "s21.wav",
+      "metin": "Ew ne diya te bû. Ew Xapxapok bû.",
+      "soz": "Ew ne diya te bû. Ew Xapxapok bû.",
+      "sure": 4.47,
+      "duraklar": [
+        [
+          0.96,
+          1.04
+        ],
+        [
+          1.48,
+          2.3
+        ],
+        [
+          2.68,
+          3.01
+        ],
+        [
+          3.3,
+          3.39
+        ],
+        [
+          3.67,
+          3.79
+        ]
+      ],
+      "kim": "silo"
+    },
+    "s22": {
+      "dosya": "s22.wav",
+      "metin": "Xapxapok tu carî nêzîk nabe. Ji dûr ve gazî dike.",
+      "soz": "Xapxapok tu carî nêzîk nabe. Ji dûr ve gazî dike.",
+      "sure": 5.59,
+      "duraklar": [
+        [
+          0.25,
+          0.35
+        ],
+        [
+          0.55,
+          0.63
+        ],
+        [
+          0.81,
+          1.17
+        ],
+        [
+          2.34,
+          2.46
+        ],
+        [
+          2.85,
+          3.76
+        ],
+        [
+          5.22,
+          5.33
+        ]
+      ],
+      "kim": "silo"
+    }
+  },
+  "tamami": {
+    "anlatici": {
+      "dosya": "_tamami-anlatici.wav",
+      "idler": [
+        "a2",
+        "a3",
+        "a5",
+        "a6",
+        "a8",
+        "a9",
+        "a13",
+        "a14",
+        "a16",
+        "a23",
+        "a25"
+      ]
+    },
+    "naze": {
+      "dosya": "_tamami-naze.wav",
+      "idler": [
+        "k0",
+        "z7",
+        "z10",
+        "z12",
+        "z17",
+        "z20",
+        "z24"
+      ]
+    },
+    "baran": {
+      "dosya": "_tamami-baran.wav",
+      "idler": [
+        "b11",
+        "b19"
+      ]
+    },
+    "dilan": {
+      "dosya": "_tamami-dilan.wav",
+      "idler": [
+        "d15",
+        "d18"
+      ]
+    },
+    "silo": {
+      "dosya": "_tamami-silo.wav",
+      "idler": [
+        "s21",
+        "s22"
+      ]
+    },
+    "nine": {
+      "dosya": "_tamami-nine.wav",
+      "idler": [
+        "n1",
+        "a2",
+        "a3",
+        "kapanis"
+      ]
+    }
+  },
+  "model": "gemini-3.8-flash-tts",
+  "ses": "coklu"
+}

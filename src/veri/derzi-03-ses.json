@@ -1,0 +1,666 @@
+{
+  "klipler": {
+    "acilis": {
+      "dosya": "acilis.wav",
+      "metin": "Hebû tune bû…",
+      "soz": "Hebû tune bû…",
+      "sure": 2.05,
+      "duraklar": [
+        [
+          0.94,
+          1.06
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim 0.0-2.05 sn (+0 dB), ses-dinle ile doğrulandı"
+    },
+    "onceki": {
+      "dosya": "onceki.wav",
+      "metin": "Rojînê meyreman dît… û meyremanê bi dengê Gulê gazî wê kir.",
+      "soz": "Rojînê meyreman dît… û meyremanê bi dengê Gulê gazî wê kir.",
+      "sure": 7.2,
+      "duraklar": [
+        [
+          1.45,
+          1.73
+        ],
+        [
+          2.76,
+          2.86
+        ],
+        [
+          3.0,
+          3.32
+        ],
+        [
+          4.57,
+          4.65
+        ],
+        [
+          6.58,
+          6.67
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim 2.15-9.35 sn (+0 dB), ses-dinle ile doğrulandı"
+    },
+    "kapanis": {
+      "dosya": "kapanis.wav",
+      "metin": "Dê bidome…",
+      "soz": "Dê bidome…",
+      "sure": 1.37,
+      "duraklar": [],
+      "kim": "nine",
+      "not": "elle kesim 9.6-10.97 sn (+8.0 dB), ses-dinle ile doğrulandı"
+    },
+    "revi": {
+      "dosya": "revi.wav",
+      "metin": "Rojîn reviya. Çira ji destê wê ket.",
+      "soz": "Rojîn reviya. Çira ji destê wê ket.",
+      "sure": 3.49,
+      "duraklar": [
+        [
+          1.2,
+          1.9
+        ],
+        [
+          1.94,
+          2.09
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 0.05-3.54 sn"
+    },
+    "berdergus": {
+      "dosya": "berdergus.wav",
+      "metin": "Heta sibê, Rojîn li ber dergûşê rûnişt.",
+      "soz": "Heta sibê, Rojîn li ber dergûşê rûnişt.",
+      "sure": 3.16,
+      "duraklar": [
+        [
+          0.14,
+          0.25
+        ],
+        [
+          0.83,
+          1.21
+        ],
+        [
+          1.31,
+          1.4
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 4.53-7.69 sn"
+    },
+    "biryar": {
+      "dosya": "biryar.wav",
+      "metin": "Sibê, Rojînê biryar da: ew ê ji her kesî bipirse.",
+      "soz": "Sibê, Rojînê biryar da: ew ê ji her kesî bipirse.",
+      "sure": 3.8,
+      "duraklar": [
+        [
+          1.8,
+          2.37
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 8.31-12.11 sn"
+    },
+    "hews": {
+      "dosya": "hews.wav",
+      "metin": "Ferhat li hewşê dar dişikand.",
+      "soz": "Ferhat li hewşê dar dişikand.",
+      "sure": 1.97,
+      "duraklar": [
+        [
+          0.71,
+          0.83
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 13.01-14.98 sn"
+    },
+    "zelal0": {
+      "dosya": "zelal0.wav",
+      "metin": "Êvarê, Zelal li ber pencerê rûniştibû û porê bûka xwe dihonand.",
+      "soz": "Êvarê, Zelal li ber pencerê rûniştibû û porê bûka xwe dihonand.",
+      "sure": 4.71,
+      "duraklar": [
+        [
+          0.14,
+          0.26
+        ],
+        [
+          0.74,
+          0.83
+        ],
+        [
+          0.91,
+          1.02
+        ],
+        [
+          2.93,
+          3.05
+        ],
+        [
+          3.51,
+          3.6
+        ],
+        [
+          4.43,
+          4.51
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 15.73-20.44 sn"
+    },
+    "ode": {
+      "dosya": "ode.wav",
+      "metin": "Wê şevê, dema Besê di xewê de bû, Rojîn ket odeya wê.",
+      "soz": "Wê şevê, dema Besê di xewê de bû, Rojîn ket odeya wê.",
+      "sure": 4.34,
+      "duraklar": [
+        [
+          0.61,
+          0.92
+        ],
+        [
+          1.0,
+          1.15
+        ],
+        [
+          2.49,
+          2.73
+        ],
+        [
+          2.88,
+          2.96
+        ],
+        [
+          3.61,
+          3.73
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 21.36-25.70 sn"
+    },
+    "sindoq": {
+      "dosya": "sindoq.wav",
+      "metin": "Sindoqa wê vekir. Di nav zêran de, tiştek di qumaşekî de pêçayî bû…",
+      "soz": "Sindoqa wê vekir. Di nav zêran de, tiştek di qumaşekî de pêçayî bû…",
+      "sure": 5.78,
+      "duraklar": [
+        [
+          1.19,
+          2.04
+        ],
+        [
+          2.2,
+          2.34
+        ],
+        [
+          3.46,
+          3.62
+        ],
+        [
+          3.94,
+          4.08
+        ],
+        [
+          4.92,
+          5.1
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 26.60-32.38 sn"
+    },
+    "lacik": {
+      "dosya": "lacik.wav",
+      "metin": "Laçika Gulê bû. Û di hundir de… derzî.",
+      "soz": "Laçika Gulê bû. Û di hundir de… derzî.",
+      "sure": 4.82,
+      "duraklar": [
+        [
+          0.56,
+          0.64
+        ],
+        [
+          1.08,
+          2.47
+        ],
+        [
+          3.37,
+          4.24
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 33.65-38.47 sn"
+    },
+    "vala": {
+      "dosya": "vala.wav",
+      "metin": "Û li odeya din… dergûş vala bû.",
+      "soz": "Û li odeya din… dergûş vala bû.",
+      "sure": 2.71,
+      "duraklar": [
+        [
+          0.79,
+          1.84
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "elle kesim (elle-kes.py): kayıt 39.67-42.38 sn"
+    },
+    "k1": {
+      "dosya": "k1.wav",
+      "metin": "Kalo, tu wê şevê hişyar bûyî?",
+      "soz": "Kalo, tu wê şevê hişyar bûyî?",
+      "sure": 2.44,
+      "duraklar": [
+        [
+          0.43,
+          0.97
+        ]
+      ],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 0.00-2.44 sn"
+    },
+    "k3": {
+      "dosya": "k3.wav",
+      "metin": "Kê girt? Kalo, kê?",
+      "soz": "Kê girt? Kalo, kê?",
+      "sure": 4.29,
+      "duraklar": [
+        [
+          0.61,
+          1.76
+        ],
+        [
+          2.34,
+          3.48
+        ],
+        [
+          3.78,
+          3.86
+        ]
+      ],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 3.51-7.80 sn"
+    },
+    "f1": {
+      "dosya": "f1.wav",
+      "metin": "Ferhat, şeva ku Gulê mir, tu li ku bûyî?",
+      "soz": "Ferhat, şeva ku Gulê mir, tu li ku bûyî?",
+      "sure": 3.07,
+      "duraklar": [
+        [
+          0.62,
+          1.21
+        ]
+      ],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 8.88-11.95 sn"
+    },
+    "f3": {
+      "dosya": "f3.wav",
+      "metin": "Lê Zelalê tu dîtî. Wê şevê, li malê.",
+      "soz": "Lê Zelalê tu dîtî. Wê şevê, li malê.",
+      "sure": 3.18,
+      "duraklar": [
+        [
+          1.25,
+          1.76
+        ],
+        [
+          2.31,
+          2.56
+        ]
+      ],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 12.84-16.02 sn"
+    },
+    "f6": {
+      "dosya": "f6.wav",
+      "metin": "Çima?",
+      "soz": "Çima?",
+      "sure": 0.53,
+      "duraklar": [],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 16.62-17.15 sn"
+    },
+    "f9": {
+      "dosya": "f9.wav",
+      "metin": "Derzî…",
+      "soz": "Derzî…",
+      "sure": 0.71,
+      "duraklar": [],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 18.38-19.09 sn"
+    },
+    "z1": {
+      "dosya": "z1.wav",
+      "metin": "Zelal, kê ev fêrî te kir?",
+      "soz": "Zelal, kê ev fêrî te kir?",
+      "sure": 2.39,
+      "duraklar": [
+        [
+          0.51,
+          1.28
+        ]
+      ],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 19.90-22.29 sn"
+    },
+    "z5": {
+      "dosya": "z5.wav",
+      "metin": "Zelal, guh bide min. Tu carî derî veneke!",
+      "soz": "Zelal, guh bide min. Tu carî derî veneke!",
+      "sure": 3.33,
+      "duraklar": [
+        [
+          0.42,
+          0.86
+        ],
+        [
+          1.4,
+          2.16
+        ]
+      ],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 22.88-26.21 sn"
+    },
+    "rderzi": {
+      "dosya": "rderzi.wav",
+      "metin": "Derziya xwişka min…",
+      "soz": "Derziya xwişka min…",
+      "sure": 1.29,
+      "duraklar": [
+        [
+          0.74,
+          0.82
+        ]
+      ],
+      "kim": "rojin",
+      "not": "elle kesim (elle-kes.py): kayıt 27.21-28.50 sn"
+    },
+    "f2": {
+      "dosya": "f2.wav",
+      "metin": "Li bajêr bûm. Min pez difirot.",
+      "soz": "Li bajêr bûm. Min pez difirot.",
+      "sure": 1.94,
+      "duraklar": [
+        [
+          0.73,
+          1.13
+        ],
+        [
+          1.61,
+          1.7
+        ]
+      ],
+      "kim": "ferhat"
+    },
+    "f4": {
+      "dosya": "f4.wav",
+      "metin": "…Erê. Ez li malê bûm.",
+      "soz": "…Erê. Ez li malê bûm.",
+      "sure": 1.73,
+      "duraklar": [
+        [
+          0.25,
+          0.99
+        ]
+      ],
+      "kim": "ferhat"
+    },
+    "f5": {
+      "dosya": "f5.wav",
+      "metin": "Min nexwest kes bizane.",
+      "soz": "Min nexwest kes bizane.",
+      "sure": 1.08,
+      "duraklar": [
+        [
+          0.44,
+          0.52
+        ]
+      ],
+      "kim": "ferhat"
+    },
+    "f7": {
+      "dosya": "f7.wav",
+      "metin": "Ji ber ku min diya xwe dît… li ber deriyê odeya Gulê.",
+      "soz": "Ji ber ku min diya xwe dît… li ber deriyê odeya Gulê.",
+      "sure": 3.49,
+      "duraklar": [
+        [
+          1.09,
+          2.22
+        ]
+      ],
+      "kim": "ferhat"
+    },
+    "f8": {
+      "dosya": "f8.wav",
+      "metin": "Di destê wê de tiştek hebû. Diçirûsî.",
+      "soz": "Di destê wê de tiştek hebû. Diçirûsî.",
+      "sure": 2.61,
+      "duraklar": [
+        [
+          0.87,
+          0.97
+        ],
+        [
+          1.15,
+          1.96
+        ]
+      ],
+      "kim": "ferhat"
+    },
+    "k5": {
+      "dosya": "k5.wav",
+      "metin": "Kalo nexweş e. Gotinên wî bê wate ne.",
+      "soz": "Kalo nexweş e. Gotinên wî bê wate ne.",
+      "sure": 3.53,
+      "duraklar": [
+        [
+          1.24,
+          2.13
+        ],
+        [
+          2.35,
+          2.44
+        ]
+      ],
+      "kim": "bese"
+    },
+    "bese2": {
+      "dosya": "bese2.wav",
+      "metin": "Tu li çi digerî, Rojîn?",
+      "soz": "Tu li çi digerî, Rojîn?",
+      "sure": 1.45,
+      "duraklar": [],
+      "kim": "bese"
+    },
+    "k2": {
+      "dosya": "k2.wav",
+      "metin": "Me ew girt… ew ê me bigire.",
+      "soz": "Me ew girt… ew ê me bigire.",
+      "sure": 4.77,
+      "duraklar": [
+        [
+          0.38,
+          1.11
+        ],
+        [
+          2.04,
+          2.43
+        ],
+        [
+          2.51,
+          3.67
+        ]
+      ],
+      "kim": "kalo"
+    },
+    "k4": {
+      "dosya": "k4.wav",
+      "metin": "Li kaniyê… bi derziyê…",
+      "soz": "Li kaniyê… bi derziyê…",
+      "sure": 3.12,
+      "duraklar": [
+        [
+          0.16,
+          0.24
+        ],
+        [
+          0.93,
+          2.17
+        ],
+        [
+          2.32,
+          2.4
+        ]
+      ],
+      "kim": "kalo"
+    },
+    "z2": {
+      "dosya": "z2.wav",
+      "metin": "Jina li gomê.",
+      "soz": "Jina li gomê.",
+      "sure": 1.22,
+      "duraklar": [
+        [
+          0.48,
+          0.63
+        ]
+      ],
+      "kim": "zelal"
+    },
+    "z3": {
+      "dosya": "z3.wav",
+      "metin": "Ew her şev tê ber pencereya min. Navê min dizane.",
+      "soz": "Ew her şev tê ber pencereya min. Navê min dizane.",
+      "sure": 4.38,
+      "duraklar": [
+        [
+          0.18,
+          0.37
+        ],
+        [
+          0.96,
+          1.11
+        ],
+        [
+          1.39,
+          1.5
+        ],
+        [
+          2.29,
+          2.99
+        ]
+      ],
+      "kim": "zelal"
+    },
+    "z4": {
+      "dosya": "z4.wav",
+      "metin": "Wê got: \"Derziya min derxe, ez ê Gulê vegerînim.\"",
+      "soz": "Wê got: \"Derziya min derxe, ez ê Gulê vegerînim.\"",
+      "sure": 4.24,
+      "duraklar": [
+        [
+          0.24,
+          0.39
+        ],
+        [
+          0.54,
+          1.11
+        ],
+        [
+          2.48,
+          2.86
+        ],
+        [
+          3.13,
+          3.26
+        ],
+        [
+          3.64,
+          3.73
+        ]
+      ],
+      "kim": "zelal"
+    }
+  },
+  "model": "gemini-3.8-flash-tts",
+  "ses": "coklu",
+  "tamami": {
+    "nine": {
+      "dosya": "_tamami-nine.wav",
+      "idler": [
+        "acilis",
+        "onceki",
+        "kapanis"
+      ]
+    },
+    "anlatici": {
+      "dosya": "_tamami-anlatici.wav",
+      "idler": [
+        "revi",
+        "berdergus",
+        "biryar",
+        "hews",
+        "zelal0",
+        "ode",
+        "sindoq",
+        "lacik",
+        "vala"
+      ]
+    },
+    "rojin": {
+      "dosya": "_tamami-rojin.wav",
+      "idler": [
+        "k1",
+        "k3",
+        "f1",
+        "f3",
+        "f6",
+        "f9",
+        "z1",
+        "z5",
+        "rderzi"
+      ]
+    },
+    "ferhat": {
+      "dosya": "_tamami-ferhat.wav",
+      "idler": [
+        "f2",
+        "f4",
+        "f5",
+        "f7",
+        "f8"
+      ]
+    },
+    "bese": {
+      "dosya": "_tamami-bese.wav",
+      "idler": [
+        "k5",
+        "bese2"
+      ]
+    },
+    "kalo": {
+      "dosya": "_tamami-kalo.wav",
+      "idler": [
+        "k2",
+        "k4"
+      ]
+    },
+    "zelal": {
+      "dosya": "_tamami-zelal.wav",
+      "idler": [
+        "z2",
+        "z3",
+        "z4"
+      ]
+    }
+  }
+}

@@ -1,0 +1,418 @@
+{
+  "klipler": {
+    "acilis": {
+      "dosya": "acilis.wav",
+      "metin": "Hebû tune bû…",
+      "soz": "Hebû tune bû…",
+      "sure": 2.35,
+      "duraklar": [
+        [
+          1.33,
+          1.44
+        ],
+        [
+          1.82,
+          1.9
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim: kayıt 0.05-2.4 sn (Gemini dinlemesiyle doğrulandı)"
+    },
+    "koy": {
+      "dosya": "koy.wav",
+      "metin": "Zivistanekê, li gundekî li ber çiyê, Gulê kurek anî dinyayê.",
+      "soz": "Zivistanekê, li gundekî li ber çiyê, Gulê kurek anî dinyayê.",
+      "sure": 7.78,
+      "duraklar": [
+        [
+          0.3,
+          0.39
+        ],
+        [
+          1.36,
+          1.44
+        ],
+        [
+          1.96,
+          2.05
+        ],
+        [
+          2.22,
+          2.32
+        ],
+        [
+          2.52,
+          2.64
+        ],
+        [
+          3.16,
+          3.31
+        ],
+        [
+          3.59,
+          3.67
+        ],
+        [
+          4.67,
+          4.83
+        ],
+        [
+          4.98,
+          5.26
+        ],
+        [
+          5.62,
+          5.89
+        ],
+        [
+          6.34,
+          6.42
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim: kayıt 2.62-10.4 sn (Gemini dinlemesiyle doğrulandı)"
+    },
+    "olum": {
+      "dosya": "olum.wav",
+      "metin": "Şeva piştî zayînê, Gulê mir.",
+      "soz": "Şeva piştî zayînê, Gulê mir.",
+      "sure": 3.75,
+      "duraklar": [
+        [
+          0.6,
+          0.73
+        ],
+        [
+          2.27,
+          2.72
+        ],
+        [
+          3,
+          3.14
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim: kayıt 11.05-14.8 sn (Gemini dinlemesiyle doğrulandı)"
+    },
+    "derzi": {
+      "dosya": "derzi.wav",
+      "metin": "Li ser kirasê wê derzî tune bû.",
+      "soz": "Li ser kirasê wê derzî tune bû.",
+      "sure": 3.21,
+      "duraklar": [
+        [
+          0.22,
+          0.33
+        ],
+        [
+          0.77,
+          0.86
+        ],
+        [
+          1.75,
+          1.94
+        ]
+      ],
+      "kim": "nine",
+      "not": "elle kesim: kayıt 15.24-18.45 sn (Gemini dinlemesiyle doğrulandı)"
+    },
+    "kapanis": {
+      "dosya": "kapanis.wav",
+      "metin": "Dê bidome…",
+      "soz": "Dê bidome…",
+      "sure": 1.45,
+      "duraklar": [],
+      "kim": "nine",
+      "not": "elle kesim: kayıt 19.35-20.8 sn (Gemini dinlemesiyle doğrulandı)"
+    },
+    "gelis": {
+      "dosya": "gelis.wav",
+      "metin": "Xwişka wê Rojîn, di nav berfê re hat.",
+      "soz": "Xwişka wê Rojîn, di nav berfê re hat.",
+      "sure": 2.82,
+      "duraklar": [
+        [
+          1.04,
+          1.41
+        ],
+        [
+          2.01,
+          2.13
+        ],
+        [
+          2.57,
+          2.65
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "gece": {
+      "dosya": "gece.wav",
+      "metin": "Wê şevê, Rojîn li ber dergûşê ma.",
+      "soz": "Wê şevê, Rojîn li ber dergûşê ma.",
+      "sure": 2.71,
+      "duraklar": [
+        [
+          0.66,
+          1.05
+        ],
+        [
+          2.01,
+          2.17
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "hesp": {
+      "dosya": "hesp.wav",
+      "metin": "Heta sibê, ji gomê dengê hespan hat.",
+      "soz": "Heta sibê, ji gomê dengê hespan hat.",
+      "sure": 3.53,
+      "duraklar": [
+        [
+          0.14,
+          0.27
+        ],
+        [
+          0.83,
+          1.22
+        ],
+        [
+          1.96,
+          2.35
+        ],
+        [
+          3.28,
+          3.36
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "xwedan": {
+      "dosya": "xwedan.wav",
+      "metin": "Sibê, hespên gomê di nav xwêdanê de bûn…",
+      "soz": "Sibê, hespên gomê di nav xwêdanê de bûn…",
+      "sure": 3.71,
+      "duraklar": [
+        [
+          0.52,
+          1.26
+        ],
+        [
+          1.51,
+          1.59
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "por": {
+      "dosya": "por.wav",
+      "metin": "…û kesekî porê wan honandibû.",
+      "soz": "…û kesekî porê wan honandibû.",
+      "sure": 1.99,
+      "duraklar": [
+        [
+          0.11,
+          0.2
+        ],
+        [
+          0.58,
+          0.71
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "zengin": {
+      "dosya": "zengin.wav",
+      "metin": "Ev mal xizan bû… Ev qas zêr ji ku hat?",
+      "soz": "Ev mal xizan bû… Ev qas zêr ji ku hat?",
+      "sure": 3.57,
+      "duraklar": [
+        [
+          1.06,
+          1.15
+        ],
+        [
+          1.27,
+          2.17
+        ],
+        [
+          2.26,
+          2.37
+        ],
+        [
+          2.88,
+          3.02
+        ],
+        [
+          3.3,
+          3.41
+        ]
+      ],
+      "kim": "rojin"
+    },
+    "soru": {
+      "dosya": "soru.wav",
+      "metin": "Xwişka min çawa mir?",
+      "soz": "Xwişka min çawa mir?",
+      "sure": 1.1,
+      "duraklar": [],
+      "kim": "rojin"
+    },
+    "kim": {
+      "dosya": "kim.wav",
+      "metin": "Kê rakir?",
+      "soz": "Kê rakir?",
+      "sure": 0.62,
+      "duraklar": [],
+      "kim": "rojin"
+    },
+    "taziye": {
+      "dosya": "taziye.wav",
+      "metin": "Serê te sax be, Rojîn.",
+      "soz": "Serê te sax be, Rojîn.",
+      "sure": 1.68,
+      "duraklar": [
+        [
+          0.42,
+          0.5
+        ]
+      ],
+      "kim": "bese"
+    },
+    "meyreman": {
+      "dosya": "meyreman.wav",
+      "metin": "Meyremanê ew bir. Qedera Xwedê ye.",
+      "soz": "Meyremanê ew bir. Qedera Xwedê ye.",
+      "sure": 3.3,
+      "duraklar": [
+        [
+          1.31,
+          2.32
+        ],
+        [
+          2.72,
+          2.81
+        ]
+      ],
+      "kim": "bese"
+    },
+    "ebe": {
+      "dosya": "ebe.wav",
+      "metin": "Keça min, guh bide min. Min bi destê xwe derzî danî ser kirasê wê.",
+      "soz": "Keça min, guh bide min. Min bi destê xwe derzî danî ser kirasê wê.",
+      "sure": 5.4,
+      "duraklar": [
+        [
+          0.55,
+          0.93
+        ],
+        [
+          1.64,
+          2.58
+        ]
+      ],
+      "kim": "hece"
+    },
+    "sabah": {
+      "dosya": "sabah.wav",
+      "metin": "Sibê, derzî li wir tune bû. Kesekî ew rakir.",
+      "soz": "Sibê, derzî li wir tune bû. Kesekî ew rakir.",
+      "sure": 4.28,
+      "duraklar": [
+        [
+          0.23,
+          0.33
+        ],
+        [
+          0.47,
+          0.94
+        ],
+        [
+          1.64,
+          1.79
+        ],
+        [
+          2.27,
+          2.97
+        ],
+        [
+          3.24,
+          3.32
+        ],
+        [
+          3.93,
+          4.02
+        ]
+      ],
+      "kim": "hece"
+    },
+    "hedi": {
+      "dosya": "hedi.wav",
+      "metin": "Hêdî! Li vê malê dîwar jî dibihîzin.",
+      "soz": "Hêdî! Li vê malê dîwar jî dibihîzin.",
+      "sure": 3.17,
+      "duraklar": [
+        [
+          0.35,
+          1.03
+        ],
+        [
+          1.69,
+          1.94
+        ]
+      ],
+      "kim": "hece"
+    }
+  },
+  "model": "gemini-3.8-flash-tts",
+  "ses": "coklu",
+  "tamami": {
+    "nine": {
+      "dosya": "_tamami-nine.wav",
+      "idler": [
+        "acilis",
+        "koy",
+        "olum",
+        "derzi",
+        "kapanis"
+      ]
+    },
+    "anlatici": {
+      "dosya": "_tamami-anlatici.wav",
+      "idler": [
+        "gelis",
+        "gece",
+        "hesp",
+        "xwedan",
+        "por"
+      ]
+    },
+    "rojin": {
+      "dosya": "_tamami-rojin.wav",
+      "idler": [
+        "zengin",
+        "soru",
+        "kim"
+      ],
+      "kaynak": "hazir"
+    },
+    "bese": {
+      "dosya": "_tamami-bese.wav",
+      "idler": [
+        "taziye",
+        "meyreman"
+      ],
+      "kaynak": "hazir"
+    },
+    "hece": {
+      "dosya": "_tamami-hece.wav",
+      "idler": [
+        "ebe",
+        "sabah",
+        "hedi"
+      ],
+      "kaynak": "hazir"
+    }
+  }
+}

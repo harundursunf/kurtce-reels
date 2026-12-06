@@ -1,0 +1,8 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "yedekModel": "gemini-2.5-flash-preview-tts",
+  "ses": "Orus",
+  "stil": "Türkçe konuşan, 35-45 yaşlarında bir erkek; sakin, kendinden emin ve samimi; reklam spikeri gibi değil, karşısındakiyle konuşur gibi",
+  "adaylar": ["Charon", "Algieba", "Achird", "Orus", "Sadaltager", "Iapetus"],
+  "ornekMetin": "Bu dosyalar tanıdık mı? <short pause> Hangisi doğru? <long pause> Tek kayıt. <short pause> Herkes aynı rakamı görür."
+}

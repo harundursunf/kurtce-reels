@@ -1,0 +1,802 @@
+{
+  "klipler": {
+    "acilis": {
+      "dosya": "acilis.wav",
+      "metin": "Hebû tune bû…",
+      "soz": "Hebû tune bû…",
+      "sure": 2.02,
+      "duraklar": [
+        [
+          1.21,
+          1.29
+        ]
+      ],
+      "kim": "nine"
+    },
+    "onceki": {
+      "dosya": "onceki.wav",
+      "metin": "Rojînê derziya Gulê di sindoqa Besê de dît… û dergûş vala bû.",
+      "soz": "Rojînê derziya Gulê di sindoqa Besê de dît… û dergûş vala bû.",
+      "sure": 7.99,
+      "duraklar": [
+        [
+          1.17,
+          1.36
+        ],
+        [
+          3.36,
+          3.46
+        ],
+        [
+          4.53,
+          4.63
+        ],
+        [
+          4.68,
+          5.74
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n1": {
+      "dosya": "n1.wav",
+      "metin": "Dibêjin, derzî hê jî li ba Rojînê ye… û mala wê tu carî birçî nema.",
+      "soz": "Dibêjin, derzî hê jî li ba Rojînê ye… û mala wê tu carî birçî nema.",
+      "sure": 7.17,
+      "duraklar": [
+        [
+          0.75,
+          1.28
+        ],
+        [
+          1.88,
+          1.96
+        ],
+        [
+          3.73,
+          4.56
+        ],
+        [
+          5.35,
+          5.53
+        ],
+        [
+          5.7,
+          5.86
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n2": {
+      "dosya": "n2.wav",
+      "metin": "Lê her şev, ji gomê wê, dengê hespan tê…",
+      "soz": "Lê her şev, ji gomê wê, dengê hespan tê…",
+      "sure": 4.62,
+      "duraklar": [
+        [
+          1.15,
+          1.76
+        ],
+        [
+          2.91,
+          3.22
+        ],
+        [
+          3.97,
+          4.05
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n3": {
+      "dosya": "n3.wav",
+      "metin": "Heta ku tu nekevî şûna wan, nebêje \"ez qet wisa nakim\".",
+      "soz": "Heta ku tu nekevî şûna wan, nebêje \"ez qet wisa nakim\".",
+      "sure": 6.52,
+      "duraklar": [
+        [
+          0.29,
+          0.45
+        ],
+        [
+          0.63,
+          0.77
+        ],
+        [
+          0.88,
+          0.96
+        ],
+        [
+          1.26,
+          1.34
+        ],
+        [
+          2.62,
+          3.1
+        ],
+        [
+          3.81,
+          4.37
+        ],
+        [
+          4.67,
+          4.9
+        ],
+        [
+          5.05,
+          5.27
+        ],
+        [
+          5.32,
+          5.5
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n4": {
+      "dosya": "n4.wav",
+      "metin": "Hebû… tune bû.",
+      "soz": "Hebû… tune bû.",
+      "sure": 2.06,
+      "duraklar": [
+        [
+          0.82,
+          1.61
+        ]
+      ],
+      "kim": "nine"
+    },
+    "a1": {
+      "dosya": "a1.wav",
+      "metin": "Wê gavê, ji gomê dengek hat.",
+      "soz": "Wê gavê, ji gomê dengek hat.",
+      "sure": 2.67,
+      "duraklar": [
+        [
+          0.57,
+          1.1
+        ],
+        [
+          2.42,
+          2.5
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a3": {
+      "dosya": "a3.wav",
+      "metin": "Zelal, bi lingên tazî, ber bi gomê ve diçû.",
+      "soz": "Zelal, bi lingên tazî, ber bi gomê ve diçû.",
+      "sure": 3.34,
+      "duraklar": [
+        [
+          0.43,
+          0.86
+        ],
+        [
+          1.31,
+          1.39
+        ],
+        [
+          1.72,
+          2.21
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "g1": {
+      "dosya": "g1.wav",
+      "metin": "Di gomê de, meyreman zarok di hembêza xwe de digirt.",
+      "soz": "Di gomê de, meyreman zarok di hembêza xwe de digirt.",
+      "sure": 3.22,
+      "duraklar": [
+        [
+          0.71,
+          1.02
+        ],
+        [
+          1.95,
+          2.07
+        ],
+        [
+          2.62,
+          2.71
+        ],
+        [
+          2.86,
+          3.02
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "g6": {
+      "dosya": "g6.wav",
+      "metin": "Lê destê Zelalê gihîşt derziyê…",
+      "soz": "Lê destê Zelalê gihîşt derziyê…",
+      "sure": 1.94,
+      "duraklar": [
+        [
+          1.12,
+          1.23
+        ],
+        [
+          1.48,
+          1.66
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "g7": {
+      "dosya": "g7.wav",
+      "metin": "…û derzî kişand.",
+      "soz": "…û derzî kişand.",
+      "sure": 0.85,
+      "duraklar": [],
+      "kim": "anlatici"
+    },
+    "b1": {
+      "dosya": "b1.wav",
+      "metin": "Meyreman azad bû. Bahozeke reş rabû.",
+      "soz": "Meyreman azad bû. Bahozeke reş rabû.",
+      "sure": 3.58,
+      "duraklar": [
+        [
+          0.45,
+          0.58
+        ],
+        [
+          0.76,
+          2.25
+        ],
+        [
+          2.61,
+          2.72
+        ],
+        [
+          3.29,
+          3.37
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "b3": {
+      "dosya": "b3.wav",
+      "metin": "Rojînê, bê ku bifikire, derziya Gulê di milê wê de çikand.",
+      "soz": "Rojînê, bê ku bifikire, derziya Gulê di milê wê de çikand.",
+      "sure": 4.13,
+      "duraklar": [
+        [
+          0.5,
+          0.88
+        ],
+        [
+          1.08,
+          1.19
+        ],
+        [
+          1.75,
+          2.18
+        ],
+        [
+          2.97,
+          3.1
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "b4": {
+      "dosya": "b4.wav",
+      "metin": "Bahoz rawestiya. Meyreman li ber lingên wê çok da.",
+      "soz": "Bahoz rawestiya. Meyreman li ber lingên wê çok da.",
+      "sure": 3.63,
+      "duraklar": [
+        [
+          0.1,
+          0.19
+        ],
+        [
+          0.81,
+          1.66
+        ],
+        [
+          2.1,
+          2.46
+        ],
+        [
+          2.84,
+          3
+        ],
+        [
+          3.05,
+          3.18
+        ],
+        [
+          3.43,
+          3.57
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "bahar": {
+      "dosya": "bahar.wav",
+      "metin": "Bihar hat. Rojîn bi zarokê Gulê re vegeriya gundê xwe.",
+      "soz": "Bihar hat. Rojîn bi zarokê Gulê re vegeriya gundê xwe.",
+      "sure": 4.43,
+      "duraklar": [
+        [
+          0.55,
+          0.65
+        ],
+        [
+          0.7,
+          1.42
+        ],
+        [
+          1.84,
+          2.15
+        ],
+        [
+          2.77,
+          2.86
+        ],
+        [
+          3.87,
+          3.95
+        ]
+      ],
+      "kim": "anlatici",
+      "not": "sonu kesilmişti (kısa son kelime gürültü sanıldı); ham kayıttan kaydın sonuna kadar uzatıldı"
+    },
+    "y1": {
+      "dosya": "y1.wav",
+      "metin": "Te derzî rakir. Te xwişka min kuşt!",
+      "soz": "Te derzî rakir. Te xwişka min kuşt!",
+      "sure": 3.26,
+      "duraklar": [
+        [
+          0.71,
+          0.79
+        ],
+        [
+          0.96,
+          2.05
+        ],
+        [
+          2.46,
+          2.54
+        ]
+      ],
+      "kim": "rojin"
+    },
+    "y6": {
+      "dosya": "y6.wav",
+      "metin": "Zarok li ku ye?!",
+      "soz": "Zarok li ku ye?!",
+      "sure": 0.9,
+      "duraklar": [],
+      "kim": "rojin"
+    },
+    "a4": {
+      "dosya": "a4.wav",
+      "metin": "Zelal, raweste! Neçe!",
+      "soz": "Zelal, raweste! Neçe!",
+      "sure": 3.01,
+      "duraklar": [
+        [
+          0.43,
+          0.89
+        ],
+        [
+          0.94,
+          1.19
+        ],
+        [
+          1.75,
+          2.52
+        ]
+      ],
+      "kim": "rojin"
+    },
+    "g5": {
+      "dosya": "g5.wav",
+      "metin": "Zelal, ew ne Gulê ye!",
+      "soz": "Zelal, ew ne Gulê ye!",
+      "sure": 1.64,
+      "duraklar": [
+        [
+          0.4,
+          0.77
+        ]
+      ],
+      "kim": "rojin"
+    },
+    "b6": {
+      "dosya": "b6.wav",
+      "metin": "Zarok bide min.",
+      "soz": "Zarok bide min.",
+      "sure": 0.8,
+      "duraklar": [
+        [
+          0.31,
+          0.41
+        ]
+      ],
+      "kim": "rojin"
+    },
+    "s2": {
+      "dosya": "s2.wav",
+      "metin": "Ez ne wek te me.",
+      "soz": "Ez ne wek te me.",
+      "sure": 1.66,
+      "duraklar": [
+        [
+          0.33,
+          0.73
+        ],
+        [
+          1.16,
+          1.24
+        ]
+      ],
+      "kim": "rojin"
+    },
+    "y2": {
+      "dosya": "y2.wav",
+      "metin": "Min tiştek nekir. Min tenê derzî rakir.",
+      "soz": "Min tiştek nekir. Min tenê derzî rakir.",
+      "sure": 3.26,
+      "duraklar": [
+        [
+          1.09,
+          1.56
+        ],
+        [
+          1.78,
+          1.89
+        ],
+        [
+          2.96,
+          3.07
+        ]
+      ],
+      "kim": "bese"
+    },
+    "y3": {
+      "dosya": "y3.wav",
+      "metin": "Gulê ket gomê. Wê meyreman dît. Dixwest derziyê jê derxe.",
+      "soz": "Gulê ket gomê. Wê meyreman dît. Dixwest derziyê jê derxe.",
+      "sure": 4.72,
+      "duraklar": [
+        [
+          0.88,
+          1.53
+        ],
+        [
+          2.47,
+          3.23
+        ]
+      ],
+      "kim": "bese"
+    },
+    "y4": {
+      "dosya": "y4.wav",
+      "metin": "Sî sal berê, min ew li kaniyê girt. Ji wê rojê ve, em tu carî birçî neman.",
+      "soz": "Sî sal berê, min ew li kaniyê girt. Ji wê rojê ve, em tu carî birçî neman.",
+      "sure": 6.93,
+      "duraklar": [
+        [
+          1.24,
+          2.23
+        ],
+        [
+          3.34,
+          4.34
+        ],
+        [
+          5.14,
+          5.24
+        ],
+        [
+          5.4,
+          5.51
+        ]
+      ],
+      "kim": "bese"
+    },
+    "y5": {
+      "dosya": "y5.wav",
+      "metin": "Birçîbûn ji meyremanê tirsnaktir e.",
+      "soz": "Birçîbûn ji meyremanê tirsnaktir e.",
+      "sure": 2.22,
+      "duraklar": [
+        [
+          1.75,
+          1.89
+        ]
+      ],
+      "kim": "bese"
+    },
+    "y7": {
+      "dosya": "y7.wav",
+      "metin": "Meyreman zarokan dibe… dema ku derzî li ser wan tune be.",
+      "soz": "Meyreman zarokan dibe… dema ku derzî li ser wan tune be.",
+      "sure": 3.51,
+      "duraklar": [
+        [
+          1.45,
+          2.11
+        ],
+        [
+          3.2,
+          3.32
+        ]
+      ],
+      "kim": "bese"
+    },
+    "s1": {
+      "dosya": "s1.wav",
+      "metin": "Bi xêr hatî… niha tu jî wek min î.",
+      "soz": "Bi xêr hatî… niha tu jî wek min î.",
+      "sure": 2.64,
+      "duraklar": [
+        [
+          0.71,
+          1.35
+        ],
+        [
+          1.65,
+          1.73
+        ],
+        [
+          2.16,
+          2.25
+        ]
+      ],
+      "kim": "bese"
+    },
+    "s3": {
+      "dosya": "s3.wav",
+      "metin": "Em hemû wisa dibêjin… di destpêkê de.",
+      "soz": "Em hemû wisa dibêjin… di destpêkê de.",
+      "sure": 3.9,
+      "duraklar": [
+        [
+          0.15,
+          0.38
+        ],
+        [
+          0.5,
+          0.94
+        ],
+        [
+          2.36,
+          2.97
+        ],
+        [
+          3.33,
+          3.41
+        ]
+      ],
+      "kim": "bese"
+    },
+    "g3": {
+      "dosya": "g3.wav",
+      "metin": "Tu Gulê yî?",
+      "soz": "Tu Gulê yî?",
+      "sure": 1.06,
+      "duraklar": [
+        [
+          0.06,
+          0.25
+        ]
+      ],
+      "kim": "zelal"
+    },
+    "hece": {
+      "dosya": "hece.wav",
+      "metin": "Kî derziyê bigire, derzî jî wî digire.",
+      "soz": "Kî derziyê bigire, derzî jî wî digire.",
+      "sure": 4.88,
+      "duraklar": [
+        [
+          1.16,
+          1.27
+        ],
+        [
+          1.38,
+          1.47
+        ],
+        [
+          1.97,
+          3.13
+        ],
+        [
+          4.11,
+          4.21
+        ],
+        [
+          4.29,
+          4.38
+        ]
+      ],
+      "kim": "hece"
+    },
+    "a2": {
+      "dosya": "a2.wav",
+      "metin": "Zelal… were…",
+      "soz": "Zelal… were…",
+      "sure": 3.65,
+      "duraklar": [
+        [
+          0.68,
+          1.44
+        ]
+      ],
+      "kim": "gule",
+      "not": "Gulê sesi: yankı eklendi"
+    },
+    "g2": {
+      "dosya": "g2.wav",
+      "metin": "Zelal… derziyê derxe, ez ê zarok bidim te.",
+      "soz": "Zelal… derziyê derxe, ez ê zarok bidim te.",
+      "sure": 6.48,
+      "duraklar": [
+        [
+          0.64,
+          1.49
+        ],
+        [
+          2.6,
+          3.31
+        ],
+        [
+          3.98,
+          4.13
+        ],
+        [
+          4.4,
+          4.52
+        ]
+      ],
+      "kim": "gule",
+      "not": "Gulê sesi: yankı eklendi"
+    },
+    "g4": {
+      "dosya": "g4.wav",
+      "metin": "Erê, delala min…",
+      "soz": "Erê, delala min…",
+      "sure": 3.4,
+      "duraklar": [
+        [
+          0.44,
+          0.89
+        ]
+      ],
+      "kim": "gule",
+      "not": "Gulê sesi: yankı eklendi"
+    },
+    "b2": {
+      "dosya": "b2.wav",
+      "metin": "Niha, her du zarok jî yên min in.",
+      "soz": "Niha, her du zarok jî yên min in.",
+      "sure": 8.55,
+      "duraklar": [
+        [
+          1.33,
+          1.98
+        ],
+        [
+          4.11,
+          4.25
+        ],
+        [
+          4.33,
+          4.47
+        ]
+      ],
+      "kim": "meyreman",
+      "not": "meyreman sesi: pes aşağı (x1.25) + yankı"
+    },
+    "b5": {
+      "dosya": "b5.wav",
+      "metin": "Ez ê ji te re bixebitim… xanima min.",
+      "soz": "Ez ê ji te re bixebitim… xanima min.",
+      "sure": 6.787,
+      "duraklar": [
+        [
+          0.86,
+          0.99
+        ],
+        [
+          1.93,
+          2.12
+        ],
+        [
+          2.49,
+          3.45
+        ]
+      ],
+      "kim": "meyreman",
+      "not": "meyreman sesi: pes aşağı (x1.25) + yankı"
+    }
+  },
+  "model": "gemini-3.8-flash-tts",
+  "ses": "coklu",
+  "tamami": {
+    "nine": {
+      "dosya": "_tamami-nine.wav",
+      "idler": [
+        "acilis",
+        "onceki",
+        "n1",
+        "n2",
+        "n3",
+        "n4"
+      ]
+    },
+    "anlatici": {
+      "dosya": "_tamami-anlatici.wav",
+      "idler": [
+        "a1",
+        "a3",
+        "g1",
+        "g6",
+        "g7",
+        "b1",
+        "b3",
+        "b4",
+        "bahar"
+      ]
+    },
+    "rojin": {
+      "dosya": "_tamami-rojin.wav",
+      "idler": [
+        "y1",
+        "y6",
+        "a4",
+        "g5",
+        "b6",
+        "s2"
+      ]
+    },
+    "bese": {
+      "dosya": "_tamami-bese.wav",
+      "idler": [
+        "y2",
+        "y3",
+        "y4",
+        "y5",
+        "y7",
+        "s1",
+        "s3"
+      ]
+    },
+    "zelal": {
+      "dosya": "_tamami-zelal.wav",
+      "idler": [
+        "g3"
+      ]
+    },
+    "hece": {
+      "dosya": "_tamami-hece.wav",
+      "idler": [
+        "hece"
+      ]
+    },
+    "gule": {
+      "dosya": "_tamami-gule.wav",
+      "idler": [
+        "a2",
+        "g2",
+        "g4"
+      ]
+    },
+    "meyreman": {
+      "dosya": "_tamami-meyreman.wav",
+      "idler": [
+        "b2",
+        "b5"
+      ]
+    }
+  }
+}

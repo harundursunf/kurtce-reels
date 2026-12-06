@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+out/
+.hf-token
+.gemini-key
+.gemini-key*
+ciktilar/
+ses-ornekleri/
+public/film/
+.claude/settings.local.json
+*.log

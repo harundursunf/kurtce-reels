@@ -1,0 +1,90 @@
+# Bölüm render'ı GitHub sunucularında: kareler N parçaya bölünür, parçalar aynı anda (ayrı sunucularda) sessiz çizilir;
+# ses 3B çizilmeden ayrıca çıkarılır (yalnizSes); sonunda birleştirilip "video" adlı çıktı olarak yüklenir (7 gün saklanır).
+# Elle başlatılır: Actions → render → Run workflow (ya da API ile workflow_dispatch).
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      komp: { description: 'Kompozisyon (ör. DengeDayike-1)', required: true, default: 'DengeDayike-1' }
+      cikti: { description: 'Çıktı dosya adı (uzantısız)', required: true, default: 'dengedayike-01' }
+      parca: { description: 'Aynı anda çizilecek parça sayısı', required: true, default: '6' }
+      ses_props: { description: 'Ses için props (JSON)', required: true, default: '{"yalnizSes":true}' }
+
+env:
+  KOMP: ${{ inputs.komp }}
+
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    outputs:
+      matris: ${{ steps.m.outputs.matris }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: rm -f package-lock.json && npm install --no-audit --no-fund
+      - id: m
+        run: |
+          npx remotion compositions src/index.jsx > liste.txt 2>&1 || (cat liste.txt; exit 1)
+          KARE=$(grep -E "^${KOMP} " liste.txt | grep -oE "[0-9]+x[0-9]+ +[0-9]+" | awk '{print $2}')
+          echo "kare: $KARE"
+          test -n "$KARE"
+          N=${{ inputs.parca }}
+          BOY=$(( (KARE + N - 1) / N ))
+          M=$(jq -c -n --argjson k "$KARE" --argjson b "$BOY" --argjson n "$N" '[range(0;$n) | {i: ., a: (. * $b), b: ([((. + 1) * $b) - 1, $k - 1] | min)} | select(.a < $k)]')
+          echo "matris=$M" >> "$GITHUB_OUTPUT"
+          echo "$M"
+
+  parca:
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJson(needs.hazirla.outputs.matris) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: rm -f package-lock.json && npm install --no-audit --no-fund
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 > /dev/null
+      - run: npx remotion browser ensure
+      - name: Parça ${{ matrix.p.i }} (kare ${{ matrix.p.a }}-${{ matrix.p.b }})
+        run: |
+          mkdir -p out
+          npx remotion render src/index.jsx "$KOMP" "out/p-$(printf %02d ${{ matrix.p.i }}).mp4" \
+            --frames=${{ matrix.p.a }}-${{ matrix.p.b }} --muted --codec=h264 --crf=16 \
+            --concurrency=2 --gl=swangle --timeout=180000 --log=info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parca-${{ matrix.p.i }}
+          path: out/p-*.mp4
+          retention-days: 2
+
+  birlestir:
+    needs: parca
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: rm -f package-lock.json && npm install --no-audit --no-fund
+      - run: npx remotion browser ensure
+      - name: Ses (3B çizilmeden)
+        run: |
+          mkdir -p out
+          npx remotion render src/index.jsx "$KOMP" out/ses.wav --codec=wav --props='${{ inputs.ses_props }}'
+      - uses: actions/download-artifact@v4
+        with: { pattern: parca-*, path: out/parcalar, merge-multiple: true }
+      - name: Birleştir
+        run: |
+          ls out/parcalar
+          for f in $(ls out/parcalar/p-*.mp4 | sort); do echo "file '$PWD/$f'"; done > out/liste.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i out/liste.txt -i out/ses.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest "out/${{ inputs.cikti }}.mp4"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "out/${{ inputs.cikti }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: out/${{ inputs.cikti }}.mp4
+          retention-days: 7
