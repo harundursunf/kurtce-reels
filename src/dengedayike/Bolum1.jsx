@@ -14,7 +14,7 @@ import { Baran, Naze, Dilan, Silo, poz, yuru } from '../uc/kisiler3.jsx';
 import { tarla, ufuk, ev, avlu, geli, oda } from '../uc/mekanlar3.jsx';
 import { Kanca } from '../stiller2/ortak2.jsx';
 
-const M = motor(SENARYO, sesVeri, { ISIM, DIS: ['kanca', 'harman', 'baslik', 'yol', 'ses', 'dilan', 'geli'] });
+const M = motor(SENARYO, sesVeri, { ISIM, DIS: ['kanca', 'harman', 'baslik', 'yol', 'ses', 'dilan', 'geli', 'kapanis'] });
 const { V, konusma, sahneAn, AltyaziSinema, Sesler, KELIME } = M;
 export const DD1_SURE = M.SURE;
 export const DD1_MUZIK = M.MUZIK;

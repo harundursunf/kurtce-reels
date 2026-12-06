@@ -54,7 +54,17 @@ Gemini API ücretsiz hesapta görsel üretmiyor (görsel modelleri 429, kota 0).
 + derinlikle canlandırma denendi; kullanıcı beğenmedi, model ve örnekler tamamen silindi. Kullanıcı **kodla çizdiğimiz yapıda** kalmak,
 ama daha gerçekçi görünen kod stilleri görmek istiyor (bkz. "Stil denemeleri 2").
 
-## Dengê Dayikê · Beşa 1 "Bang" (2026-12-06, render)
+## Bulutta render: GitHub Actions (kullanıcı seçti, 2026-12-06) · bilgisayar ısınmasın
+Özel depo `harundursunf/kurtce-reels` (GitHub girişi bilgisayarda kayıtlı; anahtar `git credential fill` ile alınır, ekrana yazılmaz).
+`.gitignore`: node_modules, out, ciktilar, ses-ornekleri, public/film, `.gemini-key*`. İş akışı `.github/workflows/render.yml`:
+`hazirla` (kare sayısı → parça matrisi) · `parca` (her parça ayrı sunucuda, sessiz, `--gl=swangle`, `--concurrency=2`) · `birlestir`
+(ses `yalnizSes` props'uyla 3B çizilmeden, ffmpeg ile birleştirme, "video" çıktısı 7 gün). Araç `node araclar/bulut.mjs
+baslat <Komp> <ad> [parca=10] [ses_props] | durum | bekle | indir | log`. Bulut hızı ~4 sn/kare/sunucu; DengeDayike-1 10 parçayla
+~40 dk, ~170 dakika kota (özel depo ayda 2000 dk ücretsiz). Kod değişince önce `git push` (bulut depodaki hâli çizer).
+Yalnız ses değiştiyse yeniden çizme: `npx remotion render src/index.jsx <Komp> out/sesyeni/ses.wav --codec=wav --props='{"yalnizSes":true}'`
++ ffmpeg ile videoya yeniden bağla. Yerel parçalı render (molalı) `araclar/parcali-render.mjs` de var.
+
+## Dengê Dayikê · Beşa 1 "Bang" HAZIR (2026-12-07) · yayın `ciktilar/dengedayike-01-yayin.mp4`
 Senaryo `src/senaryo/dengedayike-01.js`, video `src/dengedayike/Bolum1.jsx` → `DengeDayike-1` (~118 sn) → `ciktilar/dengedayike-01.mp4`.
 Sesler: nine = Sulafat, anlatıcı = Enceladus, Nazê = Achernar, Baran = Zephyr, Dilan = Aoede, Apê Silo = Charon. Nazê'nin uzaktan
 çağrıları (k0, z10, z12, z17, z24) alçak geçiren + yankı (ham `_<id>-ham.wav`). Elle kesim gerekti: nine (Xapxapok kayması), Nazê
