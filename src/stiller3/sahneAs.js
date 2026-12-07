@@ -36,7 +36,7 @@ const karis = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const kayaDokulari = (tekrar, seed = 0, catlakli = true) => {
   const P = 8, k = (u, v) => fbm(u * P + seed, v * P, 6, P);
   const renk = piksel(256, 256, (u, v) => {
-    const n = k(u, v), n2 = fbm(u * 24 + 3, v * 24, 3, 24), catlak = catlakli ? 1 - 0.3 * (1 - Math.min(1, Math.abs(fbm(u * 6 + 9, v * 6, 4, 6) - 0.5) / 0.012)) : 1;
+    const n = k(u, v), n2 = fbm(u * 24 + 3, v * 24, 3, 24), catlak = catlakli ? 1 - 0.1 * (1 - Math.min(1, Math.abs(fbm(u * 6 + 9, v * 6, 4, 6) - 0.5) / 0.012)) : 1;
     const c = karis([92, 86, 78], [138, 128, 114], n); const c2 = karis(c, [70, 74, 72], n2 * 0.5);
     return c2.map((x) => x * catlak * (0.85 + n2 * 0.3));
   }, tekrar);
@@ -236,31 +236,87 @@ const Mesale = () => {
 };
 
 // Reşê Şevê: ince, kapkara, ~7 m; başı karede görünmez (sisin ve karanlığın içinde).
-const ResheSheve = () => {
-  const kok = new THREE.Group(); const m = std({ color: '#060607', roughness: 0.55 });
-  // uzuv: iki nokta arasında incelen döner yüzey
-  const uzuv = (a, b, ra, rb) => {
-    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B);
-    const g = new THREE.LatheGeometry([[0.001, 0], [ra, 0.02], [ra * 0.92, L * 0.3], [rb * 1.15, L * 0.75], [rb, L - 0.02], [0.001, L]].map(([x, y]) => new THREE.Vector2(x, y)), 14);
-    const o = new THREE.Mesh(g, m); o.position.copy(A); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
-    o.castShadow = true; kok.add(o);
-  };
-  [-1, 1].forEach((k) => {
-    uzuv([k * 0.12, 3.45, 0], [k * 0.14, 1.75, 0.12], 0.075, 0.05);     // uyluk
-    uzuv([k * 0.14, 1.75, 0.12], [k * 0.12, 0.08, -0.02], 0.05, 0.028); // baldır
-    uzuv([k * 0.12, 0.06, -0.06], [k * 0.15, 0.03, 0.42], 0.03, 0.012); // uzun ayak
-    uzuv([k * 0.26, 6.3, 0], [k * 0.36, 4.6, 0.1], 0.05, 0.035);        // üst kol
-    uzuv([k * 0.36, 4.6, 0.1], [k * 0.4, 2.7, 0.05], 0.035, 0.022);     // ön kol (dizlerin altına iner)
-    for (let i = 0; i < 4; i++) uzuv([k * 0.4, 2.7, 0.05], [k * (0.38 + i * 0.025), 2.18 - i * 0.04, 0.05 + (i - 1.5) * 0.04], 0.012, 0.004); // uzun parmaklar
+// Reşê Şevê: katı bir cisim değil, canlı bir gölge. Tuvale çizilmiş uzun, ince insansı siluet (dizlerine inen kollar, uzun parmaklar,
+// eğik baş); gölgelendiricide gürültüyle kenarları yukarı akan dumana dönüşür, yukarısı karanlığa karışır (başı görünmez). Işık onu
+// aydınlatmaz (ışığı yutan bir delik gibi); sise uyar. Üç katman hacim verir; her karede kameraya döner. Ayak dibinde kara duman gölü.
+const siluetTuvali = (bulanik, bicim = 'insan') => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 2048; const g = c.getContext('2d');
+  g.filter = `blur(${bulanik}px)`; g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+  const cizgi = (n, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(...n[0]); for (let i = 1; i < n.length; i++) g.lineTo(...n[i]); g.stroke(); };
+  if (bicim === 'pelerin') { pelerinCiz(g, cizgi); const t = new THREE.CanvasTexture(c); return t; }
+  g.beginPath(); g.ellipse(268, 120, 30, 50, 0.18, 0, Math.PI * 2); g.fill();                 // eğik baş
+  cizgi([[262, 160], [256, 270]], 20);                                                         // boyun
+  cizgi([[176, 312], [256, 282], [336, 306]], 34);                                             // düşük omuzlar
+  g.beginPath(); g.moveTo(186, 300); g.lineTo(326, 296); g.lineTo(290, 760); g.lineTo(282, 1040); g.lineTo(230, 1040); g.lineTo(222, 760); g.closePath(); g.fill(); // ince uzun gövde
+  g.beginPath(); g.moveTo(222, 1020); g.lineTo(290, 1020); g.lineTo(294, 1100); g.lineTo(218, 1100); g.closePath(); g.fill();
+  cizgi([[236, 1090], [222, 1560], [212, 2000]], 32); cizgi([[276, 1090], [292, 1560], [306, 2000]], 32); // uzun bacaklar
+  cizgi([[222, 1996], [196, 2030]], 16); cizgi([[298, 1996], [326, 2030]], 16);                // ayaklar
+  cizgi([[180, 318], [118, 880], [98, 1460]], 22); cizgi([[334, 312], [394, 860], [414, 1420]], 22); // dizlerine inen kollar
+  [[-22, 0], [-9, 8], [5, 12], [18, 6]].forEach(([dx, dy]) => { cizgi([[98, 1456], [98 + dx * 0.6, 1560], [98 + dx, 1700 + dy]], 7); cizgi([[414, 1416], [414 + dx * 0.6 + 4, 1520], [414 + dx + 8, 1660 + dy]], 7); }); // uzun parmaklar
+  const t = new THREE.CanvasTexture(c); return t;
+};
+// B · kukuletalı uzun gölge: sivri kukulete, dar düşük omuzlar, aşağı doğru genişleyen yırtık etekli pelerin; yenlerden çıkan upuzun parmaklar.
+const pelerinCiz = (g, cizgi) => {
+  g.beginPath(); g.moveTo(262, 30);
+  g.bezierCurveTo(222, 70, 198, 150, 196, 250); g.lineTo(166, 340); g.bezierCurveTo(150, 800, 120, 1400, 92, 1950);
+  for (let i = 0; i <= 16; i++) { const x = 92 + i * 20.5, y = 1950 + (i % 2 ? 70 + random(`pe${i}`) * 50 : -10 + random(`pf${i}`) * 30); g.lineTo(x, y); }
+  g.lineTo(420, 1950); g.bezierCurveTo(392, 1400, 362, 800, 346, 340); g.lineTo(316, 250); g.bezierCurveTo(314, 150, 296, 70, 262, 30); g.closePath(); g.fill();
+  [[150, 980, -1], [366, 960, 1]].forEach(([x, y, k]) => [-14, -5, 4, 12].forEach((dx, i) => cizgi([[x, y], [x + k * 6 + dx * 0.5, y + 180], [x + k * 14 + dx, y + 420 + i * 18]], 6)));
+};
+const GolgeVarlik = (bicim = 'insan') => {
+  const kok = new THREE.Group();
+  const keskin = siluetTuvali(2, bicim), bulanik = siluetTuvali(22, bicim);
+  const mat = (opak) => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { tS: { value: null }, tB: { value: null }, uZ: { value: 0 }, uOpak: { value: opak }, uDuman: { value: 0 } }]),
+    vertexShader: `varying vec2 vUv;
+#include <fog_pars_vertex>
+      void main(){ vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D tS, tB; uniform float uZ, uOpak, uDuman; varying vec2 vUv;
+#include <fog_pars_fragment>
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n2(p); p *= 2.03; a *= 0.5; } return s; }
+      void main(){
+        vec2 akis = vec2(0.0, -uZ * 0.12);
+        float n = fbm(vUv * vec2(7.0, 26.0) + akis), m = fbm(vUv * vec2(3.0, 10.0) + akis * 0.6 + 4.0);
+        float s = texture2D(tS, vUv).r, b = texture2D(tB, vUv).r;
+        float govde = smoothstep(0.38, 0.6, s + (n - 0.5) * 0.28);          // kenarı aşınan siluet
+        float duman = b * smoothstep(0.55, 0.9, m + n * 0.35) * 0.5;       // kenardan yukarı akan duman
+        float a = uDuman > 0.5 ? duman : max(govde, duman);
+        a *= smoothstep(0.98, 0.8, vUv.y);                                  // yukarısı karanlığa karışır
+        a *= 0.96 * uOpak;
+        gl_FragColor = vec4(vec3(0.004, 0.004, 0.006), a);
+#include <fog_fragment>
+      }`,
   });
-  uzuv([0, 3.4, 0], [0, 6.4, 0.08], 0.16, 0.13);   // ince, uzun gövde
-  uzuv([0, 6.35, 0.08], [0, 6.9, 0.14], 0.07, 0.05); // boyun
-  const bas = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 12), m); bas.position.set(0, 7.15, 0.18); bas.scale.set(0.9, 1.25, 1); kok.add(bas);
-  return kok;
+  const katmanlar = [];
+  [[0, 1, 1], [0.09, 1.03, 0.55], [-0.09, 0.97, 0.55]].forEach(([dz, sk, op]) => {
+    const m = mat(op); m.uniforms.tS.value = keskin; m.uniforms.tB.value = bulanik; m.uniforms.uDuman.value = dz === 0 ? 0 : 1;
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(1.75 * sk, 6.2 * sk), m); o.position.set(0, 3.1 * sk - 0.05, dz); o.renderOrder = 5; kok.add(o); katmanlar.push(m);
+  });
+  // ayak dibinde kara duman gölü
+  const gol = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { uZ: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uZ; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      void main(){ float d = distance(vUv, vec2(0.5)) * 2.0; float n = n2(vUv * 9.0 + uZ * 0.2) * 0.6 + n2(vUv * 23.0 - uZ * 0.3) * 0.4;
+        gl_FragColor = vec4(vec3(0.0), smoothstep(1.0, 0.2, d + (n - 0.5) * 0.6) * 0.85); }`,
+  });
+  const golM = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), gol); golM.rotation.x = -Math.PI / 2; golM.position.y = 0.02; kok.add(golM);
+  const yuz = new THREE.Group(); kok.children.slice(0, 3).forEach((o) => yuz.add(o)); kok.add(yuz);
+  const guncelle = (t, kam) => {
+    katmanlar.forEach((m) => { m.uniforms.uZ.value = t; }); gol.uniforms.uZ.value = t;
+    if (kam) { const p = new THREE.Vector3(); kok.getWorldPosition(p); yuz.rotation.y = Math.atan2(kam.position.x - p.x, kam.position.z - p.z) - kok.rotation.y; }
+  };
+  return { kok, guncelle };
 };
 
 // ------------------------------------------------------------------ SAHNE
-export const asSahnesi = (renderer) => {
+export const asSahnesi = (renderer, { varlik = 'duman' } = {}) => {
   const sahne = new THREE.Scene();
   // gökyüzü: gece degradesi, yıldızlar, ay
   const gc = document.createElement('canvas'); gc.width = 4; gc.height = 512; const gg = gc.getContext('2d');
@@ -280,10 +336,10 @@ export const asSahnesi = (renderer) => {
   ay.position.set(-40, 90, -160); ay.scale.set(28, 28, 1); sahne.add(ay);
 
   // ışıklar
-  const ayIsigi = new THREE.DirectionalLight('#8ea6ff', 2.2); ayIsigi.position.set(16, 22, -2); ayIsigi.target.position.set(-3, 0, -6);
+  const ayIsigi = new THREE.DirectionalLight('#8ea6ff', 1.25); ayIsigi.position.set(7, 32, -4); ayIsigi.target.position.set(-3, 0, -6);
   ayIsigi.castShadow = true; ayIsigi.shadow.mapSize.set(2048, 2048); Object.assign(ayIsigi.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
   ayIsigi.shadow.bias = -0.0005; ayIsigi.shadow.normalBias = 0.03; sahne.add(ayIsigi, ayIsigi.target);
-  const hemi = new THREE.HemisphereLight('#3a4a78', '#0b0907', 0.7); sahne.add(hemi);
+  const hemi = new THREE.HemisphereLight('#3a4a78', '#0b0907', 0.5); sahne.add(hemi);
   const kapiIsigi = new THREE.PointLight('#ffa250', 14, 10, 2); kapiIsigi.position.set(1.05, 1.15, -9.3); sahne.add(kapiIsigi);
 
   // zemin (yol, sol kıyı) ve ırmak
@@ -358,12 +414,31 @@ export const asSahnesi = (renderer) => {
   sahne.add(new THREE.Points(kop, new THREE.PointsMaterial({ color: '#c8d8e8', size: 0.03, transparent: true, opacity: 0.7 })));
 
   // Reşê Şevê: sol kaya duvarının dibinde
-  const rs = ResheSheve(); rs.position.set(-2.55, 0, -5.4); rs.rotation.y = 0.5; rs.scale.set(1.7, 1, 1.7); sahne.add(rs);
+  const rs = varlik === 'golge' ? { kok: new THREE.Group(), guncelle: () => {} } : GolgeVarlik(varlik === 'pelerin' ? 'pelerin' : 'insan');
+  rs.kok.position.set(-2.55, 0, -5.4); sahne.add(rs.kok);
+  // sinema hilesi: gölgenin ardındaki kayaya ay ışığı ve meşale yansıması (kara siluet aydınlık kayanın önünde okunsun)
+  const arkaAy = new THREE.SpotLight('#9fb4ff', 60, 14, 0.5, 0.8, 1.5); arkaAy.position.set(1.5, 9, -3.5); arkaAy.target.position.set(-4.2, 2.5, -6.2); sahne.add(arkaAy, arkaAy.target);
+  const arkaSicak = new THREE.PointLight('#ff9a50', 6, 4.5, 2); arkaSicak.position.set(-3.3, 1.6, -6.4); sahne.add(arkaSicak);
+  if (varlik === 'golge') { arkaAy.intensity = 0; arkaSicak.intensity = 0; }
 
   // Miro ve meşale
   const miro = Miro4(); miro.kok.position.set(0.55, 0, 0.7); miro.kok.rotation.y = Math.atan2(-2.55 - 0.55, -5.4 - 0.7); sahne.add(miro.kok);
   miro.poz({ solX: -1.35, solZ: -0.42, solDirsek: -0.45, sagX: 0.18, sagZ: 0.12, sagDirsek: -0.35, basX: -0.22, basY: 0.1 });
   const mesale = Mesale(); miro.e.kolSol.el.add(mesale.kok); mesale.kok.position.set(0, -0.08, 0.02); mesale.kok.rotation.set(1.35 + 0.45, 0, 0.42);
+
+  if (varlik === 'golge') {
+    miro.kok.updateMatrixWorld(true);
+    const kaynak = new THREE.Vector3(); mesale.isik.getWorldPosition(kaynak);
+    const hedef = new THREE.Vector3(-4.0, 3.0, -6.0);
+    const silD = siluetTuvali(1, 'insan');
+    const dokum = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 3.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, shadowSide: THREE.DoubleSide, alphaMap: silD, alphaTest: 0.5 }));
+    dokum.position.copy(kaynak).lerp(hedef, 0.5); dokum.position.y -= 0.2; dokum.lookAt(kaynak); dokum.castShadow = true;
+    dokum.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: silD, alphaTest: 0.5 });
+    dokum.customDistanceMaterial = new THREE.MeshDistanceMaterial({ alphaMap: silD, alphaTest: 0.5 });
+    sahne.add(dokum);
+    const yonlu = new THREE.SpotLight('#ff9448', 700, 16, 0.7, 0.45, 2); yonlu.position.copy(kaynak); yonlu.target.position.copy(hedef);
+    yonlu.castShadow = true; yonlu.shadow.mapSize.set(2048, 2048); yonlu.shadow.bias = -0.0006; sahne.add(yonlu, yonlu.target);
+  }
 
   // kameralar
   const genis = new THREE.PerspectiveCamera(56, 1080 / 1920, 0.05, 900); genis.position.set(1.9, 1.5, 4.6); genis.lookAt(-1.0, 2.1, -4.5); genis.fov = 50; genis.updateProjectionMatrix();
@@ -381,12 +456,13 @@ export const asSahnesi = (renderer) => {
   const d = { sahne, kameralar: { genis, yakin, alt, tas }, yakinOdak, mesale, cark, ayIsigi, hemi, sis: null };
   d.kameraAyarla = (k) => { if (!k) return; const c = d.kameralar.genis; c.position.set(...k.p); c.lookAt(...k.b); if (k.fov) { c.fov = k.fov; c.updateProjectionMatrix(); } };
   d.ayarla = (stil, t, cekim) => {
+    rs.guncelle(t, d.kameralar[cekim]);
     dolgu.intensity = cekim === 'yakin' ? 1.2 : 0;
     mesale.titre(t); cark.rotation.x = -t * 0.7;
     suN.offset.set(0, -t * 0.06);
     const yog = { 1: 0.03, 2: 0.07, 3: 0.035, 4: 0.03, 5: 0.025, 6: 0.028 }[stil] ?? 0.03;
     sahne.fog = new THREE.FogExp2(stil === 2 ? '#1a2a44' : '#0d1424', yog);
-    ayIsigi.intensity = stil === 2 ? 3.2 : 2.2;
+    ayIsigi.intensity = stil === 2 ? 2.0 : 1.25;
   };
   // ışın kaynağı (ekran koordinatı): meşale alevi
   d.mesaleEkran = (kam) => { const p = new THREE.Vector3(); mesale.isik.getWorldPosition(p); p.project(kam); return new THREE.Vector2(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5); };

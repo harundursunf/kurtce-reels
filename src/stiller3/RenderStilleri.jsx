@@ -118,7 +118,7 @@ const kompozitor = (r, d, stil, cekim) => {
   };
 };
 
-export const RenderStili = ({ stil = 1, cekim = 'genis', kam = null }) => {
+export const RenderStili = ({ stil = 1, cekim = 'genis', kam = null, varlik = 'duman' }) => {
   const ref = useRef(null);
   const ctx = useRef(null);
   const f = useCurrentFrame();
@@ -132,7 +132,7 @@ export const RenderStili = ({ stil = 1, cekim = 'genis', kam = null }) => {
         r.setPixelRatio(1); r.setSize(W, H, false);
         r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
         r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
-        ctx.current = { r, d: asSahnesi(r), k: {} };
+        ctx.current = { r, d: asSahnesi(r, { varlik }), k: {} };
       }
       const { r, d, k } = ctx.current, t = f / 30;
       d.ayarla(stil, t, cekim); d.kameraAyarla(kam);
