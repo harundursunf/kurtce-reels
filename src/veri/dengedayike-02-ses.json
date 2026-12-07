@@ -1,0 +1,573 @@
+{
+  "klipler": {
+    "n1": {
+      "dosya": "n1.wav",
+      "metin": "Hebû tune bû…",
+      "soz": "Hebû tune bû…",
+      "sure": 1.97,
+      "duraklar": [
+        [
+          1.08,
+          1.2
+        ],
+        [
+          1.57,
+          1.68
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n2": {
+      "dosya": "n2.wav",
+      "metin": "Dengê dayikê, şev û roj, ji zeviyê gazî dikir.",
+      "soz": "Dengê dayikê, şev û roj, ji zeviyê gazî dikir.",
+      "sure": 5.17,
+      "duraklar": [
+        [
+          0.61,
+          0.7
+        ],
+        [
+          0.94,
+          1.12
+        ],
+        [
+          1.28,
+          1.64
+        ],
+        [
+          2.51,
+          2.6
+        ],
+        [
+          3.36,
+          3.61
+        ],
+        [
+          4.3,
+          4.38
+        ],
+        [
+          4.74,
+          4.84
+        ],
+        [
+          4.9,
+          5
+        ]
+      ],
+      "kim": "nine"
+    },
+    "kapanis": {
+      "dosya": "kapanis.wav",
+      "metin": "Dê bidome…",
+      "soz": "Dê bidome…",
+      "sure": 1.45,
+      "duraklar": [],
+      "kim": "nine"
+    },
+    "a4": {
+      "dosya": "a4.wav",
+      "metin": "Ji wê rojê ve, Dilan her tim li diya xwe dinêrî.",
+      "soz": "Ji wê rojê ve, Dilan her tim li diya xwe dinêrî.",
+      "sure": 4.5,
+      "duraklar": [
+        [
+          1.06,
+          2.22
+        ],
+        [
+          2.75,
+          2.99
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a5": {
+      "dosya": "a5.wav",
+      "metin": "Nanê ku wê dipijand, hundirê wî xav dima.",
+      "soz": "Nanê ku wê dipijand, hundirê wî xav dima.",
+      "sure": 3.38,
+      "duraklar": [
+        [
+          0.85,
+          0.93
+        ],
+        [
+          1.41,
+          2.07
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a6": {
+      "dosya": "a6.wav",
+      "metin": "Kûçikê malê, her ku ew didît, dewtiya.",
+      "soz": "Kûçikê malê, her ku ew didît, dewtiya.",
+      "sure": 3.21,
+      "duraklar": [
+        [
+          0.85,
+          1.42
+        ],
+        [
+          2.05,
+          2.13
+        ],
+        [
+          2.27,
+          2.57
+        ],
+        [
+          2.73,
+          2.83
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a7": {
+      "dosya": "a7.wav",
+      "metin": "Û êdî ji Baran re lorî negot.",
+      "soz": "Û êdî ji Baran re lorî negot.",
+      "sure": 1.69,
+      "duraklar": [
+        [
+          1.42,
+          1.52
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a11": {
+      "dosya": "a11.wav",
+      "metin": "Wê şevê, Dilan ji pencereyê li zeviyê nêrî.",
+      "soz": "Wê şevê, Dilan ji pencereyê li zeviyê nêrî.",
+      "sure": 3.3,
+      "duraklar": [
+        [
+          0.66,
+          1.43
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a14": {
+      "dosya": "a14.wav",
+      "metin": "Bi berbangê re, Dilan werîsek hilda û ber bi geliyê ve çû.",
+      "soz": "Bi berbangê re, Dilan werîsek hilda û ber bi geliyê ve çû.",
+      "sure": 4.78,
+      "duraklar": [
+        [
+          0.89,
+          1.65
+        ],
+        [
+          2.03,
+          2.19
+        ],
+        [
+          3.11,
+          3.56
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a18": {
+      "dosya": "a18.wav",
+      "metin": "Dilan werîs bi darekê ve girê da û daket jêr.",
+      "soz": "Dilan werîs bi darekê ve girê da û daket jêr.",
+      "sure": 3,
+      "duraklar": [
+        [
+          1.09,
+          1.21
+        ],
+        [
+          1.37,
+          1.45
+        ],
+        [
+          1.88,
+          2.28
+        ],
+        [
+          2.64,
+          2.74
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a19": {
+      "dosya": "a19.wav",
+      "metin": "Li ser stiriyekê, tiştekî sor dilerizî…",
+      "soz": "Li ser stiriyekê, tiştekî sor dilerizî…",
+      "sure": 3.11,
+      "duraklar": [
+        [
+          1.04,
+          1.61
+        ],
+        [
+          2.42,
+          2.52
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a22": {
+      "dosya": "a22.wav",
+      "metin": "Lê werîs têr nekir. Dilan, bi laçikê re, vegeriya malê.",
+      "soz": "Lê werîs têr nekir. Dilan, bi laçikê re, vegeriya malê.",
+      "sure": 5.06,
+      "duraklar": [
+        [
+          1.38,
+          2.3
+        ],
+        [
+          2.31,
+          2.4
+        ],
+        [
+          2.94,
+          3.47
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a23": {
+      "dosya": "a23.wav",
+      "metin": "Diya wê li ber derî sekinîbû… û laçikeke sor li serê wê bû.",
+      "soz": "Diya wê li ber derî sekinîbû… û laçikeke sor li serê wê bû.",
+      "sure": 3.99,
+      "duraklar": [
+        [
+          0.59,
+          0.68
+        ],
+        [
+          0.76,
+          0.86
+        ],
+        [
+          0.94,
+          1.05
+        ],
+        [
+          1.18,
+          1.26
+        ],
+        [
+          1.44,
+          1.59
+        ],
+        [
+          1.64,
+          2.29
+        ],
+        [
+          2.77,
+          2.92
+        ],
+        [
+          3.63,
+          3.8
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "k0": {
+      "dosya": "k0.wav",
+      "metin": "Dilan, were hundir.",
+      "soz": "Dilan, were hundir.",
+      "sure": 2.19,
+      "duraklar": [
+        [
+          0.64,
+          1.36
+        ]
+      ],
+      "kim": "naze"
+    },
+    "k0b": {
+      "dosya": "k0b.wav",
+      "metin": "Dilan, neçe hundir!",
+      "soz": "Dilan, neçe hundir!",
+      "sure": 3.05,
+      "duraklar": [
+        [
+          0.61,
+          1.09
+        ]
+      ],
+      "kim": "naze"
+    },
+    "z9": {
+      "dosya": "z9.wav",
+      "metin": "Razê, lawo. Ez li vir im.",
+      "soz": "Razê, lawo. Ez li vir im.",
+      "sure": 2.32,
+      "duraklar": [
+        [
+          0.88,
+          1.62
+        ]
+      ],
+      "kim": "naze"
+    },
+    "z12": {
+      "dosya": "z12.wav",
+      "metin": "Dilan… keça min… ez li geliyê me…",
+      "soz": "Dilan… keça min… ez li geliyê me…",
+      "sure": 4.78,
+      "duraklar": [
+        [
+          0.59,
+          1.47
+        ],
+        [
+          1.85,
+          2.73
+        ]
+      ],
+      "kim": "naze"
+    },
+    "z21": {
+      "dosya": "z21.wav",
+      "metin": "Dilan… ez li vir im…",
+      "soz": "Dilan… ez li vir im…",
+      "sure": 3.33,
+      "duraklar": [
+        [
+          0.54,
+          1.38
+        ]
+      ],
+      "kim": "naze"
+    },
+    "z25": {
+      "dosya": "z25.wav",
+      "metin": "Tu li ku bûyî, keça min? Were hundir.",
+      "soz": "Tu li ku bûyî, keça min? Were hundir.",
+      "sure": 2.72,
+      "duraklar": [
+        [
+          0.23,
+          0.31
+        ],
+        [
+          0.68,
+          0.82
+        ],
+        [
+          1.32,
+          2.17
+        ]
+      ],
+      "kim": "naze"
+    },
+    "b8": {
+      "dosya": "b8.wav",
+      "metin": "Dayê, ji min re lorîyekê bibêje…",
+      "soz": "Dayê, ji min re lorîyekê bibêje…",
+      "sure": 4.33,
+      "duraklar": [
+        [
+          1.06,
+          1.94
+        ],
+        [
+          3.16,
+          3.28
+        ]
+      ],
+      "kim": "baran"
+    },
+    "d10": {
+      "dosya": "d10.wav",
+      "metin": "Çima tu nêzîkî me nabî?",
+      "soz": "Çima tu nêzîkî me nabî?",
+      "sure": 1.48,
+      "duraklar": [],
+      "kim": "dilan"
+    },
+    "d13": {
+      "dosya": "d13.wav",
+      "metin": "Dayê?!",
+      "soz": "Dayê?!",
+      "sure": 0.61,
+      "duraklar": [],
+      "kim": "dilan"
+    },
+    "d16": {
+      "dosya": "d16.wav",
+      "metin": "Ew diya min e, Apê Silo.",
+      "soz": "Ew diya min e, Apê Silo.",
+      "sure": 1.96,
+      "duraklar": [
+        [
+          0.78,
+          1.2
+        ],
+        [
+          1.3,
+          1.39
+        ]
+      ],
+      "kim": "dilan"
+    },
+    "d20": {
+      "dosya": "d20.wav",
+      "metin": "Laçika diya min…",
+      "soz": "Laçika diya min…",
+      "sure": 1.23,
+      "duraklar": [
+        [
+          0.92,
+          1.06
+        ]
+      ],
+      "kim": "dilan"
+    },
+    "d24": {
+      "dosya": "d24.wav",
+      "metin": "Laçika diya min li geliyê bû… ya li serê wê ji ku hat?",
+      "soz": "Laçika diya min li geliyê bû… ya li serê wê ji ku hat?",
+      "sure": 3.96,
+      "duraklar": [
+        [
+          0.1,
+          0.21
+        ],
+        [
+          0.27,
+          0.37
+        ],
+        [
+          0.43,
+          0.54
+        ],
+        [
+          0.73,
+          0.81
+        ],
+        [
+          1.17,
+          1.27
+        ],
+        [
+          1.39,
+          1.53
+        ],
+        [
+          1.64,
+          2.47
+        ],
+        [
+          3.11,
+          3.32
+        ],
+        [
+          3.54,
+          3.77
+        ]
+      ],
+      "kim": "dilan"
+    },
+    "s15": {
+      "dosya": "s15.wav",
+      "metin": "Keça min, li pey dengê ku ji geliyê tê neçe.",
+      "soz": "Keça min, li pey dengê ku ji geliyê tê neçe.",
+      "sure": 4.82,
+      "duraklar": [
+        [
+          0.65,
+          1.68
+        ],
+        [
+          1.8,
+          1.89
+        ],
+        [
+          3.89,
+          4.25
+        ]
+      ],
+      "kim": "silo"
+    },
+    "s17": {
+      "dosya": "s17.wav",
+      "metin": "Ma diya te ne li malê ye?",
+      "soz": "Ma diya te ne li malê ye?",
+      "sure": 2.37,
+      "duraklar": [
+        [
+          0.36,
+          1
+        ]
+      ],
+      "kim": "silo"
+    }
+  },
+  "model": "gemini-3.8-flash-tts",
+  "ses": "coklu",
+  "tamami": {
+    "nine": {
+      "dosya": "_tamami-nine.wav",
+      "idler": [
+        "n1",
+        "n2",
+        "kapanis"
+      ]
+    },
+    "anlatici": {
+      "dosya": "_tamami-anlatici.wav",
+      "idler": [
+        "a4",
+        "a5",
+        "a6",
+        "a7",
+        "a11",
+        "a14",
+        "a18",
+        "a19",
+        "a22",
+        "a23"
+      ]
+    },
+    "naze": {
+      "dosya": "_tamami-naze.wav",
+      "idler": [
+        "k0",
+        "k0b",
+        "z9",
+        "z12",
+        "z21",
+        "z25"
+      ]
+    },
+    "baran": {
+      "dosya": "_tamami-baran.wav",
+      "idler": [
+        "b8"
+      ]
+    },
+    "dilan": {
+      "dosya": "_tamami-dilan.wav",
+      "idler": [
+        "d10",
+        "d13",
+        "d16",
+        "d20",
+        "d24"
+      ]
+    },
+    "silo": {
+      "dosya": "_tamami-silo.wav",
+      "idler": [
+        "s15",
+        "s17"
+      ]
+    }
+  }
+}

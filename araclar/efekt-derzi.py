@@ -239,3 +239,17 @@ if __name__ == '__main__':
                     c[i:i + m] += np.sin(2 * np.pi * f * zz) * np.sin(np.pi * zz / 0.03) * (0.5 if k else 0.8)
             t0 += aralik + rng.uniform(-0.05, 0.05)
     yaz('cirk', c * np.minimum(1, np.arange(n) / SR / 0.5), 0.45)
+
+    # ewtin: köpek havlaması (kangal): iki kalın "hav", perde düşüşlü, gırtlak sesi (Dengê Dayikê 2)
+    n = int(1.3 * SR)
+    h = np.zeros(n)
+    for bas in (0.0, 0.42):
+        m = int(0.26 * SR); zz = np.arange(m) / SR
+        f = 420 - 160 * zz / 0.26
+        faz = 2 * np.pi * np.cumsum(f) / SR
+        ton = sum(np.sin(k * faz) / k ** 0.8 for k in range(1, 9))
+        gurul = bant(rng.standard_normal(m), 300, 2600) * 0.9
+        zarf = np.minimum(1, zz / 0.012) * np.exp(-zz * 9)
+        i = int(bas * SR)
+        h[i:i + m] += bant((ton * 0.6 + gurul) * zarf, 250, 3200)
+    yaz('ewtin', h, 0.85)
