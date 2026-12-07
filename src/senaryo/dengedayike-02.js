@@ -44,7 +44,7 @@ export const SENARYO = {
     { id: 'a22', sahne: 'geli', sure: 3.2, kim: 'anlatici', ses: { bas: 0.4, metin: 'Lê werîs têr nekir. Dilan, bi laçikê re, vegeriya malê.' }, tr: 'Ama ip yetmedi. Dilan yazmayla eve döndü.', efekt: [{ t: 0.2, ad: 'gicirti', ses: 0.3 }] },
     { id: 'a23', sahne: 'ev', sure: 3.2, kim: 'anlatici', ses: { bas: 0.5, metin: 'Diya wê li ber derî sekinîbû… û laçikeke sor li serê wê bû.' }, tr: 'Annesi kapıda duruyordu… ve başında kırmızı bir yazma vardı.' },
     { id: 'd24', sahne: 'ev', sure: 3.2, kim: 'dilan', ses: { bas: 0.3, metin: 'Laçika diya min li geliyê bû… ya li serê wê ji ku hat?' }, ku: 'Laçikê diya min li geliyê bû… ya li serê wê ji ku hat?', tr: 'Annemin yazması vadideydi… onun başındaki nereden geldi?' },
-    { id: 'z25', sahne: 'ev', sure: 2.8, kim: 'naze', kuyruk: 1.0, ses: { bas: 0.4, metin: 'Tu li ku bûyî, keça min? Were hundir.' }, tr: 'Neredeydin, kızım? İçeri gel.', efekt: [{ sondan: 1.1, ad: 'vurus', ses: 0.8 }] },
+    { id: 'z25', sahne: 'ev', sure: 2.8, kim: 'naze', kuyruk: 0.750, ses: { bas: 0.4, metin: 'Tu li ku bûyî, keça min? Were hundir.' }, tr: 'Neredeydin, kızım? İçeri gel.', efekt: [{ sondan: 0.7, ad: 'vurus', ses: 0.8 }] },
     { id: 'kapanis', sahne: 'kapanis', sure: 6.5, final: true, kim: 'nine', ses: { bas: 0.6, metin: 'Dê bidome…' }, tr: 'Devam edecek…', efekt: [{ t: 0.2, ad: 'gicirti', ses: 0.4 }] },
   ],
 };
