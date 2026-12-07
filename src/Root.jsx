@@ -70,7 +70,7 @@ export const Root = () => (
     {[1, 2, 3, 4, 5, 6].flatMap((n) => ['genis', 'yakin', 'alt', 'tas'].map((c) => (
       <Composition key={`AS-${n}-${c}`} id={`AS-${n}-${c}`} component={RenderStili} defaultProps={{ stil: n, cekim: c }} durationInFrames={30} fps={30} width={1080} height={1920} />
     )))}
-    {['duman', 'pelerin', 'golge'].flatMap((v) => ['genis', 'alt'].map((c) => (
+    {['duman', 'pelerin', 'golge', 'pelerin2', 'pelerin3'].flatMap((v) => ['genis', 'alt', 'yan'].map((c) => (
       <Composition key={`AS-V-${v}-${c}`} id={`AS-V-${v}-${c}`} component={RenderStili} defaultProps={{ stil: 1, cekim: c, varlik: v }} durationInFrames={30} fps={30} width={1080} height={1920} />
     )))}
     <Composition id="YT-DD-Kucukresim" component={DDKucukresim} durationInFrames={DD3_SURE} fps={30} width={1280} height={720} />

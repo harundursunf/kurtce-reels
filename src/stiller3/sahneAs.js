@@ -239,11 +239,13 @@ const Mesale = () => {
 // Reşê Şevê: katı bir cisim değil, canlı bir gölge. Tuvale çizilmiş uzun, ince insansı siluet (dizlerine inen kollar, uzun parmaklar,
 // eğik baş); gölgelendiricide gürültüyle kenarları yukarı akan dumana dönüşür, yukarısı karanlığa karışır (başı görünmez). Işık onu
 // aydınlatmaz (ışığı yutan bir delik gibi); sise uyar. Üç katman hacim verir; her karede kameraya döner. Ayak dibinde kara duman gölü.
+const tuvalEni = (bicim) => (bicim === 'pelerin2' || bicim === 'pelerin3' ? 768 : 512);
 const siluetTuvali = (bulanik, bicim = 'insan') => {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 2048; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = tuvalEni(bicim); c.height = 2048; const g = c.getContext('2d');
   g.filter = `blur(${bulanik}px)`; g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
   const cizgi = (n, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(...n[0]); for (let i = 1; i < n.length; i++) g.lineTo(...n[i]); g.stroke(); };
   if (bicim === 'pelerin') { pelerinCiz(g, cizgi); const t = new THREE.CanvasTexture(c); return t; }
+  if (bicim === 'pelerin2' || bicim === 'pelerin3') { pelerin2Ciz(g, cizgi, bicim === 'pelerin3'); const t = new THREE.CanvasTexture(c); return t; }
   g.beginPath(); g.ellipse(268, 120, 30, 50, 0.18, 0, Math.PI * 2); g.fill();                 // eğik baş
   cizgi([[262, 160], [256, 270]], 20);                                                         // boyun
   cizgi([[176, 312], [256, 282], [336, 306]], 34);                                             // düşük omuzlar
@@ -262,6 +264,36 @@ const pelerinCiz = (g, cizgi) => {
   for (let i = 0; i <= 16; i++) { const x = 92 + i * 20.5, y = 1950 + (i % 2 ? 70 + random(`pe${i}`) * 50 : -10 + random(`pf${i}`) * 30); g.lineTo(x, y); }
   g.lineTo(420, 1950); g.bezierCurveTo(392, 1400, 362, 800, 346, 340); g.lineTo(316, 250); g.bezierCurveTo(314, 150, 296, 70, 262, 30); g.closePath(); g.fill();
   [[150, 980, -1], [366, 960, 1]].forEach(([x, y, k]) => [-14, -5, 4, 12].forEach((dx, i) => cizgi([[x, y], [x + k * 6 + dx * 0.5, y + 180], [x + k * 14 + dx, y + 420 + i * 18]], 6)));
+};
+// A+B: öne eğik küçük kukulete, yüksek kemikli omuzlar, ince bel; geniş yenlerden dizlerin altına inen iskelet kollar ve dal gibi
+// açılmış upuzun parmaklar; dizde yırtık şeritlerle biten pelerin, altında ince uzun bacaklar. uzan: sağ kol öne/yana uzanır.
+const pelerin2Ciz = (g, cizgi, uzan) => {
+  const X = 384;
+  // kukulete (öne/sağa eğik)
+  g.beginPath(); g.moveTo(X + 34, 46); g.bezierCurveTo(X - 6, 80, X - 34, 170, X - 26, 262); g.lineTo(X + 4, 284); g.lineTo(X + 44, 270);
+  g.bezierCurveTo(X + 66, 200, X + 64, 110, X + 34, 46); g.closePath(); g.fill();
+  // yüksek, kemikli omuzlar ve ince gövde, dizde yırtık etek
+  g.beginPath(); g.moveTo(X - 86, 330); g.lineTo(X - 30, 268); g.lineTo(X + 52, 266); g.lineTo(X + 92, 318);
+  g.bezierCurveTo(X + 70, 600, X + 46, 820, X + 58, 1050); g.bezierCurveTo(X + 74, 1200, X + 96, 1320, X + 104, 1380);
+  for (let i = 0; i <= 12; i++) { const x = X + 104 - i * 17.5, y = 1380 + (i % 2 ? 120 + random(`p2u${i}`) * 220 : random(`p2k${i}`) * 50); g.lineTo(x + (random(`p2x${i}`) - 0.5) * 14, y); }
+  g.bezierCurveTo(X - 92, 1300, X - 70, 1180, X - 56, 1050); g.bezierCurveTo(X - 44, 820, X - 66, 600, X - 86, 330); g.closePath(); g.fill();
+  // ince uzun bacaklar ve ayaklar
+  cizgi([[X - 26, 1380], [X - 38, 1700], [X - 44, 2005]], 20); cizgi([[X + 30, 1380], [X + 42, 1700], [X + 52, 2005]], 20);
+  cizgi([[X - 44, 2000], [X - 78, 2034]], 12); cizgi([[X + 52, 2000], [X + 88, 2034]], 12);
+  // geniş yen + iskelet kol + dal gibi parmaklar
+  const kol = (omuz, yen, bilek, parmakYon) => {
+    g.beginPath(); g.moveTo(omuz[0] - 20, omuz[1]); g.lineTo(omuz[0] + 20, omuz[1] - 6); g.lineTo(yen[0] + 44, yen[1]); g.lineTo(yen[0] - 40, yen[1] + 16); g.closePath(); g.fill();
+    cizgi([yen, [(yen[0] + bilek[0]) / 2 + 8, (yen[1] + bilek[1]) / 2], bilek], 13);
+    [-0.42, -0.16, 0.1, 0.36].forEach((a, i) => {
+      const ang = parmakYon + a, L = 190 + i * 18;
+      const m = [bilek[0] + Math.sin(ang) * L * 0.5, bilek[1] + Math.cos(ang) * L * 0.5];
+      cizgi([bilek, m, [m[0] + Math.sin(ang + 0.15) * L * 0.55, m[1] + Math.cos(ang + 0.15) * L * 0.55]], 6);
+    });
+    cizgi([bilek, [bilek[0] + Math.sin(parmakYon + 1.0) * 90, bilek[1] + Math.cos(parmakYon + 1.0) * 90]], 6);
+  };
+  kol([X - 80, 336], [X - 150, 760], [X - 176, 1330], 0.12);
+  if (uzan) kol([X + 86, 330], [X + 196, 640], [X + 330, 930], -1.05);
+  else kol([X + 86, 330], [X + 150, 750], [X + 168, 1310], -0.12);
 };
 const GolgeVarlik = (bicim = 'insan') => {
   const kok = new THREE.Group();
@@ -286,7 +318,7 @@ const GolgeVarlik = (bicim = 'insan') => {
         float govde = smoothstep(0.38, 0.6, s + (n - 0.5) * 0.28);          // kenarı aşınan siluet
         float duman = b * smoothstep(0.55, 0.9, m + n * 0.35) * 0.5;       // kenardan yukarı akan duman
         float a = uDuman > 0.5 ? duman : max(govde, duman);
-        a *= smoothstep(0.98, 0.8, vUv.y);                                  // yukarısı karanlığa karışır
+        a *= smoothstep(0.995, 0.9, vUv.y);                                  // yukarısı karanlığa karışır
         a *= 0.96 * uOpak;
         gl_FragColor = vec4(vec3(0.004, 0.004, 0.006), a);
 #include <fog_fragment>
@@ -295,7 +327,7 @@ const GolgeVarlik = (bicim = 'insan') => {
   const katmanlar = [];
   [[0, 1, 1], [0.09, 1.03, 0.55], [-0.09, 0.97, 0.55]].forEach(([dz, sk, op]) => {
     const m = mat(op); m.uniforms.tS.value = keskin; m.uniforms.tB.value = bulanik; m.uniforms.uDuman.value = dz === 0 ? 0 : 1;
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(1.75 * sk, 6.2 * sk), m); o.position.set(0, 3.1 * sk - 0.05, dz); o.renderOrder = 5; kok.add(o); katmanlar.push(m);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(1.75 * (tuvalEni(bicim) / 512) * sk, 6.2 * sk), m); o.position.set(0, 3.1 * sk - 0.05, dz); o.renderOrder = 5; kok.add(o); katmanlar.push(m);
   });
   // ayak dibinde kara duman gölü
   const gol = new THREE.ShaderMaterial({
@@ -414,10 +446,10 @@ export const asSahnesi = (renderer, { varlik = 'duman' } = {}) => {
   sahne.add(new THREE.Points(kop, new THREE.PointsMaterial({ color: '#c8d8e8', size: 0.03, transparent: true, opacity: 0.7 })));
 
   // Reşê Şevê: sol kaya duvarının dibinde
-  const rs = varlik === 'golge' ? { kok: new THREE.Group(), guncelle: () => {} } : GolgeVarlik(varlik === 'pelerin' ? 'pelerin' : 'insan');
+  const rs = varlik === 'golge' ? { kok: new THREE.Group(), guncelle: () => {} } : GolgeVarlik(['pelerin', 'pelerin2', 'pelerin3'].includes(varlik) ? varlik : 'insan');
   rs.kok.position.set(-2.55, 0, -5.4); sahne.add(rs.kok);
   // sinema hilesi: gölgenin ardındaki kayaya ay ışığı ve meşale yansıması (kara siluet aydınlık kayanın önünde okunsun)
-  const arkaAy = new THREE.SpotLight('#9fb4ff', 60, 14, 0.5, 0.8, 1.5); arkaAy.position.set(1.5, 9, -3.5); arkaAy.target.position.set(-4.2, 2.5, -6.2); sahne.add(arkaAy, arkaAy.target);
+  const arkaAy = new THREE.SpotLight('#9fb4ff', 90, 16, 0.75, 0.8, 1.5); arkaAy.position.set(1.5, 9, -3.5); arkaAy.target.position.set(-4.2, 2.5, -6.2); sahne.add(arkaAy, arkaAy.target);
   const arkaSicak = new THREE.PointLight('#ff9a50', 6, 4.5, 2); arkaSicak.position.set(-3.3, 1.6, -6.4); sahne.add(arkaSicak);
   if (varlik === 'golge') { arkaAy.intensity = 0; arkaSicak.intensity = 0; }
 
@@ -453,7 +485,8 @@ export const asSahnesi = (renderer, { varlik = 'duman' } = {}) => {
 
   const alt = new THREE.PerspectiveCamera(60, 1080 / 1920, 0.05, 900); alt.position.set(-0.4, 0.3, -1.2); alt.lookAt(-2.55, 3.0, -5.4); alt.fov = 46; alt.updateProjectionMatrix();
   const tas = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.05, 900); tas.position.set(0.75, 0.75, -6.9); tas.lookAt(0.2, 0.35, -8.5);
-  const d = { sahne, kameralar: { genis, yakin, alt, tas }, yakinOdak, mesale, cark, ayIsigi, hemi, sis: null };
+  const yan = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.05, 900); yan.position.set(2.2, 1.7, 0.6); yan.lookAt(-2.3, 2.9, -5.5);
+  const d = { sahne, kameralar: { genis, yakin, alt, tas, yan }, yakinOdak, mesale, cark, ayIsigi, hemi, sis: null };
   d.kameraAyarla = (k) => { if (!k) return; const c = d.kameralar.genis; c.position.set(...k.p); c.lookAt(...k.b); if (k.fov) { c.fov = k.fov; c.updateProjectionMatrix(); } };
   d.ayarla = (stil, t, cekim) => {
     rs.guncelle(t, d.kameralar[cekim]);
