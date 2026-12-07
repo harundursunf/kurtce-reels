@@ -141,7 +141,7 @@ const kayaDuvar = (boy, yuk, ofs, m) => {
 // ------------------------------------------------------------------ MIRO (15 yaş, ~1,6 m): insan oranları, yün ceket, şalvar, keçe külah
 export const Miro4 = () => {
   const kok = new THREE.Group();
-  const ceketD = kumasDokulari([58, 50, 42]), salvarD = kumasDokulari([46, 44, 48], [8, 8]), gomlekD = kumasDokulari([196, 184, 160], [8, 8]);
+  const ceketD = kumasDokulari([58, 50, 42]), salvarD = kumasDokulari([46, 44, 48], [8, 8]), gomlekD = kumasDokulari([150, 138, 116], [8, 8]);
   const ceket = std({ map: ceketD.renk, bumpMap: ceketD.kabartma, bumpScale: 0.6, roughness: 1 });
   const salvar = std({ map: salvarD.renk, bumpMap: salvarD.kabartma, bumpScale: 0.5, roughness: 1 });
   const gomlek = std({ map: gomlekD.renk, bumpMap: gomlekD.kabartma, bumpScale: 0.4 });
@@ -373,12 +373,15 @@ export const asSahnesi = (renderer) => {
   const sagY = new THREE.Vector3(yon.z, 0, -yon.x);
   yakin.position.copy(v).addScaledVector(yon, 0.85).addScaledVector(sagY, 0.45).add(new THREE.Vector3(0, -0.06, 0)); yakin.lookAt(v.x, v.y - 0.03, v.z);
   const yakinOdak = yakin.position.distanceTo(v);
+  // yakın çekim için yüzün gölgede kalan yarısına soğuk, yumuşak dolgu (ay)
+  const dolgu = new THREE.PointLight('#7f95d8', 0.0, 3, 2); dolgu.position.copy(v).addScaledVector(sagY, 0.9).addScaledVector(yon, 0.5).add(new THREE.Vector3(0, 0.25, 0)); sahne.add(dolgu);
 
   const alt = new THREE.PerspectiveCamera(60, 1080 / 1920, 0.05, 900); alt.position.set(-0.4, 0.3, -1.2); alt.lookAt(-2.55, 3.0, -5.4); alt.fov = 46; alt.updateProjectionMatrix();
   const tas = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.05, 900); tas.position.set(0.75, 0.75, -6.9); tas.lookAt(0.2, 0.35, -8.5);
   const d = { sahne, kameralar: { genis, yakin, alt, tas }, yakinOdak, mesale, cark, ayIsigi, hemi, sis: null };
   d.kameraAyarla = (k) => { if (!k) return; const c = d.kameralar.genis; c.position.set(...k.p); c.lookAt(...k.b); if (k.fov) { c.fov = k.fov; c.updateProjectionMatrix(); } };
-  d.ayarla = (stil, t) => {
+  d.ayarla = (stil, t, cekim) => {
+    dolgu.intensity = cekim === 'yakin' ? 1.2 : 0;
     mesale.titre(t); cark.rotation.x = -t * 0.7;
     suN.offset.set(0, -t * 0.06);
     const yog = { 1: 0.03, 2: 0.07, 3: 0.035, 4: 0.03, 5: 0.025, 6: 0.028 }[stil] ?? 0.03;

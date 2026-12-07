@@ -98,7 +98,7 @@ const kompozitor = (r, d, stil, cekim) => {
   const g = {};
   // (huzme geçişi meşalede noktalı iz bıraktı; 2. stil yoğun sis ve ay ışığıyla kalır)
   const bloom = { 1: [0.55, 0.45, 0.97], 2: [0.5, 0.6, 0.85], 3: [0.55, 0.5, 0.85], 4: [0.4, 0.5, 0.9], 5: [0, 0, 1], 6: [0.3, 0.4, 0.9] }[stil];
-  if (bloom[0] > 0) c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), ...bloom));
+  if (bloom[0] > 0) c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), bloom[0] * (cekim === 'yakin' ? 0.5 : 1), bloom[1], bloom[2]));
   if (cekim === 'yakin' && stil <= 3) c.addPass(new BokehPass(d.sahne, kam, { focus: d.yakinOdak, aperture: 0.012, maxblur: 0.012 }));
   c.addPass(new OutputPass());
   if (stil === 1) g.renk = renkPass({ gren: 0.045, vin: 0.7, kon: 1.1, doy: 0.95, golge: '#1f6f7a', isik: '#ff9a40' });
@@ -135,8 +135,8 @@ export const RenderStili = ({ stil = 1, cekim = 'genis', kam = null }) => {
         ctx.current = { r, d: asSahnesi(r), k: {} };
       }
       const { r, d, k } = ctx.current, t = f / 30;
-      d.ayarla(stil, t); d.kameraAyarla(kam);
-      r.toneMappingExposure = STIL[stil].pozlama * (cekim === 'yakin' ? 0.4 : 1); // yakında meşale yüze çok yakın
+      d.ayarla(stil, t, cekim); d.kameraAyarla(kam);
+      r.toneMappingExposure = STIL[stil].pozlama * (cekim === 'yakin' ? 0.3 : 1); // yakında meşale yüze çok yakın
       const anah = `${stil}-${cekim}`;
       const yeni = !k[anah];
       if (yeni) k[anah] = kompozitor(r, d, stil, cekim);
