@@ -64,6 +64,13 @@ baslat <Komp> <ad> [parca=10] [ses_props] | durum | bekle | indir | log`. Bulut 
 Yalnız ses değiştiyse yeniden çizme: `npx remotion render src/index.jsx <Komp> out/sesyeni/ses.wav --codec=wav --props='{"yalnizSes":true}'`
 + ffmpeg ile videoya yeniden bağla. Yerel parçalı render (molalı) `araclar/parcali-render.mjs` de var.
 
+## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
+3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
+608×1080 altyazılı video, arkada aynı görüntünün bulanık/karartılmış hâli, üstte saydam yan katman `DD-Film-Yan` n=1..3, sonda 10 sn
+`DD-Film-Son` + 3. bölümün kapanış sesi + rüzgâr). Kod `src/film/DengeDayikeFilm.jsx`. Kesim: 1. bölüm baştan, 2–3 başlık kartından;
+hepsi kapanış kartından önce biter. Çıktı `ciktilar/dengedayike-film-youtube.mp4` (5:49, ~4 dk'da çıkar). Bölüm başları 0:00 · 1:51 · 3:24 ·
+son kart 5:38. Remotion parçaları varsa yeniden çizilmez (`--remotion` ile zorla).
+
 ## Dengê Dayikê · Beşa 3 "Lorî" · SON BÖLÜM (2026-12-07, bulutta render)
 Kullanıcı **A · Kural** sonunu seçti (B Döngü, C Şüphe elendi). Metin `metinler/dengedayike-03-metin.md`, senaryo
 `src/senaryo/dengedayike-03.js`, video `src/dengedayike/Bolum3.jsx` → `DengeDayike-3` (~146 sn). İki anne ayrı `kim`: `naze` (evdeki,
