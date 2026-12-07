@@ -70,6 +70,8 @@ Yalnız ses değiştiyse yeniden çizme: `npx remotion render src/index.jsx <Kom
 `DD-Film-Son` + 3. bölümün kapanış sesi + rüzgâr). Kod `src/film/DengeDayikeFilm.jsx`. Kesim: 1. bölüm baştan, 2–3 başlık kartından;
 hepsi kapanış kartından önce biter. Çıktı `ciktilar/dengedayike-film-youtube.mp4` (5:49, ~4 dk'da çıkar). Bölüm başları 0:00 · 1:51 · 3:24 ·
 son kart 5:38. Remotion parçaları varsa yeniden çizilmez (`--remotion` ile zorla).
+YouTube metinleri `ciktilar/youtube/dengedayike-youtube.txt` (başlık seçenekleri, açıklama + kaynaklar Subaşı 2022 / Öztürk 2023,
+etiketler, yükleme ayarları); küçük resim `YT-DD-Kucukresim` → `ciktilar/youtube/dengedayike-kucukresim.jpg` (iki anne + kırmızı "?").
 
 ## Dengê Dayikê · Beşa 3 "Lorî" · SON BÖLÜM (2026-12-07, bulutta render)
 Kullanıcı **A · Kural** sonunu seçti (B Döngü, C Şüphe elendi). Metin `metinler/dengedayike-03-metin.md`, senaryo

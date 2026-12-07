@@ -2,7 +2,8 @@ import React from 'react';
 // Dengê Dayikê · tek parça YouTube filmi (1920×1080). 3B bölümler yeniden çizilmez (bulut kotası): yayın videoları (altyazılı, dikey)
 // ffmpeg ile ortaya 608×1080 konur, arkada aynı görüntünün bulanık, karartılmış hâli; üstüne bu dosyadaki saydam yan katman (solda
 // hikâye adı, sağda bölüm listesi, kilim şeritleri) bindirilir. Sonda 10 sn 16:9 kapanış kartı. Birleştirme: araclar/dd-film.mjs.
-import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Freeze, interpolate, useCurrentFrame } from 'remotion';
+import { DengeDayike3 } from '../dengedayike/Bolum3.jsx';
 import { F } from '../stiller/ortak.jsx';
 import { MONT } from '../derzi/YaziKatmani.jsx';
 import { KIS } from '../derzi/motor.jsx';
@@ -84,3 +85,26 @@ export const DDFilmSon = () => {
     </AbsoluteFill>
   );
 };
+
+// YouTube küçük resmi (1280×720): solda başlık bloğu (Derzî küçük resminin dili), sağda 3. bölümün kanca karesi (yan yana iki aynı
+// anne, yazısız, Freeze), aralarında kırmızı soru işareti, altta sarı Türkçe merak cümlesi.
+export const DDKucukresim = ({ kare = 100 }) => (
+  <AbsoluteFill style={{ background: '#07060b', overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', left: 470, top: 330 - 800 * 0.8, width: 1080, height: 1920, transform: 'scale(0.8)', transformOrigin: '0 0', filter: 'brightness(1.05) contrast(1.06)' }}>
+      <Freeze frame={kare}><DengeDayike3 yalin sessiz /></Freeze>
+    </div>
+    <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.82) 36%, rgba(0,0,0,0) 58%)' }} />
+    <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 70%, rgba(0,0,0,0.75) 100%)' }} />
+    <div style={{ position: 'absolute', left: 902, top: 250, transform: 'translateX(-50%)', fontFamily: MONT, fontWeight: 900, fontSize: 190, lineHeight: 1, color: KIZIL, WebkitTextStroke: '5px #fff', paintOrder: 'stroke fill', textShadow: '0 6px 26px rgba(0,0,0,0.9)' }}>?</div>
+    <div style={{ position: 'absolute', left: 64, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <div style={{ fontFamily: MONT, fontWeight: 700, fontSize: 26, letterSpacing: '0.42em', color: ALTIN }}>HEBÛ TUNE BÛ</div>
+      <div style={{ fontFamily: F.baloo, fontWeight: 800, fontSize: 150, lineHeight: 0.95, color: '#fff', marginTop: 6, WebkitTextStroke: '6px #0b0b22', paintOrder: 'stroke fill', textShadow: '0 0 40px rgba(184,35,28,0.8), 0 6px 24px #000' }}>DENGÊ<br />DAYIKÊ</div>
+      <div style={{ fontFamily: MONT, fontWeight: 600, fontStyle: 'italic', fontSize: 34, color: 'rgba(255,255,255,0.85)', marginTop: 4 }}>Annenin Sesi</div>
+      <div style={{ marginTop: 20 }}>
+        <span style={{ display: 'inline-block', background: KIZIL, color: '#fff', fontFamily: MONT, fontWeight: 800, fontSize: 32, letterSpacing: '0.04em', padding: '8px 22px', borderRadius: 6, boxShadow: '0 4px 18px rgba(0,0,0,0.6)' }}>Kürtçe Korku Hikâyesi</span>
+      </div>
+      <div style={{ fontFamily: MONT, fontWeight: 600, fontSize: 25, color: 'rgba(255,255,255,0.78)', marginTop: 14 }}>Türkçe altyazılı · 3 bölüm tek parça</div>
+    </div>
+    <div style={{ position: 'absolute', left: 520, right: 30, bottom: 34, textAlign: 'center', fontFamily: MONT, fontWeight: 900, fontSize: 54, color: '#ffd36b', WebkitTextStroke: '3px #0b0b0b', paintOrder: 'stroke fill', textShadow: '0 4px 16px #000' }}>HANGİSİ GERÇEK ANNE?</div>
+  </AbsoluteFill>
+);
