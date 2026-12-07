@@ -1,5 +1,9 @@
 // Dengê Dayikê · Beşa 3 · "Lorî" (Ninni) · SON BÖLÜM. Metin: metinler/dengedayike-03-metin.md (kullanıcı A sonunu seçti, 2026-12-07).
 // Görsel: 3B. İki anne aynı ses (Achernar), ayrı tarif: naze = evdeki (Xapxapok, tatlı), nazeR = gerçek (yaralı, bitkin).
+// Kullanıcı (2026-12-07): tarlada ninni söylenmez; sınav "yalnızca annenin bildiği şey" (Xezala min). Ninni yalnızca finalde: halktan
+// derlenmiş iki lorî (Öztürk 2023, Mukaddime 14(2) s. 398 ve ~400), ses-ornek.mjs ile söyletildi (_lori-tamami.wav = lori-gercek2):
+// r27 ilk lorî (odada), r28 ikinci lorînin ilk dizesi (evin dışı), lori3.wav kalanı (Bolum3 ArkaLori: ninenin sözlerinin altında). s14, d15, z16, r17, a17, a26 ikinci
+// üretim (_tamami2-*). DİKKAT: ses-gemini-coklu bu senaryoyla yeniden çalıştırılırsa elle yapılanları ezer.
 // Ayrı "kim" olmaları ağız hareketinin doğru figürde oynaması için de gerekli. Üretim sonrası: k0 "berxê mi—"de kesildi (ham _k0-ham),
 // z24 uzaklaşma + yankı (ham _z24-ham), anlatıcı ve Dilan elle bölündü (a10/a17 sınırı kaymıştı; d7 "Dayê…"dan sonra kesilmişti).
 const K = 'native speaker of Northern Kurdish (Kurmanji) with a natural Kurmanji village accent, not a Turkish accent.';
@@ -20,9 +24,9 @@ export const ISIM = { anlatici: null, nine: null, naze: 'NAZÊ', nazeR: 'NAZÊ',
 export const SENARYO = {
   id: 'dengedayike-03', baslik: 'Dengê Dayikê · Beşa 3 · Lorî', bolum: 3, ad: 'Lorî', hedefSure: 135, kuyruk: 0.5,
   muzik: { dosya: 'dengedayike-03.wav', ses: 0.3 },
-  kanca: { yazi: 'Du dayik. Yek lorî.', yaziTr: 'İki anne. Tek ninni.' },
+  kanca: { yazi: 'Du dayik. Yek rû.', yaziTr: 'İki anne. Tek yüz.' },
   vuruslar: [
-    { id: 'k0', sahne: 'kanca', sure: 3.2, kim: 'naze', kuyruk: 0.35, ses: { bas: 0.2, metin: 'Lorî lorî, lawo, lorî… razê, berxê min, razê…' }, ku: 'Lorî lorî, lawo, lorî… razê, berxê mi—', tr: 'Ninni ninni, oğlum, ninni… uyu, kuzum—', efekt: [{ t: 0, ad: 'tipi', ses: 0.12 }] },
+    { id: 'k0', sahne: 'kanca', sure: 3.2, kim: 'naze', kuyruk: 0.45, ses: { bas: 0.2, metin: 'Dilan, keça min, ew ne diya te ye.' }, tr: 'Dilan, kızım, o annen değil.', efekt: [{ t: 0, ad: 'tipi', ses: 0.12 }] },
     { id: 'n1', sahne: 'harman', sure: 2.4, kim: 'nine', ses: { bas: 0.4, metin: 'Hebû tune bû…' }, tr: 'Bir varmış, bir yokmuş…', efekt: [{ t: 0, ad: 'tipi', ses: 0.14 }] },
     { id: 'n2', sahne: 'harman', sure: 4, kim: 'nine', ses: { bas: 0.3, metin: 'Dilan laçika diya xwe ji geliyê anîbû… lê diya wê hê jî li ber derî bû.' }, tr: 'Dilan annesinin yazmasını vadiden getirmişti… ama annesi hâlâ kapıdaydı.' },
     { id: 'baslik', sahne: 'baslik', sure: 2.8, efekt: [{ t: 0.15, ad: 'darbe', ses: 0.7 }, { t: 1.25, ad: 'tin', ses: 0.35 }] },
@@ -36,10 +40,11 @@ export const SENARYO = {
     { id: 'z11', sahne: 'zevi', sure: 3, kim: 'naze', ses: { bas: 0.3, metin: 'Dilan, keça min, ew ne diya te ye. Were ba min.' }, tr: 'Dilan, kızım, o annen değil. Yanıma gel.' },
     { id: 'r12', sahne: 'zevi', sure: 2, kim: 'nazeR', ses: { bas: 0.3, metin: 'Dilan… ez im…' }, tr: 'Dilan… benim…' },
     { id: 'b13', sahne: 'zevi', sure: 2, kim: 'baran', ses: { bas: 0.3, metin: 'Kîjan diya min e?' }, tr: 'Hangisi benim annem?' },
-    { id: 's14', sahne: 'zevi', sure: 2.2, kim: 'silo', ses: { bas: 0.3, metin: 'Bila lorîya xwe bibêjin.' }, tr: 'Ninnilerini söylesinler.' },
-    { id: 'z15', sahne: 'zevi', sure: 2.4, kim: 'naze', ses: { bas: 0.3, metin: 'Lorî lorî, lawo, lorî…' }, tr: 'Ninni ninni, oğlum, ninni…' },
-    { id: 'r16', sahne: 'zevi', sure: 2.4, kim: 'nazeR', ses: { bas: 0.2, metin: 'Lorî lorî, lawo, lorî…' }, tr: 'Ninni ninni, oğlum, ninni…' },
-    { id: 'a17', sahne: 'zevi', sure: 2.4, kim: 'anlatici', ses: { bas: 0.3, metin: 'Herduyan jî heman lorî digot.' }, tr: 'İkisi de aynı ninniyi söylüyordu.' },
+    { id: 's14', sahne: 'zevi', sure: 2.2, kim: 'silo', ses: { bas: 0.3, metin: 'Tiştekî bipirse ku tenê diya te dizane.' }, tr: 'Sadece annenin bildiği bir şey sor.' },
+    { id: 'd15', sahne: 'zevi', sure: 2.4, kim: 'dilan', ses: { bas: 0.3, metin: 'Dayê… dema ez piçûk bûm, te ji min re çi digot?' }, tr: 'Anne… ben küçükken bana ne derdin?' },
+    { id: 'z16', sahne: 'zevi', sure: 1.6, kim: 'naze', ses: { bas: 0.3, metin: 'Xezala min.' }, tr: 'Ceylanım.' },
+    { id: 'r17', sahne: 'zevi', sure: 1.8, kim: 'nazeR', kuyruk: 0.7, ses: { bas: 0.3, metin: 'Xezala min…' }, tr: 'Ceylanım…' },
+    { id: 'a17', sahne: 'zevi', sure: 2.2, kim: 'anlatici', ses: { bas: 0.3, metin: 'Herduyan jî heman bersiv da.' }, tr: 'İkisi de aynı cevabı verdi.' },
     { id: 'd18', sahne: 'zevi', sure: 2.6, kim: 'dilan', ses: { bas: 0.3, metin: 'Wê bi şev li ber pencereya me guhdarî dikir…' }, tr: 'Geceleri penceremizin önünde dinliyormuş…' },
     { id: 's19', sahne: 'zevi', sure: 2.6, kim: 'silo', kuyruk: 0.7, ses: { bas: 0.3, metin: 'Xapxapok tu carî nêzîk nabe.' }, tr: 'Xapxapok asla yaklaşmaz.', kirmizi: 'nêzîk nabe.' },
     { id: 'a20', sahne: 'zevi', sure: 2.2, kim: 'anlatici', ses: { bas: 0.3, metin: 'Dilan gavek avêt pêş.' }, tr: 'Dilan bir adım öne attı.', efekt: [{ sesten: 0.6, ad: 'adim', ses: 0.35 }] },
@@ -48,10 +53,11 @@ export const SENARYO = {
     { id: 'a23', sahne: 'zevi', sure: 3.6, kim: 'anlatici', kuyruk: 0.9, ses: { bas: 0.3, metin: 'Lê jina birîndar, bi lingê xwe yê şikestî, hat û Dilan hembêz kir.' }, tr: 'Ama yaralı kadın, kırık bacağıyla geldi ve Dilan\'a sarıldı.', efekt: [{ t: 0.4, ad: 'adim', ses: 0.25, tekrar: 4, aralik: 0.7 }] },
     { id: 'z24', sahne: 'zevi', sure: 2.8, kim: 'naze', ses: { bas: 0.3, metin: 'Baran… were…' }, tr: 'Baran… gel…', efekt: [{ t: 0, ad: 'tipi', ses: 0.16 }] },
     { id: 'a25', sahne: 'zevi', sure: 3.2, kim: 'anlatici', kuyruk: 0.8, ses: { bas: 0.4, metin: 'Deng di nav genim de dûr ket… û winda bû.' }, tr: 'Ses buğdayların arasında uzaklaştı… ve kayboldu.', efekt: [{ t: 0.2, ad: 'tipi', ses: 0.2 }] },
-    { id: 'a26', sahne: 'sev', sure: 3.4, kim: 'anlatici', ses: { bas: 0.5, metin: 'Wê şevê, Nazê li ber nivîna Baran rûnişt û jê re lorî got.' }, tr: 'O gece Nazê, Baran\'ın yatağının yanına oturdu ve ona ninni söyledi.', efekt: [{ t: 0.1, ad: 'cirk', ses: 0.3 }] },
-    { id: 'r27', sahne: 'sev', sure: 3.6, kim: 'nazeR', kuyruk: 0.8, ses: { bas: 0.3, metin: 'Lorî lorî, lawo, lorî… razê, berxê min, razê…' }, tr: 'Ninni ninni, oğlum, ninni… uyu, kuzum, uyu…' },
+    { id: 'a26', sahne: 'sev', sure: 3.4, kim: 'anlatici', ses: { bas: 0.5, metin: 'Wê şevê, Nazê li ber nivînên zarokên xwe rûnişt û ji wan re lorî got.' }, tr: 'O gece Nazê çocuklarının yatağının yanına oturdu ve onlara ninni söyledi.', efekt: [{ t: 0.1, ad: 'cirk', ses: 0.3 }] },
+    { id: 'r27', sahne: 'sev', sure: 3.6, kim: 'nazeR', kuyruk: 0.3, ses: { bas: 0.4, metin: 'Lorî lorî, berxêm lorî… Xewê xweş be çavê morî… Lorî lorî, berxêm lorî…' }, tr: 'Ninni ninni, kuzum ninni… Uykun tatlı olsun, boncuk gözlüm… Ninni ninni, kuzum ninni…' },
+    { id: 'r28', sahne: 'dawi', sure: 2.4, kim: 'nazeR', kuyruk: 0.2, ses: { bas: 0.3, metin: 'Dê hayê hayê…' }, tr: 'Hadi ninni, ninni…' },
     { id: 'n28', sahne: 'dawi', sure: 3.6, kim: 'nine', ses: { bas: 0.5, metin: 'Ji wê rojê ve, li wî gundî kes ji dûr ve gazî zarokê xwe nake.' }, tr: 'O günden beri o köyde kimse çocuğunu uzaktan çağırmaz.', efekt: [{ t: 0, ad: 'cirk', ses: 0.25 }] },
     { id: 'n29', sahne: 'dawi', sure: 3.4, kim: 'nine', kuyruk: 0.8, ses: { bas: 0.3, metin: 'Ji ber ku ne her dengê ku navê te dizane, dostê te ye.' }, tr: 'Çünkü adını bilen her ses dostun değildir.', kirmizi: 'dostê' },
-    { id: 'kapanis', sahne: 'kapanis', sure: 7, final: true, kim: 'nine', ses: { bas: 0.6, metin: 'Hebû… tune bû.' }, tr: 'Bir varmış… bir yokmuş.', efekt: [{ t: 0.2, ad: 'tin', ses: 0.3 }] },
+    { id: 'kapanis', sahne: 'kapanis', sure: 7, final: true, kim: 'nine', ses: { bas: 0.6, metin: 'Hebû… tune bû.' }, tr: 'Bir varmış… bir yokmuş.', efekt: [{ t: 0.2, ad: 'tin', ses: 0.3 }, { t: 4.0, ad: 'tipi', ses: 0.16 }] },
   ],
 };

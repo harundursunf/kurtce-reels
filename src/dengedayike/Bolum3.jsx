@@ -1,8 +1,8 @@
 import React from 'react';
-// Dengê Dayikê · Beşa 3 · "Lorî" (son bölüm) · 3B video. Dünyalar: TARLA (alacakaranlık: kanca, iki anne, ninni sınavı, adımlar,
+// Dengê Dayikê · Beşa 3 · "Lorî" (son bölüm) · 3B video. Dünyalar: TARLA (alacakaranlık: kanca, iki anne, "annenin bildiği" sorusu, adımlar,
 // sarılma, yaratık başaklara çekilir) · EV (akşam: kapıdaki anne; gece: ışıklı pencereler, kapanış) · GELÎ (akşam kıyısı, ip, fener) ·
 // DİP (vadinin dibi: fenerle iniş, yazmasız yatan yaralı anne, el tutma) · ODA (gece: gerçek anne yatağın yanında ninni söyler).
-import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import sesVeri from '../veri/dengedayike-03-ses.json';
 import { SENARYO, ISIM } from '../senaryo/dengedayike-03.js';
 import { FPS } from '../zaman.js';
@@ -69,8 +69,8 @@ const evKur = () => {
       ]);
     } else {
       kam3(kamera, t, [
-        ['n28', { p: [6.5, 1.9, 13.0], b: [0.4, 1.3, 0.0], fov: 40 }],
-        [V.n28.bas + 0.1, { p: [5.0, 1.75, 9.6], b: [0.4, 1.35, 0.0], fov: 38 }, 7.5],
+        ['r28', { p: [6.5, 1.9, 13.0], b: [0.4, 1.3, 0.0], fov: 40 }],
+        [V.r28.bas + 0.1, { p: [5.0, 1.75, 9.6], b: [0.4, 1.35, 0.0], fov: 38 }, 10],
         ['kapanis', { p: [7.5, 2.4, 15.5], b: [0.4, 1.6, 0.0], fov: 42 }, 7],
       ]);
     }
@@ -201,7 +201,7 @@ const tarlaKur = () => {
       d.pozlama = 1.1;
       dilan.kok.visible = silo.kok.visible = baran.kok.visible = false;
       const a = konusma('naze', t);
-      ana.kok.position.set(-0.31, 0, -2.0); ana.kok.rotation.set(0, 0.1, 0); poz(ana, { agiz: a, kirp: kirp(t, 7), basZ: -0.04 });
+      ana.kok.position.set(-0.31, 0, -2.0); ana.kok.rotation.set(0, 0.1, 0); poz(ana, { kirp: kirp(t, 7), basZ: -0.04 });
       sahte.kok.position.set(0.31, 0, -2.0); sahte.kok.rotation.set(0, -0.1, 0); poz(sahte, { agiz: a, basZ: 0.05 });
       kam3(kamera, t, [[0, { p: [0, 1.45, 1.6], b: [0, 1.36, -2.0], fov: 36 }], [0.05, { p: [0, 1.46, 0.9], b: [0, 1.38, -2.0], fov: 36 }, V.k0.bit]]);
       return;
@@ -257,10 +257,9 @@ const tarlaKur = () => {
       ['r12', { p: [0.42, 1.5, 0.95], b: [0.3, 1.42, 2.3], fov: 32 }, 0.4],
       ['b13', { p: [1.5, 1.15, -1.0], b: [0.25, 1.12, -1.2], fov: 32 }, 0.4],
       ['s14', { p: [-1.25, 1.55, 1.55], b: [-1.3, 1.5, 2.9], fov: 32 }, 0.4],
-      ['z15', { p: [1.55, 1.5, -2.8], b: [1.8, 1.42, -4.2], fov: 32 }, 0.4],
-      [V.z15.bas + 0.1, { p: [1.6, 1.5, -3.0], b: [1.8, 1.43, -4.2], fov: 30 }, 2.4],
-      ['r16', { p: [0.3, 1.5, 0.95], b: [0.3, 1.42, 2.3], fov: 32 }, 0.3],
-      [V.r16.bas + 0.1, { p: [0.3, 1.5, 1.15], b: [0.3, 1.43, 2.3], fov: 30 }, 2.4],
+      ['d15', { p: [-0.32, 1.38, 0.95], b: [-0.3, 1.32, 2.2], fov: 32 }, 0.4],
+      ['z16', { p: [1.55, 1.5, -2.8], b: [1.8, 1.42, -4.2], fov: 32 }, 0.3],
+      ['r17', { p: [0.3, 1.5, 0.95], b: [0.3, 1.42, 2.3], fov: 32 }, 0.3],
       ['a17', { p: [2.2, 1.78, -5.5], b: [0.1, 1.3, 2.4], fov: 46 }, 0.4],
       ['d18', { p: [-0.32, 1.38, 0.95], b: [-0.3, 1.32, 2.2], fov: 32 }, 0.4],
       ['s19', { p: [-1.25, 1.55, 1.6], b: [-1.3, 1.5, 2.9], fov: 32 }, 0.4],
@@ -321,9 +320,24 @@ const odaKur = () => {
 const DUNYA = { kanca: 'tarla', harman: 'ev', baslik: 'ev', qirax: 'geli', bin: 'dip', zevi: 'tarla', sev: 'oda', dawi: 'ev', kapanis: 'ev' };
 const KUR = { ev: evKur, tarla: tarlaKur, geli: geliKur, dip: dipKur, oda: odaKur };
 
+// İkinci lorînin kalanı ("sebra'm bê te nayê… de razê lawo razê… dayê qurban canê"): r28'in hemen ardından, ninenin konuştuğu
+// yerlerde kısılarak sürer (ev dışarıdan görünürken içeriden gelen ninni).
+const LORI_BAS = V.r28.sesBas + V.r28.klip.sure;
+const ninePara = ['n28', 'n29', 'kapanis'].map((id) => [V[id].sesBas - 0.25, V[id].sesBit + 0.3]);
+const ArkaLori = () => (
+  <Sequence from={Math.round(LORI_BAS * FPS)} durationInFrames={Math.ceil(12 * FPS)} layout="none">
+    <Audio src={staticFile('ses/dengedayike-03/lori3.wav')} volume={(fr) => {
+      const t = LORI_BAS + fr / FPS;
+      let k = 0;
+      for (const [a, b] of ninePara) k = Math.max(k, interpolate(t, [a - 0.3, a, b, b + 0.4], [0, 1, 1, 0], KIS));
+      return 0.85 - 0.6 * k;
+    }} />
+  </Sequence>
+);
+
 // yalnizSes: 3B çizmeden yalnızca ses (bulutta ses ayrıca çıkarılır).
 export const DengeDayike3 = ({ yalin = false, sessiz = false, yalnizSes = false }) => {
-  if (yalnizSes) return <AbsoluteFill style={{ background: '#000' }}><Sesler /></AbsoluteFill>;
+  if (yalnizSes) return <AbsoluteFill style={{ background: '#000' }}><Sesler /><ArkaLori /></AbsoluteFill>;
   return <Goruntu yalin={yalin} sessiz={sessiz} />;
 };
 const Goruntu = ({ yalin, sessiz }) => {
@@ -343,7 +357,7 @@ const Goruntu = ({ yalin, sessiz }) => {
       {s.id === 'kapanis' && <DawiKart t={t} bas={V.kapanis.bas} dbAn={V.kapanis.sesBas - V.kapanis.bas} />}
       <UstBaslik stil={2} op={yazi ? 1 : 0} bolum={3} hikaye="Dengê Dayikê" />
       {!yalin && s.id !== 'kapanis' && <AltyaziSinema t={t} />}
-      {!sessiz && <Sesler />}
+      {!sessiz && <><Sesler /><ArkaLori /></>}
     </AbsoluteFill>
   );
 };

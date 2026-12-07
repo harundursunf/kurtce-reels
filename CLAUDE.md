@@ -64,13 +64,31 @@ baslat <Komp> <ad> [parca=10] [ses_props] | durum | bekle | indir | log`. Bulut 
 Yalnız ses değiştiyse yeniden çizme: `npx remotion render src/index.jsx <Komp> out/sesyeni/ses.wav --codec=wav --props='{"yalnizSes":true}'`
 + ffmpeg ile videoya yeniden bağla. Yerel parçalı render (molalı) `araclar/parcali-render.mjs` de var.
 
+## Dengê Dayikê · Beşa 3 "Lorî" · SON BÖLÜM (2026-12-07, bulutta render)
+Kullanıcı **A · Kural** sonunu seçti (B Döngü, C Şüphe elendi). Metin `metinler/dengedayike-03-metin.md`, senaryo
+`src/senaryo/dengedayike-03.js`, video `src/dengedayike/Bolum3.jsx` → `DengeDayike-3` (~146 sn). İki anne ayrı `kim`: `naze` (evdeki,
+Xapxapok, göz parıltısı) ve `nazeR` (gerçek, yaralı); ikisi de Achernar, tarifleri farklı. Dünyalar: tarla (alacakaranlık: kanca,
+ninni sınavı, yüksek açıdan adımlar, sarılma), ev (akşam / gece ışıklı pencereler), gelî (akşam kıyısı), **dip** (`geliDibi`, yeni: fenerle
+iniş, yazmasız yatan anne ayak ucundan çekilir), oda (gerçek anne yatağın yanında, fener yanında). Yeni parçalar: `basAcik(k, acik)`
+(kadında yazma/saç), `Fener()`, `DawiKart` (son bölüm kapanışı, ortak3b). Sesler 7 istek (`.gemini-key-4` 6, `-3` 1). Bölme hataları:
+anlatıcıda "Heman deng." a17'ye kaymıştı, Dilan'da d7 "Dayê…"dan sonra kesilmişti → `--kesim` ile elle bölündü, kuyruklar düşük eşikle
+kırpıldı. k0 ninnisi "berxê mi—"de kesildi (`ku`), z24 uzaklaşma + yankı (ham `_k0-ham`, `_d7-ham`, `_z24-ham`). Müzik
+`--dizi kurdi --gece 43.47 --donus 83.62 --vurus 92.97 --ara 97.77 --kapanis 112.19 --motifler 125.6,133.0,140.0`. Ses ölçümü temiz.
+gemini-3.8-flash dinletme bu sefer zaman aşımına düştü: sınırlar sessizlik haritası + harf/sn hızıyla doğrulandı.
+**Değişiklik (kullanıcı, aynı gün):** tarlada ninni yok → "yalnızca annenin bildiği" soru (s14, d15, z16/r17 "Xezala min", a17); kanca
+"Du dayik. Yek rû." + z11'den "…ew ne diya te ye.". Ninni yalnızca finalde: halktan derlenmiş iki lorî (Öztürk 2023, *Mukaddime* 14(2)
+s. 398 ve ~400; YouTube açıklamasına kaynak) `ses-ornek.mjs` ile Achernar'a söyletildi; kullanıcı `lori-gercek2`yi beğendi (tarif: berrak,
+tatlı, yakın; "yorgun/kısık" tarifi ezgiyi bozdu). r27 = Lorî 1 (odada), r28 = "Dê hayê hayê" (evin dışı), `lori3.wav` kalanı Bolum3
+`ArkaLori` ile ninenin sözlerinin altında kısık. Ninni −4,5 dB; müzik ninni boyunca −10 dB, finalde tel motifi yok. Süre ~156 sn.
+
 ## Dengê Dayikê · Beşa 2 "Du Deng" (2026-12-07, bulutta render)
 Metin `metinler/dengedayike-02-metin.md` (onaylı; havlamak = "dewtiya", ewtîn), senaryo `src/senaryo/dengedayike-02.js`, video
 `src/dengedayike/Bolum2.jsx` → `DengeDayike-2` (~115 sn). Ortak 3B parçalar `src/dengedayike/ortak3b.jsx` (kam3Yap, UcDunya, isikDuzeni,
 GOK gökleri, KancaYazi, BaslikKart, KapanisKart); yeni eşyalar `src/uc/esyalar3.jsx` (Kopek/havla, KuruAgac, ip, DalganYazma, Diken,
 Ekmek/kir). Efekt `ewtin` (havlama). Sesler 1. bölümle aynı; `.gemini-key-4`'ten 6 + 1 istek. a22'de ses "bi laçikê" yerine
 "**bê** laçikê" (yazmasız!) demişti: cümle "Dilan, bi laçikê re, vegeriya malê." diye yeniden okutuldu (ham `_a22-ilk.wav`).
-Dilan "Laçikê" der (`ku`). "Dê bidome…" 1. bölümden. Uzak sesler k0b, z12, z21 yankılı. Sıradaki: 3. bölüm (final A/B/C seçilecek).
+Dilan "Laçikê" der (`ku`). "Dê bidome…" 1. bölümden. Yayın `ciktilar/dengedayike-02-yayin.mp4`; z25 "Were hundir" sonu kesikti: tam
+kayıttan yeniden alındı, z25 `kuyruk` 0,75 (zaman çizelgesi değişmedi), yalnız ses yeniden bağlandı. Uzak sesler k0b, z12, z21 yankılı. Sıradaki: 3. bölüm (final A/B/C seçilecek).
 
 ## Dengê Dayikê · Beşa 1 "Bang" HAZIR (2026-12-07) · yayın `ciktilar/dengedayike-01-yayin.mp4`
 Senaryo `src/senaryo/dengedayike-01.js`, video `src/dengedayike/Bolum1.jsx` → `DengeDayike-1` (~118 sn) → `ciktilar/dengedayike-01.mp4`.
@@ -78,8 +96,8 @@ Sesler: nine = Sulafat, anlatıcı = Enceladus, Nazê = Achernar, Baran = Zephyr
 çağrıları (k0, z10, z12, z17, z24) alçak geçiren + yankı (ham `_<id>-ham.wav`). Elle kesim gerekti: nine (Xapxapok kayması), Nazê
 (k0'ın "were"si z7'ye kaymıştı), anlatıcı (kayıtta a2/a3 de vardı, `_atla`). "Dê bidome…" Derzî 1'den. a8 `ku`: "bi tenê".
 Görsel: dört 3B dünya (tarla, ev sabah/akşam, gelî, oda), sahne başına kamera anahtarları (`kam3`), ağız `konusma`, göz kırpma, yürüme.
-Yüzler `src/uc/yuz3.jsx` (biçimli kafa, iris dokulu göz, kapak, kaş, burun, dudak, kulak, deri dokusu). Efekt: `agustos`, `cirk`
-(efekt-derzi.py). Müzik: `--dizi kurdi` (yeni), `--gece 46.88 --donus 100.55 --vurus 77.74 --kapanis 111.46 --ara 78.6`.
+Yüzler `src/uc/yuz3.jsx` (biçimli kafa, iris dokulu göz, kapak, kaş, burun, dudak, kulak, deri dokusu). Efekt: `cirk` (efekt-derzi.py);
+`agustos` kullanıcı "cızırtı" dediği için çıkarıldı (yerine yumuşak `tipi`). Müzik: `--dizi kurdi` (yeni), `--gece 46.88 --donus 100.55 --vurus 77.74 --kapanis 111.46 --ara 78.6`.
 Hak durumu 2026-12-06 gece: `.gemini-key-4` 0, `.gemini-key-3` 1; metin modeli (dinletme) 4. anahtarda doldu.
 
 ## Dengê Dayikê görsel stili: 6 · GERÇEK 3D (kullanıcı seçti, 2026-12-05)
