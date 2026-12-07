@@ -19,6 +19,7 @@ import { DengeDayike1, DD1_SURE } from './dengedayike/Bolum1.jsx';
 import { DengeDayike2, DD2_SURE } from './dengedayike/Bolum2.jsx';
 import { DengeDayike3, DD3_SURE } from './dengedayike/Bolum3.jsx';
 import { DDFilmYan, DDFilmSon, DDKucukresim } from './film/DengeDayikeFilm.jsx';
+import { RenderStili } from './stiller3/RenderStilleri.jsx';
 
 const STILLER2 = [['G1-Isik', S1Isik], ['G2-Golgeli', S2Golgeli], ['G3-Boyali', S3Boyali], ['G4-Kil', S4Kil], ['G5-Manzara', S5Manzara], ['G6-Uc', S6Uc]];
 
@@ -66,6 +67,9 @@ export const Root = () => (
     <Composition id="DengeDayike-3" component={DengeDayike3} durationInFrames={DD3_SURE} fps={30} width={1080} height={1920} />
     <Composition id="DD-Film-Yan" component={DDFilmYan} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ n: 1 }} />
     <Composition id="DD-Film-Son" component={DDFilmSon} durationInFrames={300} fps={30} width={1920} height={1080} />
+    {[1, 2, 3, 4, 5, 6].flatMap((n) => ['genis', 'yakin'].map((c) => (
+      <Composition key={`AS-${n}-${c}`} id={`AS-${n}-${c}`} component={RenderStili} defaultProps={{ stil: n, cekim: c }} durationInFrames={30} fps={30} width={1080} height={1920} />
+    )))}
     <Composition id="YT-DD-Kucukresim" component={DDKucukresim} durationInFrames={DD3_SURE} fps={30} width={1280} height={720} />
     <Composition id="Karakter-Deneme" component={KarakterDeneme} durationInFrames={30} fps={30} width={1080} height={1920} />
   </>
