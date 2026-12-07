@@ -172,6 +172,11 @@ alinti, alintiTr, parlaklik), kompozisyonlar `KB-Derzi-N`. Kancalar: 1 "KÊ DERZ
 bölümdeki `Sequence`'lar kırpılır, kare siyah çıkar. Çıkarmak: `node araclar/stil-kareleri.mjs KB-Derzi-1 KB-Hepsi --klasor kapak --kare 0`
 (çıktı `KB-Derzi-N.png`, yayın adına çevrilir). Kare seçimi: `node araclar/kareler.mjs Derzi-N-Yalin derzi-0N --oran 0.6`.
 Yeni hikâyede `BOLUMLER`'e hikâye (ad, renk, bölüm bileşenleri, süreler) eklenir; renk hikâyeye özel olsun. Eski denemeler `Kapak.jsx`.
+**Dengê Dayikê kapakları (2026-12-07) HAZIR:** `KB-DD-1..3` → `ciktilar/kapak/dengedayike-0N-kapak.png` (hepsi `KB-DD-Hepsi.png`). Renk buğday
+altını; kancalar "KÎ GAZÎ TE DIKE?", "DU DENG. YEK DAYIK.", "KÎJAN DIYA MIN E?"; kareler 80 / 2916 / 100 (3B bölümün yazısız hâli, Freeze).
+Uzun hikâye adı otomatik küçülür. Alıntı yazı tipi yeni hikâyelerde **Noto Serif** italik (`alintiNoto`): Cormorant'ta î'nin şapkası kayık
+duruyordu (Derzî kapakları yayında, Cormorant'ta kaldı). Çıkarmak: `node araclar/stil-kareleri.mjs KB-DD-1 KB-DD-2 KB-DD-3 KB-DD-Hepsi
+--klasor kapak --kare 0`.
 
 ## Derzî 3 "Lêpirsîn" HAZIR (2026-12-05) · sıradaki Derzî 4 (son bölüm)
 Yayın: `ciktilar/derzi-03-yayin.mp4` (138 sn; ses ölçümü temiz; video sesi dinletildi, 33 cümle altyazıyla uyumlu). Kod `src/derzi/Bolum3.jsx`,

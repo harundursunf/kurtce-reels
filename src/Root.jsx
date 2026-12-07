@@ -55,7 +55,8 @@ export const Root = () => (
     {KAPAK_BOLUM.map(({ id, props }) => (
       <Composition key={id} id={id} component={KapakBolum} defaultProps={props} durationInFrames={kapakSure(props)} fps={30} width={1080} height={1920} />
     ))}
-    <Composition id="KB-Hepsi" component={KapakBolumHepsi} durationInFrames={9000} fps={30} width={2280} height={1070} />
+    <Composition id="KB-Hepsi" component={KapakBolumHepsi} defaultProps={{ idler: ['KB-Derzi-1', 'KB-Derzi-2', 'KB-Derzi-3', 'KB-Derzi-4'] }} durationInFrames={9000} fps={30} width={2280} height={1070} />
+    <Composition id="KB-DD-Hepsi" component={KapakBolumHepsi} defaultProps={{ idler: ['KB-DD-1', 'KB-DD-2', 'KB-DD-3'] }} durationInFrames={9000} fps={30} width={1716} height={1070} />
     <Composition id="YT-Kucukresim" component={YTKucukresim} durationInFrames={60} fps={30} width={1280} height={720} />
     <Composition id="Derzi-Film" component={DerziFilm} durationInFrames={FILM_SURE} fps={30} width={1920} height={1080} />
     {STILLER2.map(([id, B]) => <Composition key={id} id={id} component={B} durationInFrames={30} fps={30} width={1080} height={1920} />)}
