@@ -97,7 +97,7 @@ const kompozitor = (r, d, stil, cekim) => {
   c.addPass(new RenderPass(d.sahne, kam));
   const g = {};
   // (huzme geçişi meşalede noktalı iz bıraktı; 2. stil yoğun sis ve ay ışığıyla kalır)
-  const bloom = { 1: [0.75, 0.55, 0.82], 2: [0.5, 0.6, 0.85], 3: [0.55, 0.5, 0.85], 4: [0.4, 0.5, 0.9], 5: [0, 0, 1], 6: [0.3, 0.4, 0.9] }[stil];
+  const bloom = { 1: [0.55, 0.45, 0.97], 2: [0.5, 0.6, 0.85], 3: [0.55, 0.5, 0.85], 4: [0.4, 0.5, 0.9], 5: [0, 0, 1], 6: [0.3, 0.4, 0.9] }[stil];
   if (bloom[0] > 0) c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), ...bloom));
   if (cekim === 'yakin' && stil <= 3) c.addPass(new BokehPass(d.sahne, kam, { focus: d.yakinOdak, aperture: 0.012, maxblur: 0.012 }));
   c.addPass(new OutputPass());

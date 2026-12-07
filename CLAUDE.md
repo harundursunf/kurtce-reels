@@ -55,7 +55,7 @@ Gemini API ücretsiz hesapta görsel üretmiyor (görsel modelleri 429, kota 0).
 ama daha gerçekçi görünen kod stilleri görmek istiyor (bkz. "Stil denemeleri 2").
 
 ## Bulutta render: GitHub Actions (kullanıcı seçti, 2026-12-06) · bilgisayar ısınmasın
-Özel depo `harundursunf/kurtce-reels` (GitHub girişi bilgisayarda kayıtlı; anahtar `git credential fill` ile alınır, ekrana yazılmaz).
+Depo `harundursunf/kurtce-reels` (2026-12-07'den beri herkese açık) (GitHub girişi bilgisayarda kayıtlı; anahtar `git credential fill` ile alınır, ekrana yazılmaz).
 `.gitignore`: node_modules, out, ciktilar, ses-ornekleri, public/film, `.gemini-key*`. İş akışı `.github/workflows/render.yml`:
 `hazirla` (kare sayısı → parça matrisi) · `parca` (her parça ayrı sunucuda, sessiz, `--gl=swangle`, `--concurrency=2`) · `birlestir`
 (ses `yalnizSes` props'uyla 3B çizilmeden, ffmpeg ile birleştirme, "video" çıktısı 7 gün). Araç `node araclar/bulut.mjs
@@ -63,6 +63,18 @@ baslat <Komp> <ad> [parca=10] [ses_props] | durum | bekle | indir | log`. Bulut 
 ~40 dk, ~170 dakika kota (özel depo ayda 2000 dk ücretsiz). Kod değişince önce `git push` (bulut depodaki hâli çizer).
 Yalnız ses değiştiyse yeniden çizme: `npx remotion render src/index.jsx <Komp> out/sesyeni/ses.wav --codec=wav --props='{"yalnizSes":true}'`
 + ffmpeg ile videoya yeniden bağla. Yerel parçalı render (molalı) `araclar/parcali-render.mjs` de var.
+
+## Hikâye 3: "Ez ji te natirsim" (değirmen, Reşê Şevê) · 4 bölüm × ~3 dk (kullanıcı, 2026-12-07)
+Plan `notlar/05-degirmen-plan.md` (Miro, Hesenê Aşvan, Şêro, Gulîzer; Hesen'in üç kuralı; son A/B seçilecek). 1. bölüm metni
+`metinler/natirsim-01-metin.md` (onay bekliyor; Miro ve Hesen için yeni ses seçilecek). **Anlatım kuralları** (kullanıcı onayladı):
+nine çerçevesi aynen; erkek anlatıcı >%50; her bölüm ortadan heyecanlı bir kesitle açılır, sonra "… berê" + "Hebû tune bû…";
+her karakter ilk göründüğünde anlatıcı tanıtır (+ isim etiketi).
+**Görsel: 1 · Sinema** (kullanıcı seçti): `src/stiller3/` (sahne `sahneAs.js`: gürültü dokuları, `mergeVertices` ile yumuşak kayalar,
+fiziksel ışık birimleri: meşale 30 cd alevin üstünde, ay 2.2; insan oranlarında `Miro4`; eklemli `ResheSheve`), görüntü işleme
+`RenderStilleri.jsx` (EffectComposer: bloom 0.55/0.45/eşik 0.97, yakın çekimde alan derinliği, OutputPass, turkuaz-turuncu renk +
+gren + vinyet). Öteki 5 stil denemesi `ciktilar/stiller3/AS-Hepsi.png`. Kare başına ~1,6 sn (bu PC), yağlı boya 4,4 sn.
+Zayıf nokta: yakın çekim yüzleri manken gibi; geniş/orta çekim ve siluet ağırlıklı anlatım, karakter modelleri üretimde iyileşecek.
+**Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey

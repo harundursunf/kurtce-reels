@@ -67,7 +67,7 @@ export const Root = () => (
     <Composition id="DengeDayike-3" component={DengeDayike3} durationInFrames={DD3_SURE} fps={30} width={1080} height={1920} />
     <Composition id="DD-Film-Yan" component={DDFilmYan} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ n: 1 }} />
     <Composition id="DD-Film-Son" component={DDFilmSon} durationInFrames={300} fps={30} width={1920} height={1080} />
-    {[1, 2, 3, 4, 5, 6].flatMap((n) => ['genis', 'yakin'].map((c) => (
+    {[1, 2, 3, 4, 5, 6].flatMap((n) => ['genis', 'yakin', 'alt', 'tas'].map((c) => (
       <Composition key={`AS-${n}-${c}`} id={`AS-${n}-${c}`} component={RenderStili} defaultProps={{ stil: n, cekim: c }} durationInFrames={30} fps={30} width={1080} height={1920} />
     )))}
     <Composition id="YT-DD-Kucukresim" component={DDKucukresim} durationInFrames={DD3_SURE} fps={30} width={1280} height={720} />

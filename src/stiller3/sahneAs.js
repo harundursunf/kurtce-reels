@@ -5,6 +5,7 @@
 import { random } from 'remotion';
 import { THREE } from '../uc/temel.jsx';
 import { basKur } from '../uc/yuz3.jsx';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // ------------------------------------------------------------------ gürültü (periyodik değer gürültüsü: dokular kesintisiz döşenir)
 const h2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -63,8 +64,12 @@ const tasDuvarDokulari = (tekrar) => {
     while (x < 512) {
       const gen = 34 + random(`tg${s}-${j}`) * 90, ton = 95 + random(`tt${s}-${j}`) * 55, kz = random(`tk${s}-${j}`) * 18;
       g.fillStyle = `rgb(${ton + kz},${ton + kz * 0.6},${ton - 6})`;
-      const r = 8 + random(`tr${s}-${j}`) * 12, dy = (random(`ty${s}-${j}`) - 0.5) * 8, hy = yuk - 6 - random(`th${s}-${j}`) * 10;
-      for (const [gg, f] of [[g, null], [gb, '#fff']]) { gg.beginPath(); gg.roundRect(x + 3, y + 3 + dy, gen - 6, hy, r); if (f) gg.fillStyle = `rgb(${130 + kz * 6},${130 + kz * 6},${130 + kz * 6})`; gg.fill(); }
+      const dy = (random(`ty${s}-${j}`) - 0.5) * 8, hy = yuk - 6 - random(`th${s}-${j}`) * 10;
+      const kose = [[x + 3, y + 3 + dy], [x + gen - 3, y + 3 + dy], [x + gen - 3, y + 3 + dy + hy], [x + 3, y + 3 + dy + hy]].map(([px, py], q) => [px + (random(`tq${s}-${j}-${q}`) - 0.5) * 10, py + (random(`tw${s}-${j}-${q}`) - 0.5) * 8]);
+      for (const [gg, f] of [[g, null], [gb, '#fff']]) {
+        gg.beginPath(); kose.forEach(([px, py], q) => { const [nx, ny] = kose[(q + 1) % 4]; const mx = (px + nx) / 2 + (random(`tm${s}-${j}-${q}`) - 0.5) * 6, my = (py + ny) / 2 + (random(`tn${s}-${j}-${q}`) - 0.5) * 6; if (q === 0) gg.moveTo((px + kose[3][0]) / 2, (py + kose[3][1]) / 2); gg.quadraticCurveTo(px, py, mx, my); });
+        gg.closePath(); if (f) gg.fillStyle = `rgb(${130 + kz * 6},${130 + kz * 6},${130 + kz * 6})`; gg.fill();
+      }
       x += gen; j++;
     }
     y += yuk; s++;
@@ -111,7 +116,7 @@ const ekle = (p, geo, m, pos = [0, 0, 0], rot = [0, 0, 0], s = null, golge = tru
 
 // Yumuşak kaya: yüksek çözünürlüklü ikosahedron, gürültüyle şekil; düz gölgeleme yok.
 const kayaGeo = (r, seed) => {
-  const g = new THREE.IcosahedronGeometry(r, 4); const p = g.attributes.position; const v = new THREE.Vector3();
+  const g = mergeVertices(new THREE.IcosahedronGeometry(r, 5)); const p = g.attributes.position; const v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i); const n = v.clone().normalize();
     const d = 0.62 + fbm(n.x * 2.2 + seed, n.y * 2.2 + n.z * 1.7, 5) * 0.75 + fbm(n.x * 7 + seed, n.z * 7 + n.y, 3) * 0.16 + Math.max(0, n.y) * 0.1;
@@ -221,11 +226,11 @@ const Mesale = () => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: doku, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, color: '#ffffff' }));
     sp.scale.set(s * 0.7, s, 1); sp.position.set(0, y, 0); kok.add(sp); alevler.push(sp);
   });
-  const isik = new THREE.PointLight('#ff9448', 45, 30, 2); isik.position.set(0, 0.68, 0); isik.castShadow = true;
+  const isik = new THREE.PointLight('#ff9448', 30, 30, 2); isik.position.set(0, 0.98, 0.05); isik.castShadow = true;
   isik.shadow.mapSize.set(1024, 1024); isik.shadow.bias = -0.002; isik.shadow.radius = 4; kok.add(isik);
   const titre = (t) => {
     const s = 0.9 + 0.07 * Math.sin(t * 19) + 0.05 * Math.sin(t * 31 + 1.7);
-    isik.intensity = 45 * s; alevler.forEach((a, i) => { a.position.x = Math.sin(t * (9 + i * 3) + i) * 0.012; a.scale.y = [0.32, 0.24, 0.4][i] * (s + 0.05 * i); });
+    isik.intensity = 30 * s; alevler.forEach((a, i) => { a.position.x = Math.sin(t * (9 + i * 3) + i) * 0.012; a.scale.y = [0.32, 0.24, 0.4][i] * (s + 0.05 * i); });
   };
   return { kok, isik, titre };
 };
@@ -279,7 +284,7 @@ export const asSahnesi = (renderer) => {
   ayIsigi.castShadow = true; ayIsigi.shadow.mapSize.set(2048, 2048); Object.assign(ayIsigi.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
   ayIsigi.shadow.bias = -0.0005; ayIsigi.shadow.normalBias = 0.03; sahne.add(ayIsigi, ayIsigi.target);
   const hemi = new THREE.HemisphereLight('#3a4a78', '#0b0907', 0.7); sahne.add(hemi);
-  const kapiIsigi = new THREE.PointLight('#ffa250', 30, 14, 2); kapiIsigi.position.set(1.05, 1.15, -9.3); sahne.add(kapiIsigi);
+  const kapiIsigi = new THREE.PointLight('#ffa250', 14, 10, 2); kapiIsigi.position.set(1.05, 1.15, -9.3); sahne.add(kapiIsigi);
 
   // zemin (yol, sol kıyı) ve ırmak
   const tD = toprakDokulari([6, 40]);
@@ -327,16 +332,17 @@ export const asSahnesi = (renderer) => {
   ekle(sahne, new THREE.BoxGeometry(X1 - X0 + 0.6, 0.32, Z1 - Z0 + 0.6), std({ map: toprakDokulari([3, 3]).renk, roughness: 1 }), [(X0 + X1) / 2, Y + 0.16, (Z0 + Z1) / 2]);
   for (let i = 0; i < 9; i++) ekle(sahne, new THREE.CylinderGeometry(0.06, 0.07, 0.55, 8), tahta, [X0 + 0.2 + i * 0.4, Y - 0.06, Z1 + 0.2], [Math.PI / 2, 0, 0]);
   // kapı: içi sıcak ışık, aralık kanat, eşik
-  ekle(sahne, new THREE.PlaneGeometry(1.0, 1.95), new THREE.MeshBasicMaterial({ color: '#c8701e' }), [1.1, 0.975, Z1 - 0.18], [0, 0, 0], null, false);
-  const icIsik = new THREE.PointLight('#ff9a40', 14, 6, 2); icIsik.position.set(1.1, 1.3, Z1 - 0.9); sahne.add(icIsik);
+  ekle(sahne, new THREE.PlaneGeometry(1.0, 1.95), std({ color: '#4a3524', emissive: '#6a3412', emissiveIntensity: 0.35, roughness: 1 }), [1.1, 0.975, Z1 - 0.6], [0, 0, 0], null, false);
+  ekle(sahne, new THREE.PlaneGeometry(1.0, 0.5), std({ color: '#6a5a48', roughness: 1 }), [1.1, 0.01, Z1 - 0.35], [-Math.PI / 2, 0, 0], null, false);
+  const icIsik = new THREE.PointLight('#ff9a40', 6, 4, 2); icIsik.position.set(1.4, 1.6, Z1 - 0.45); sahne.add(icIsik);
   const kanatG = new THREE.Group(); kanatG.position.set(0.62, 0, Z1 + 0.18); kanatG.rotation.y = -1.1; sahne.add(kanatG);
   ekle(kanatG, new THREE.BoxGeometry(0.95, 1.9, 0.05), tahta, [0.475, 0.95, 0]);
   ekle(sahne, kutu(1.2, 0.12, 0.6), duvarM, [1.1, 0.06, Z1 + 0.2]);
   // küçük pencere
-  ekle(sahne, new THREE.PlaneGeometry(0.4, 0.35), new THREE.MeshBasicMaterial({ color: '#a85a18' }), [2.7, 1.8, Z1 + 0.23], [0, 0, 0], null, false);
+  ekle(sahne, new THREE.PlaneGeometry(0.4, 0.35), std({ color: '#3a2414', emissive: '#7a3c12', emissiveIntensity: 0.4 }), [2.7, 1.8, Z1 + 0.23], [0, 0, 0], null, false);
   // kara taş ve üstündeki un
   ekle(sahne, kayaGeo(0.3, 99), std({ color: '#1a1a1d', roughness: 0.45 }), [0.15, 0.05, Z1 + 0.75]);
-  ekle(sahne, new THREE.SphereGeometry(0.11, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: '#efeae0', roughness: 1 }), [0.15, 0.22, Z1 + 0.75], [0, 0, 0], [1, 0.35, 1]);
+  ekle(sahne, new THREE.SphereGeometry(0.13, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: '#efeae0', roughness: 1 }), [0.15, 0.3, Z1 + 0.75], [0, 0, 0], [1, 0.4, 1]);
   // su çarkı (ırmak tarafında) ve onu besleyen ahşap oluk
   const cark = new THREE.Group(); cark.position.set(X1 + 0.65, 0.95, -11.0); sahne.add(cark);
   [-0.28, 0.28].forEach((x) => ekle(cark, new THREE.TorusGeometry(1.35, 0.05, 8, 40), tahta, [x, 0, 0], [0, Math.PI / 2, 0]));
@@ -368,7 +374,9 @@ export const asSahnesi = (renderer) => {
   yakin.position.copy(v).addScaledVector(yon, 0.85).addScaledVector(sagY, 0.45).add(new THREE.Vector3(0, -0.06, 0)); yakin.lookAt(v.x, v.y - 0.03, v.z);
   const yakinOdak = yakin.position.distanceTo(v);
 
-  const d = { sahne, kameralar: { genis, yakin }, yakinOdak, mesale, cark, ayIsigi, hemi, sis: null };
+  const alt = new THREE.PerspectiveCamera(60, 1080 / 1920, 0.05, 900); alt.position.set(-0.4, 0.3, -1.2); alt.lookAt(-2.55, 3.0, -5.4); alt.fov = 46; alt.updateProjectionMatrix();
+  const tas = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.05, 900); tas.position.set(0.75, 0.75, -6.9); tas.lookAt(0.2, 0.35, -8.5);
+  const d = { sahne, kameralar: { genis, yakin, alt, tas }, yakinOdak, mesale, cark, ayIsigi, hemi, sis: null };
   d.kameraAyarla = (k) => { if (!k) return; const c = d.kameralar.genis; c.position.set(...k.p); c.lookAt(...k.b); if (k.fov) { c.fov = k.fov; c.updateProjectionMatrix(); } };
   d.ayarla = (stil, t) => {
     mesale.titre(t); cark.rotation.x = -t * 0.7;
