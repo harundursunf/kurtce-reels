@@ -74,6 +74,11 @@ fiziksel ışık birimleri: meşale 30 cd alevin üstünde, ay 2.2; insan oranla
 `RenderStilleri.jsx` (EffectComposer: bloom 0.55/0.45/eşik 0.97, yakın çekimde alan derinliği, OutputPass, turkuaz-turuncu renk +
 gren + vinyet). Öteki 5 stil denemesi `ciktilar/stiller3/AS-Hepsi.png`. Kare başına ~1,6 sn (bu PC), yağlı boya 4,4 sn.
 Zayıf nokta: yakın çekim yüzleri manken gibi; geniş/orta çekim ve siluet ağırlıklı anlatım, karakter modelleri üretimde iyileşecek.
+**Reşê Şevê tasarımı (kullanıcı onayladı, `ciktilar/stiller3/AS-Varlik2.png`):** A+B karışımı `pelerin2`/`pelerin3`: öne eğik küçük
+kukulete, kemikli omuzlar, dizde yırtık pelerin, yenlerden dizlerin altına inen iskelet kollar ve dal gibi parmaklar, ince uzun bacaklar;
+canlı gölge (ışık almaz, kenarları duman, kameraya döner; `GolgeVarlik` + tuvale çizilmiş siluet, `sahneAs.js`). Arkasındaki kaya
+ay ışığıyla aydınlatılır (`arkaAy`) ki siluet okunsun. Öneri: hikâye boyunca kollar sarkık, 4. bölüm dorugunda kol uzanır (`pelerin3`),
+finalde kara tilkiye dönüşür. Elenenler: A duman siluet, B düz pelerin, C sahipsiz gölge (gölge düşüren görünmez şekil, ileride kullanılabilir).
 **Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
