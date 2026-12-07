@@ -27,7 +27,7 @@ export const SENARYO = {
     { id: 'a5', sahne: 'tandir', sure: 3, kim: 'anlatici', ses: { bas: 0.3, metin: 'Nanê ku wê dipijand, hundirê wî xav dima.' }, tr: 'Annesinin pişirdiği ekmeğin içi çiğ kalıyordu.', efekt: [{ t: 0.1, ad: 'ates', ses: 0.3 }] },
     { id: 'a6', sahne: 'kopek', sure: 3, kim: 'anlatici', ses: { bas: 0.4, metin: 'Kûçikê malê, her ku ew didît, dewtiya.' }, tr: 'Evin köpeği onu her gördüğünde havlıyordu.', efekt: [{ t: 0.1, ad: 'ewtin', ses: 0.55 }, { sesten: 1.6, ad: 'ewtin', ses: 0.6 }] },
     { id: 'a7', sahne: 'gece', sure: 2.6, kim: 'anlatici', ses: { bas: 0.4, metin: 'Û êdî ji Baran re lorî negot.' }, tr: 'Ve artık Baran\'a ninni söylemiyordu.', efekt: [{ t: 0.1, ad: 'cirk', ses: 0.3 }] },
-    { id: 'b8', sahne: 'gece', sure: 2.4, kim: 'baran', ses: { bas: 0.3, metin: 'Dayê, ji min re lorîyekê bibêje…' }, tr: 'Anne, bana bir ninni söyle…' },
+    { id: 'b8', sahne: 'gece', sure: 2.4, kim: 'baran', ses: { bas: 0.3, metin: 'Dayê, ji min re lorîyekê bibêje…' }, tr: 'Anne, bana bir ninni söyle…', efekt: [{ sondan: 2.2, ad: 'cirk', ses: 0.4 }] },
     { id: 'z9', sahne: 'gece', sure: 2.4, kim: 'naze', ses: { bas: 0.3, metin: 'Razê, lawo. Ez li vir im.' }, tr: 'Uyu, oğlum. Ben buradayım.' },
     { id: 'd10', sahne: 'gece', sure: 2.2, kim: 'dilan', ses: { bas: 0.3, metin: 'Çima tu nêzîkî me nabî?' }, tr: 'Neden bize yaklaşmıyorsun?' },
     { id: 'a11', sahne: 'pencere', sure: 2.8, kim: 'anlatici', ses: { bas: 0.4, metin: 'Wê şevê, Dilan ji pencereyê li zeviyê nêrî.' }, tr: 'O gece Dilan pencereden tarlaya baktı.', efekt: [{ t: 0.1, ad: 'cirk', ses: 0.35 }] },

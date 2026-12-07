@@ -64,6 +64,14 @@ baslat <Komp> <ad> [parca=10] [ses_props] | durum | bekle | indir | log`. Bulut 
 Yalnız ses değiştiyse yeniden çizme: `npx remotion render src/index.jsx <Komp> out/sesyeni/ses.wav --codec=wav --props='{"yalnizSes":true}'`
 + ffmpeg ile videoya yeniden bağla. Yerel parçalı render (molalı) `araclar/parcali-render.mjs` de var.
 
+## Dengê Dayikê · Beşa 2 "Du Deng" (2026-12-07, bulutta render)
+Metin `metinler/dengedayike-02-metin.md` (onaylı; havlamak = "dewtiya", ewtîn), senaryo `src/senaryo/dengedayike-02.js`, video
+`src/dengedayike/Bolum2.jsx` → `DengeDayike-2` (~115 sn). Ortak 3B parçalar `src/dengedayike/ortak3b.jsx` (kam3Yap, UcDunya, isikDuzeni,
+GOK gökleri, KancaYazi, BaslikKart, KapanisKart); yeni eşyalar `src/uc/esyalar3.jsx` (Kopek/havla, KuruAgac, ip, DalganYazma, Diken,
+Ekmek/kir). Efekt `ewtin` (havlama). Sesler 1. bölümle aynı; `.gemini-key-4`'ten 6 + 1 istek. a22'de ses "bi laçikê" yerine
+"**bê** laçikê" (yazmasız!) demişti: cümle "Dilan, bi laçikê re, vegeriya malê." diye yeniden okutuldu (ham `_a22-ilk.wav`).
+Dilan "Laçikê" der (`ku`). "Dê bidome…" 1. bölümden. Uzak sesler k0b, z12, z21 yankılı. Sıradaki: 3. bölüm (final A/B/C seçilecek).
+
 ## Dengê Dayikê · Beşa 1 "Bang" HAZIR (2026-12-07) · yayın `ciktilar/dengedayike-01-yayin.mp4`
 Senaryo `src/senaryo/dengedayike-01.js`, video `src/dengedayike/Bolum1.jsx` → `DengeDayike-1` (~118 sn) → `ciktilar/dengedayike-01.mp4`.
 Sesler: nine = Sulafat, anlatıcı = Enceladus, Nazê = Achernar, Baran = Zephyr, Dilan = Aoede, Apê Silo = Charon. Nazê'nin uzaktan
