@@ -123,3 +123,34 @@ export const KapanisKart = ({ t, bas, dbAn, soru, soruTr, sonraki }) => {
     </AbsoluteFill>
   );
 };
+
+// Son bölümün kapanışı (Derzî 4'ün dili): HEBÛ TUNE BÛ · hikâye adı · DAWÎ · ninenin "Hebû… tune bû." sözü · sonraki hikâye ·
+// hesap · hikâye çağrısı. Arkada 3B sahne görünür (üstte yarı saydam koyu degrade).
+export const DawiKart = ({ t, bas, dbAn, hikaye = 'DENGÊ DAYIKÊ', soz = 'Hebû… tune bû.' }) => {
+  const r = t - bas;
+  const o = (a, b) => interpolate(r, [a, b], [0, 1], KIS);
+  return (
+    <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.25) 38%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.8))' }}>
+      <div style={{ position: 'absolute', top: 470, left: 0, right: 0, textAlign: 'center', fontFamily: MONT, opacity: o(0, 0.6) }}>
+        <div style={{ fontWeight: 600, fontSize: 28, letterSpacing: '0.4em', color: '#ffd36b' }}>HEBÛ TUNE BÛ</div>
+        <div style={{ fontWeight: 800, fontSize: 60, color: 'rgba(255,255,255,0.88)', letterSpacing: '0.12em', marginTop: 14 }}>{hikaye}</div>
+      </div>
+      <div style={{ position: 'absolute', top: 650, left: 0, right: 0, textAlign: 'center', fontFamily: F.baloo, fontWeight: 800, fontSize: 210, lineHeight: 1, color: '#fff', opacity: o(0.2, 0.8), transform: `scale(${1.25 - 0.25 * Easing.out(Easing.back(1.4))(o(0.2, 0.8))})`, WebkitTextStroke: '5px #0b0b22', paintOrder: 'stroke fill', textShadow: '0 0 40px rgba(217,58,43,0.6)' }}>DAWÎ</div>
+      <div style={{ position: 'absolute', top: 870, left: 0, right: 0, textAlign: 'center', fontFamily: MONT, fontWeight: 500, fontStyle: 'italic', fontSize: 40, color: 'rgba(255,255,255,0.75)', opacity: o(0.6, 1.0) }}>Son</div>
+      <div style={{ position: 'absolute', top: 990, left: 0, right: 0, textAlign: 'center', fontFamily: MONT, fontWeight: 800, fontStyle: 'italic', fontSize: 54, color: '#fff', textShadow: '0 3px 14px #000', opacity: o(dbAn - 0.1, dbAn + 0.3) }}>{soz}</div>
+      <div style={{ position: 'absolute', top: 1130, left: 0, right: 0, textAlign: 'center', fontFamily: MONT, opacity: o(dbAn + 1.6, dbAn + 2.1) }}>
+        <div style={{ display: 'inline-block', border: '3px solid #d93a2b', background: 'rgba(0,0,0,0.35)', color: '#ff8f84', fontWeight: 800, fontSize: 32, letterSpacing: '0.1em', padding: '8px 24px', borderRadius: 6 }}>ÇÎROKA DIN ZÛ TÊ · <span style={{ fontWeight: 600, fontStyle: 'italic' }}>Yeni hikâye yakında</span></div>
+      </div>
+      <div style={{ position: 'absolute', top: 1222, left: 0, right: 0, textAlign: 'center', fontFamily: MONT, opacity: o(dbAn + 2.2, dbAn + 2.7) }}>
+        <div style={{ fontWeight: 800, fontSize: 44, color: '#fff' }}>@hebutunebuu</div>
+        <div style={{ fontWeight: 500, fontSize: 28, color: 'rgba(255,255,255,0.75)', marginTop: 6 }}>Me bişopînin · <i>Takip edin</i></div>
+      </div>
+      <div style={{ position: 'absolute', top: 1356, left: 60, right: 60, textAlign: 'center', fontFamily: MONT, opacity: o(dbAn + 2.9, dbAn + 3.5) }}>
+        <div style={{ display: 'inline-block', background: 'rgba(0,0,0,0.55)', borderRadius: 12, padding: '10px 24px' }}>
+          <div style={{ fontWeight: 700, fontSize: 36, color: '#ffd36b' }}>Çîrokeke te heye? Ji me re binivîse.</div>
+          <div style={{ fontWeight: 500, fontStyle: 'italic', fontSize: 26, color: 'rgba(255,255,255,0.8)', marginTop: 2 }}>Senin de bir hikâyen mi var? Bize yaz.</div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};

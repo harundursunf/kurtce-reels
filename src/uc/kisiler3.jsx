@@ -110,13 +110,23 @@ const kadin = ({ boy = 1.6, elbise, elek, kusak, yazmaZemin, yazmaNokta, ten = '
   const r = 0.12 * s;
   const yz = basKur(bas, r, { ten, sac: '#2a1a12', iris: yas === 'genc' ? '#5a3a1e' : '#3e2616', dudak: yas === 'genc' ? '#c8746a' : '#a85a52', allik: yas === 'genc' ? 0.45 : 0.3, cene: 0.26, seed: seed + 'b' });
   [-1, 1].forEach((k) => bas.add(parca(kap(r * 0.06, r * 0.35), mat('#2a1a12', { roughness: 0.7 }), [k * r * 0.42, r * 0.5, r * 0.62], [0.2, 0, k * 1.1])));
-  // yazma: önü açık kubbe + omuzlara inen etek; yüz açık kalır
-  bas.add(parca(new THREE.SphereGeometry(r * 1.16, 28, 18, Math.PI / 2 + 1.0, Math.PI * 2 - 2.0, 0, Math.PI * 0.72), yazmaM, [0, r * 0.06, -r * 0.03]));
-  bas.add(parca(new THREE.CylinderGeometry(r * 1.05, r * 2.0, r * 1.7, 28, 1, true, 1.05, Math.PI * 2 - 2.1), yazmaM, [0, -r * 1.15, -r * 0.12]));
-  bas.add(parca(new THREE.TorusGeometry(r * 1.02, r * 0.1, 8, 28, Math.PI * 1.1), yazmaM, [0, r * 0.1, r * 0.2], [0, 0, Math.PI * -0.05 + 0.0], [1, 1.12, 1]));
+  // yazma: önü açık kubbe + omuzlara inen etek; yüz açık kalır (grup: basAcik() ile çıkarılabilir)
+  const yazma = new THREE.Group(); bas.add(yazma);
+  yazma.add(parca(new THREE.SphereGeometry(r * 1.16, 28, 18, Math.PI / 2 + 1.0, Math.PI * 2 - 2.0, 0, Math.PI * 0.72), yazmaM, [0, r * 0.06, -r * 0.03]));
+  yazma.add(parca(new THREE.CylinderGeometry(r * 1.05, r * 2.0, r * 1.7, 28, 1, true, 1.05, Math.PI * 2 - 2.1), yazmaM, [0, -r * 1.15, -r * 0.12]));
+  yazma.add(parca(new THREE.TorusGeometry(r * 1.02, r * 0.1, 8, 28, Math.PI * 1.1), yazmaM, [0, r * 0.1, r * 0.2], [0, 0, Math.PI * -0.05 + 0.0], [1, 1.12, 1]));
+  // yazmasız baş: dağınık koyu saç (kubbe + omuzlara dökülen kütle + yüze düşen tutamlar); varsayılan gizli
+  const sac = new THREE.Group(); sac.visible = false; bas.add(sac);
+  const sacM = mat('#24170f', { map: sacDoku('#24170f', `${seed}s`), roughness: 0.75 });
+  sac.add(parca(kure(r * 1.08, 28, 18), sacM, [0, r * 0.16, -r * 0.12], [0, 0, 0], [1, 0.98, 1.02]));
+  sac.add(parca(new THREE.SphereGeometry(r * 1.11, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.3), sacM, [0, r * 0.12, 0.0], [0.25, 0, 0]));
+  sac.add(parca(kure(r * 0.95, 20, 14), sacM, [0, -r * 1.0, -r * 0.55], [0.15, 0, 0], [1.25, 1.6, 0.55]));
+  [-1, 1].forEach((k) => sac.add(parca(kap(r * 0.12, r * 1.3), sacM, [k * r * 0.86, -r * 0.55, r * 0.05], [0.1, 0, k * 0.12])));
   if (orgu) for (let i = 0; i < 7; i++) bas.add(parca(kure(r * 0.17, 10, 8), mat('#2b1d16', { roughness: 0.6 }), [r * 0.1, -r * 1.2 - i * r * 0.32, -r * 1.05], [0, 0, 0], [1, 1.2, 1]));
-  return { kok, e: { bas, govde, kolSol, kolSag, agiz: yz.agiz, altDudak: yz.altDudak, kapaklar: yz.kapaklar } };
+  return { kok, e: { bas, govde, kolSol, kolSag, agiz: yz.agiz, altDudak: yz.altDudak, kapaklar: yz.kapaklar, yazma, sac } };
 };
+// Kadının yazmasını çıkarır (saç görünür) ya da geri takar.
+export const basAcik = (k, acik) => { if (k.e.yazma) { k.e.yazma.visible = !acik; k.e.sac.visible = acik; } };
 export const Naze = () => kadin({ boy: 1.6, elbise: '#3d5b4c', elek: '#2a2a33', kusak: '#8c6d3f', yazmaZemin: '#b8231c', yazmaNokta: '#f3e6d0', seed: 'nz' });
 export const Dilan = () => kadin({ boy: 1.52, elbise: '#c9853a', elek: '#3b5f7a', kusak: '#e0b450', yazmaZemin: '#e9e0c6', yazmaNokta: '#6b8f4a', ten: '#e9b089', yas: 'genc', orgu: true, seed: 'dl' });
 

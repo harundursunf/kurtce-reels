@@ -1,0 +1,635 @@
+{
+  "klipler": {
+    "k0": {
+      "dosya": "k0.wav",
+      "metin": "Lorî lorî, lawo, lorî… razê, berxê min, razê…",
+      "soz": "Lorî lorî, lawo, lorî… razê, berxê min, razê…",
+      "sure": 4.82,
+      "duraklar": [
+        [
+          3.32,
+          3.9
+        ]
+      ],
+      "kim": "naze"
+    },
+    "z11": {
+      "dosya": "z11.wav",
+      "metin": "Dilan, keça min, ew ne diya te ye. Were ba min.",
+      "soz": "Dilan, keça min, ew ne diya te ye. Were ba min.",
+      "sure": 5.12,
+      "duraklar": [
+        [
+          0.43,
+          1.09
+        ],
+        [
+          1.58,
+          2.47
+        ],
+        [
+          3.33,
+          4.35
+        ]
+      ],
+      "kim": "naze"
+    },
+    "z15": {
+      "dosya": "z15.wav",
+      "metin": "Lorî lorî, lawo, lorî…",
+      "soz": "Lorî lorî, lawo, lorî…",
+      "sure": 3.8,
+      "duraklar": [],
+      "kim": "naze"
+    },
+    "z24": {
+      "dosya": "z24.wav",
+      "metin": "Baran… were…",
+      "soz": "Baran… were…",
+      "sure": 2.8,
+      "duraklar": [
+        [
+          0.43,
+          1.49
+        ]
+      ],
+      "kim": "naze"
+    },
+    "r8": {
+      "dosya": "r8.wav",
+      "metin": "Dilan… keça min… te ez dîtim.",
+      "soz": "Dilan… keça min… te ez dîtim.",
+      "sure": 4.66,
+      "duraklar": [
+        [
+          0.62,
+          1.72
+        ],
+        [
+          2.4,
+          3.74
+        ],
+        [
+          4.23,
+          4.36
+        ]
+      ],
+      "kim": "nazeR"
+    },
+    "r12": {
+      "dosya": "r12.wav",
+      "metin": "Dilan… ez im…",
+      "soz": "Dilan… ez im…",
+      "sure": 2.12,
+      "duraklar": [
+        [
+          0.62,
+          1.63
+        ]
+      ],
+      "kim": "nazeR"
+    },
+    "r16": {
+      "dosya": "r16.wav",
+      "metin": "Lorî lorî, lawo, lorî…",
+      "soz": "Lorî lorî, lawo, lorî…",
+      "sure": 3.25,
+      "duraklar": [
+        [
+          0.46,
+          0.59
+        ],
+        [
+          1.08,
+          1.53
+        ]
+      ],
+      "kim": "nazeR"
+    },
+    "r27": {
+      "dosya": "r27.wav",
+      "metin": "Lorî lorî, lawo, lorî… razê, berxê min, razê…",
+      "soz": "Lorî lorî, lawo, lorî… razê, berxê min, razê…",
+      "sure": 5.97,
+      "duraklar": [
+        [
+          1.02,
+          1.5
+        ],
+        [
+          3.02,
+          4.21
+        ],
+        [
+          5.02,
+          5.1
+        ]
+      ],
+      "kim": "nazeR"
+    },
+    "a4": {
+      "dosya": "a4.wav",
+      "metin": "Wê êvarê, Dilan û Apê Silo bi werîsekî dirêj çûn geliyê.",
+      "soz": "Wê êvarê, Dilan û Apê Silo bi werîsekî dirêj çûn geliyê.",
+      "sure": 4.91,
+      "duraklar": [
+        [
+          0.77,
+          1.21
+        ],
+        [
+          2.47,
+          2.9
+        ],
+        [
+          3.38,
+          3.46
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a6": {
+      "dosya": "a6.wav",
+      "metin": "Di binê geliyê de, jinek birîndar li ser keviran razayî bû.",
+      "soz": "Di binê geliyê de, jinek birîndar li ser keviran razayî bû.",
+      "sure": 4.21,
+      "duraklar": [
+        [
+          0.94,
+          1.41
+        ],
+        [
+          1.8,
+          1.97
+        ],
+        [
+          2.82,
+          2.92
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a9": {
+      "dosya": "a9.wav",
+      "metin": "Ew derketin jor. Lê gava gihîştin zeviyê… li ber wan, jinek din sekinîbû.",
+      "soz": "Ew derketin jor. Lê gava gihîştin zeviyê… li ber wan, jinek din sekinîbû.",
+      "sure": 5.68,
+      "duraklar": [
+        [
+          0.76,
+          1.36
+        ],
+        [
+          2.6,
+          3.21
+        ],
+        [
+          3.81,
+          4.28
+        ],
+        [
+          4.57,
+          4.71
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a10": {
+      "dosya": "a10.wav",
+      "metin": "Heman rû. Heman laçik. Heman deng.",
+      "soz": "Heman rû. Heman laçik. Heman deng.",
+      "sure": 3.87,
+      "duraklar": [
+        [
+          0.65,
+          1.39
+        ],
+        [
+          1.89,
+          1.98
+        ],
+        [
+          2.13,
+          3
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a17": {
+      "dosya": "a17.wav",
+      "metin": "Herduyan jî heman lorî digot.",
+      "soz": "Herduyan jî heman lorî digot.",
+      "sure": 1.96,
+      "duraklar": [],
+      "kim": "anlatici"
+    },
+    "a20": {
+      "dosya": "a20.wav",
+      "metin": "Dilan gavek avêt pêş.",
+      "soz": "Dilan gavek avêt pêş.",
+      "sure": 1.46,
+      "duraklar": [
+        [
+          0.58,
+          0.68
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a21": {
+      "dosya": "a21.wav",
+      "metin": "Jina li qiraxa zeviyê gavek paşde çû.",
+      "soz": "Jina li qiraxa zeviyê gavek paşde çû.",
+      "sure": 2.71,
+      "duraklar": [
+        [
+          0.45,
+          0.53
+        ],
+        [
+          1.24,
+          1.58
+        ],
+        [
+          1.82,
+          1.98
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a22": {
+      "dosya": "a22.wav",
+      "metin": "Dilan gavek din avêt… ew dîsa paşde çû.",
+      "soz": "Dilan gavek din avêt… ew dîsa paşde çû.",
+      "sure": 3.1,
+      "duraklar": [
+        [
+          0.57,
+          0.66
+        ],
+        [
+          1.05,
+          1.75
+        ],
+        [
+          2.32,
+          2.4
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a23": {
+      "dosya": "a23.wav",
+      "metin": "Lê jina birîndar, bi lingê xwe yê şikestî, hat û Dilan hembêz kir.",
+      "soz": "Lê jina birîndar, bi lingê xwe yê şikestî, hat û Dilan hembêz kir.",
+      "sure": 5.45,
+      "duraklar": [
+        [
+          0.93,
+          1.5
+        ],
+        [
+          2.24,
+          2.33
+        ],
+        [
+          2.52,
+          2.6
+        ],
+        [
+          2.71,
+          3.25
+        ],
+        [
+          3.46,
+          4.06
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a25": {
+      "dosya": "a25.wav",
+      "metin": "Deng di nav genim de dûr ket… û winda bû.",
+      "soz": "Deng di nav genim de dûr ket… û winda bû.",
+      "sure": 2.97,
+      "duraklar": [
+        [
+          0.55,
+          0.66
+        ],
+        [
+          1.1,
+          1.18
+        ],
+        [
+          1.61,
+          2.21
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a26": {
+      "dosya": "a26.wav",
+      "metin": "Wê şevê, Nazê li ber nivîna Baran rûnişt û jê re lorî got.",
+      "soz": "Wê şevê, Nazê li ber nivîna Baran rûnişt û jê re lorî got.",
+      "sure": 4.86,
+      "duraklar": [
+        [
+          0.51,
+          1.07
+        ],
+        [
+          3.04,
+          3.68
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "n1": {
+      "dosya": "n1.wav",
+      "metin": "Hebû tune bû…",
+      "soz": "Hebû tune bû…",
+      "sure": 1.84,
+      "duraklar": [
+        [
+          0.82,
+          1.15
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n2": {
+      "dosya": "n2.wav",
+      "metin": "Dilan laçika diya xwe ji geliyê anîbû… lê diya wê hê jî li ber derî bû.",
+      "soz": "Dilan laçika diya xwe ji geliyê anîbû… lê diya wê hê jî li ber derî bû.",
+      "sure": 6.42,
+      "duraklar": [
+        [
+          2.94,
+          3.03
+        ],
+        [
+          3.21,
+          4.15
+        ],
+        [
+          5.06,
+          5.15
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n28": {
+      "dosya": "n28.wav",
+      "metin": "Ji wê rojê ve, li wî gundî kes ji dûr ve gazî zarokê xwe nake.",
+      "soz": "Ji wê rojê ve, li wî gundî kes ji dûr ve gazî zarokê xwe nake.",
+      "sure": 6.06,
+      "duraklar": [
+        [
+          1.21,
+          1.99
+        ],
+        [
+          2.31,
+          2.39
+        ],
+        [
+          2.85,
+          3.44
+        ],
+        [
+          5.41,
+          5.51
+        ],
+        [
+          5.8,
+          5.9
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n29": {
+      "dosya": "n29.wav",
+      "metin": "Ji ber ku ne her dengê ku navê te dizane, dostê te ye.",
+      "soz": "Ji ber ku ne her dengê ku navê te dizane, dostê te ye.",
+      "sure": 5.87,
+      "duraklar": [
+        [
+          0.39,
+          0.48
+        ],
+        [
+          0.83,
+          1.55
+        ],
+        [
+          2.62,
+          2.75
+        ],
+        [
+          4.2,
+          4.8
+        ],
+        [
+          5.35,
+          5.44
+        ],
+        [
+          5.59,
+          5.69
+        ]
+      ],
+      "kim": "nine"
+    },
+    "kapanis": {
+      "dosya": "kapanis.wav",
+      "metin": "Hebû… tune bû.",
+      "soz": "Hebû… tune bû.",
+      "sure": 1.53,
+      "duraklar": [
+        [
+          0.43,
+          1.15
+        ]
+      ],
+      "kim": "nine"
+    },
+    "s5": {
+      "dosya": "s5.wav",
+      "metin": "Heke ew diya te be, ew ê destê te bigire.",
+      "soz": "Heke ew diya te be, ew ê destê te bigire.",
+      "sure": 5.01,
+      "duraklar": [
+        [
+          0.63,
+          0.71
+        ],
+        [
+          1.61,
+          1.69
+        ],
+        [
+          2.19,
+          2.89
+        ],
+        [
+          3.54,
+          3.75
+        ],
+        [
+          4,
+          4.09
+        ],
+        [
+          4.33,
+          4.46
+        ],
+        [
+          4.74,
+          4.83
+        ]
+      ],
+      "kim": "silo"
+    },
+    "s14": {
+      "dosya": "s14.wav",
+      "metin": "Bila lorîya xwe bibêjin.",
+      "soz": "Bila lorîya xwe bibêjin.",
+      "sure": 2.21,
+      "duraklar": [],
+      "kim": "silo"
+    },
+    "s19": {
+      "dosya": "s19.wav",
+      "metin": "Xapxapok tu carî nêzîk nabe.",
+      "soz": "Xapxapok tu carî nêzîk nabe.",
+      "sure": 3.18,
+      "duraklar": [
+        [
+          1.04,
+          1.55
+        ],
+        [
+          2.84,
+          3
+        ]
+      ],
+      "kim": "silo"
+    },
+    "d7": {
+      "dosya": "d7.wav",
+      "metin": "Dayê… ez hatim.",
+      "soz": "Dayê… ez hatim.",
+      "sure": 2.05,
+      "duraklar": [
+        [
+          0.53,
+          1.18
+        ],
+        [
+          1.61,
+          1.72
+        ]
+      ],
+      "kim": "dilan"
+    },
+    "d18": {
+      "dosya": "d18.wav",
+      "metin": "Wê bi şev li ber pencereya me guhdarî dikir…",
+      "soz": "Wê bi şev li ber pencereya me guhdarî dikir…",
+      "sure": 2.65,
+      "duraklar": [
+        [
+          0.59,
+          0.67
+        ],
+        [
+          0.72,
+          0.9
+        ],
+        [
+          2.08,
+          2.33
+        ]
+      ],
+      "kim": "dilan"
+    },
+    "b13": {
+      "dosya": "b13.wav",
+      "metin": "Kîjan diya min e?",
+      "soz": "Kîjan diya min e?",
+      "sure": 1.39,
+      "duraklar": [],
+      "kim": "baran"
+    }
+  },
+  "model": "gemini-3.8-flash-tts",
+  "ses": "coklu",
+  "tamami": {
+    "naze": {
+      "dosya": "_tamami-naze.wav",
+      "idler": [
+        "k0",
+        "z11",
+        "z15",
+        "z24"
+      ]
+    },
+    "nazeR": {
+      "dosya": "_tamami-nazeR.wav",
+      "idler": [
+        "r8",
+        "r12",
+        "r16",
+        "r27"
+      ]
+    },
+    "anlatici": {
+      "dosya": "_tamami-anlatici.wav",
+      "idler": [
+        "a4",
+        "a6",
+        "a9",
+        "a10",
+        "a17",
+        "a20",
+        "a21",
+        "a22",
+        "a23",
+        "a25",
+        "a26"
+      ]
+    },
+    "nine": {
+      "dosya": "_tamami-nine.wav",
+      "idler": [
+        "n1",
+        "n2",
+        "n28",
+        "n29",
+        "kapanis"
+      ]
+    },
+    "silo": {
+      "dosya": "_tamami-silo.wav",
+      "idler": [
+        "s5",
+        "s14",
+        "s19"
+      ]
+    },
+    "dilan": {
+      "dosya": "_tamami-dilan.wav",
+      "idler": [
+        "d7",
+        "d18"
+      ]
+    },
+    "baran": {
+      "dosya": "_tamami-baran.wav",
+      "idler": [
+        "b13"
+      ]
+    }
+  }
+}

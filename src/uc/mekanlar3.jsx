@@ -205,3 +205,38 @@ export const oda = (sahne) => {
   sahne.add(parca(new THREE.BoxGeometry(0.5, 0.55, 0.1), mat('#2a1e16'), [2.2, 1.6, -2.48]));
   sahne.add(parca(new THREE.CylinderGeometry(0.06, 0.08, 0.2, 12), mat('#9c7f4c'), [2.2, 1.45, -2.42]));
 };
+
+// ------------------------------------------------------------------ VADİNİN DİBİ (Dengê Dayikê 3): z boyunca uzanan dar kanyon tabanı.
+// Taban y=0 (x -2.4…2.6), duvarlar 26 m yükselir; yukarıda dar bir gök şeridi (akşam). Işık sahneden gelir (fener + tepeden soluk gök).
+export const geliDibi = (sahne, { gokRenk = '#a8786a' } = {}) => {
+  const km = kayaM('db', '#7d7468');
+  const kayaDoku = lekeli('#8f8578', ['#6e665c', '#a69c8e', '#5a5248', '#b4aa98'], { seed: 'dd', n: 1600, boy: [1, 6], tekrar: [5, 6] });
+  const Y = 26;
+  const duvar = (uz, ofs) => {
+    const g = new THREE.PlaneGeometry(uz, Y, Math.round(uz * 2.2), 70);
+    const p = g.attributes.position, renk = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i) + Y / 2;
+      p.setZ(i, gurultu(x * 0.45 + ofs, y * 0.4) * 1.1 + gurultu(x * 1.6, y * 1.4 + ofs) * 0.28 + Math.max(0, 1.2 - y) * 0.35);
+      const d = 0.2 + 0.75 * Math.pow(Math.min(1, y / Y), 0.8);
+      renk.push(0.62 * d + 0.04, 0.58 * d + 0.035, 0.53 * d + 0.03);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(renk, 3));
+    g.computeVertexNormals();
+    return parca(g, mat('#ffffff', { map: kayaDoku, vertexColors: true, flatShading: true, roughness: 1 }), [0, 0, 0], [0, 0, 0], null, false);
+  };
+  const sol = duvar(40, 2); sol.position.set(-2.4, Y / 2, -8); sol.rotation.y = Math.PI / 2; sol.receiveShadow = true; sahne.add(sol);
+  const sag = duvar(40, 9); sag.position.set(2.6, Y / 2, -8); sag.rotation.y = -Math.PI / 2; sag.receiveShadow = true; sahne.add(sag);
+  const arka = duvar(6, 4); arka.position.set(0.1, Y / 2, -27); sahne.add(arka);
+  const on = duvar(6, 6); on.position.set(0.1, Y / 2, 11); on.rotation.y = Math.PI; sahne.add(on);
+  sahne.add(parca(new THREE.PlaneGeometry(6, 40), mat('#7a6a56', { map: lekeli('#7a6a56', ['#5e5242', '#8f7e66', '#4a4034'], { seed: 'dz', n: 1400, tekrar: [4, 24] }) }), [0.1, 0, -8], [-Math.PI / 2, 0, 0]));
+  sahne.add(parca(new THREE.PlaneGeometry(6, 40), new THREE.MeshBasicMaterial({ color: gokRenk, fog: false }), [0.1, Y + 0.5, -8], [Math.PI / 2, 0, 0], null, false));
+  // taşlar: tabanda irili ufaklı, kenarlarda büyük kayalar
+  for (let i = 0; i < 70; i++) {
+    const r = 0.06 + random(`dt${i}`) ** 2 * 0.3;
+    const o = kaya(r, `dt${i}`, km); o.position.set(-2.1 + random(`dx${i}`) * 4.4, r * 0.25, -16 + random(`dzz${i}`) * 22); sahne.add(o);
+  }
+  [[-1.9, -4.6, 0.7], [2.1, -3.5, 0.9], [-1.8, -7, 1.0], [1.9, 1.6, 0.6], [-1.7, 3.2, 0.8], [2.0, -9.5, 1.1]].forEach(([x, z, r], i) => {
+    const o = kaya(r, `db${i}`, km); o.position.set(x, r * 0.35, z); sahne.add(o);
+  });
+};

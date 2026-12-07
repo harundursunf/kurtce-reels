@@ -99,3 +99,20 @@ export const Ekmek = () => {
   kir(0);
   return { kok, kir };
 };
+
+// Gaz feneri (Dengê Dayikê 3): metal taban ve kapak, cam, alev, sap; içinde sıcak nokta ışığı. Yerel (0,0,0) = sapın tepesi
+// (elde taşınırken kolun ucuna eklenir). fener.titre(t): alev ve ışık hafifçe titrer.
+export const Fener = ({ guc = 3.2, menzil = 7 } = {}) => {
+  const metal = mat('#3a3430', { roughness: 0.5, metalness: 0.6 });
+  const kok = new THREE.Group();
+  const g = new THREE.Group(); g.position.set(0, -0.2, 0); kok.add(g);
+  g.add(parca(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 16), metal, [0, -0.1, 0]));
+  g.add(parca(new THREE.CylinderGeometry(0.052, 0.052, 0.13, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#ffb050', emissiveIntensity: 0.9, transparent: true, opacity: 0.55, roughness: 0.1 }), [0, -0.015, 0], [0, 0, 0], null, false));
+  const alev = parca(new THREE.SphereGeometry(0.014, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe2a0' }), [0, -0.03, 0], [0, 0, 0], [1, 2.2, 1], false); g.add(alev);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; g.add(parca(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 4), metal, [Math.cos(a) * 0.056, -0.015, Math.sin(a) * 0.056])); }
+  g.add(parca(new THREE.ConeGeometry(0.065, 0.05, 16), metal, [0, 0.075, 0]));
+  g.add(parca(new THREE.TorusGeometry(0.05, 0.005, 6, 16, Math.PI), metal, [0, 0.1, 0]));
+  const isik = new THREE.PointLight('#ffb060', guc, menzil, 1.6); isik.position.set(0, -0.03, 0); g.add(isik);
+  const titre = (t) => { const s = 0.9 + 0.06 * Math.sin(t * 23) + 0.05 * Math.sin(t * 37 + 1.3); isik.intensity = guc * s; alev.scale.set(1, 2.2 * s, 1); };
+  return { kok, isik, titre };
+};

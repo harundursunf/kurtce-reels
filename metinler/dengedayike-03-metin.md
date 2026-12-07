@@ -1,0 +1,55 @@
+# Dengê Dayikê · Beşa 3 · "Lorî" (Ninni) · SON BÖLÜM · metin (2026-12-07)
+
+Kullanıcı **A · Kural** sonunu seçti (2026-12-07). Hedef ~2:15. (?) işaretliler yayından önce kontrol edilmeli.
+Kod: `src/senaryo/dengedayike-03.js` (id'ler sağda).
+
+| # | id | Kim | Kurmancî | Türkçesi | Ekranda |
+|---|---|---|---|---|---|
+| 0 | k0 | Nazê (ezgiyle) | Lorî lorî, lawo, lorî… razê, berxê min, razê… | Ninni ninni, oğlum, ninni… uyu, kuzum, uyu… | **KANCA:** alacakaranlık tarla, yan yana iki aynı anne aynı ninniyi söyler; ninni birden kesilir. "Du dayik. Yek lorî." / "İki anne. Tek ninni." |
+| 1 | n1 | Nine | Hebû tune bû… | Bir varmış, bir yokmuş… | |
+| 2 | n2 | Nine | Dilan laçika diya xwe ji geliyê anîbû… lê diya wê hê jî li ber derî bû. | Dilan annesinin yazmasını vadiden getirmişti… ama annesi hâlâ kapıdaydı. | Kapıda anne, Dilan'ın elinde yazma |
+| 3 | baslik | — | — | — | DENGÊ DAYIKÊ · Beşa 3 · Lorî |
+| 4 | a4 | Anlatıcı | Wê êvarê, Dilan û Apê Silo bi werîsekî dirêj çûn geliyê. | O akşam Dilan ve Apê Silo uzun bir iple vadiye gittiler. | Akşam, vadi kıyısı, fener |
+| 5 | s5 | Apê Silo | Heke ew diya te be, ew ê destê te bigire. | Eğer o annense, elini tutacaktır. | |
+| 6 | a6 | Anlatıcı | Di binê geliyê de, jinek birîndar li ser keviran razayî bû. | Vadinin dibinde, yaralı bir kadın taşların üstünde yatıyordu. | Karanlık dip, fener ışığı |
+| 7 | d7 | Dilan | Dayê… ez hatim. | Anne… geldim. | |
+| 8 | r8 | Nazê (gerçek, bitkin) | Dilan… keça min… te ez dîtim. | Dilan… kızım… beni buldun. | Annenin eli Dilan'ın elini tutar |
+| 9 | a9 | Anlatıcı | Ew derketin jor. Lê gava gihîştin zeviyê… li ber wan, jinek din sekinîbû. | Yukarı çıktılar. Ama tarlaya vardıklarında… önlerinde başka bir kadın duruyordu. | |
+| 10 | a10 | Anlatıcı (fısıltı) | Heman rû. Heman laçik. Heman deng. | Aynı yüz. Aynı yazma. Aynı ses. | |
+| 11 | z11 | Nazê (evdeki, tatlı) | Dilan, keça min, ew ne diya te ye. Were ba min. | Dilan, kızım, o annen değil. Yanıma gel. | |
+| 12 | r12 | Nazê (gerçek) | Dilan… ez im… | Dilan… benim… | |
+| 13 | b13 | Baran | Kîjan diya min e? | Hangisi benim annem? | |
+| 14 | s14 | Apê Silo | Bila lorîya xwe bibêjin. (?) | Ninnilerini söylesinler. | |
+| 15 | z15 | Nazê (evdeki) | Lorî lorî, lawo, lorî… | Ninni ninni, oğlum, ninni… | |
+| 16 | r16 | Nazê (gerçek) | Lorî lorî, lawo, lorî… | Ninni ninni, oğlum, ninni… | |
+| 17 | a17 | Anlatıcı | Herduyan jî heman lorî digot. (?) | İkisi de aynı ninniyi söylüyordu. | |
+| 18 | d18 | Dilan (fısıltı) | Wê bi şev li ber pencereya me guhdarî dikir… | Geceleri penceremizin önünde dinliyormuş… | |
+| 19 | s19 | Apê Silo | Xapxapok tu carî nêzîk nabe. | Xapxapok asla yaklaşmaz. | (1. bölümün kuralı) |
+| 20 | a20 | Anlatıcı | Dilan gavek avêt pêş. | Dilan bir adım öne attı. | |
+| 21 | a21 | Anlatıcı | Jina li qiraxa zeviyê gavek paşde çû. | Tarlanın kıyısındaki kadın bir adım geri çekildi. | |
+| 22 | a22 | Anlatıcı | Dilan gavek din avêt… ew dîsa paşde çû. | Dilan bir adım daha attı… o yine geri çekildi. | |
+| 23 | a23 | Anlatıcı | Lê jina birîndar, bi lingê xwe yê şikestî, hat û Dilan hembêz kir. | Ama yaralı kadın, kırık bacağıyla geldi ve Dilan'a sarıldı. | Sarılma |
+| 24 | z24 | Nazê (evdeki, uzaklaşarak) | Baran… were… | Baran… gel… | Başakların arasında geri geri çekilir |
+| 25 | a25 | Anlatıcı | Deng di nav genim de dûr ket… û winda bû. | Ses buğdayların arasında uzaklaştı… ve kayboldu. | Boş tarla |
+| 26 | a26 | Anlatıcı | Wê şevê, Nazê li ber nivîna Baran rûnişt û jê re lorî got. | O gece Nazê, Baran'ın yatağının yanına oturdu ve ona ninni söyledi. | Anne yatağın hemen yanında |
+| 27 | r27 | Nazê (gerçek, yumuşak) | Lorî lorî, lawo, lorî… razê, berxê min, razê… | Ninni ninni, oğlum, ninni… uyu, kuzum, uyu… | |
+| 28 | n28 | Nine | Ji wê rojê ve, li wî gundî kes ji dûr ve gazî zarokê xwe nake. | O günden beri o köyde kimse çocuğunu uzaktan çağırmaz. | Gece, köy |
+| 29 | n29 | Nine | Ji ber ku ne her dengê ku navê te dizane, dostê te ye. | Çünkü adını bilen her ses dostun değildir. | |
+| 30 | kapanis | Nine | Hebû… tune bû. | Bir varmış… bir yokmuş. | DAWÎ · "Çîroka din zû tê" · @hebutunebuu · hikâye çağrısı |
+
+## Geri dönen sözler
+- k0, z15–r16, r27: ninni kancada kesilir; ortada iki anne aynı ninniyi söyler; sonda gerçek anne yatağın yanında söyler
+  (2. bölüm: "Û êdî ji Baran re lorî negot", Dilan: "Çima tu nêzîkî me nabî?").
+- "Du dayik. Yek lorî." 2. bölümün kancası "Du deng. Yek dayik."ın yankısı.
+- b13: Baran'ın "Kîjan diya min e?" sorusu 1. bölümün kapanış sorusudur.
+- s5 ve a23: Silo "elini tutacaktır" der; gerçek anne kırık bacağıyla gelip sarılır.
+- s19: 1. bölümün kuralı ("asla yaklaşmaz") sınavın kendisi olur.
+- z24: yaratık giderken dizinin ilk sözünü söyler: "Baran… were…".
+- Kapanış: dizi "Hebû tune bû…" ile açılmıştı, "Hebû… tune bû." ile kapanır.
+
+## Emin olunmayanlar (?)
+"Bila lorîya xwe bibêjin" · "Herduyan jî heman lorî digot" · "guhdarî dikir" · "derketin jor" · "dûr ket".
+
+## Elenen sonlar (kayıt)
+B · Döngü (Baran'ın yatağı boş, tarladan Baran'ın sesi "Dayê… were…"; "Xapxapok tu carî nêzîk nabe… lê tu carî naçe jî.") ·
+C · Şüphe (anne bir daha ninni söylemez, Baran'a sarılmaktan geri çekilir).
