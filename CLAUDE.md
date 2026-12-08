@@ -79,6 +79,17 @@ kukulete, kemikli omuzlar, dizde yırtık pelerin, yenlerden dizlerin altına in
 canlı gölge (ışık almaz, kenarları duman, kameraya döner; `GolgeVarlik` + tuvale çizilmiş siluet, `sahneAs.js`). Arkasındaki kaya
 ay ışığıyla aydınlatılır (`arkaAy`) ki siluet okunsun. Öneri: hikâye boyunca kollar sarkık, 4. bölüm dorugunda kol uzanır (`pelerin3`),
 finalde kara tilkiye dönüşür. Elenenler: A duman siluet, B düz pelerin, C sahipsiz gölge (gölge düşüren görünmez şekil, ileride kullanılabilir).
+**Beşa 1 "Aş" HAZIR (2026-12-08) · yayın `ciktilar/natirsim-01-yayin.mp4` (202 sn; bulut 20 parça ~25 dk):** senaryo `src/senaryo/natirsim-01.js`, video `src/natirsim/Bolum1.jsx` → `Natirsim-1`
+(~202 sn). Sesler: nine Sulafat, anlatıcı Enceladus, **Miro = Achird, Hesen = Orus** (kullanıcı örneklerden seçti). Nine kaydı kaymıştı
+(Reşê Şevê n4'e geçmişti) → `--kesim nine=2.4,10.1,18.4,25.2,28.9`; "Dê bidome…" Derzî 1'in fısıltısı. Süre 220→202 sn: cümle içi
+0,5 sn üstü duraklar 0,5'e indirildi (20 ms geçiş), kuyruk 0,4. Dünyalar `src/natirsim/dunyalar.js` (bogazKur: gece/akşam/şafak modları,
+`lamba(k)`, `buyuyenGolge(kaynak, hedef, o)`; hundirKur: değirmen içi, `kapiAc`; gundKur), kişiler `src/natirsim/kisiler4.js` (`Insan4`,
+`Miro`, `Hesen` iri + bıyık + yanak izi + unlu önlük; saç bandı yüzün arkasında; göz kapanınca parıltı gizli), çizim `UcSinema.jsx`
+(EffectComposer, bloom eşik 0.97, odak verilince alan derinliği). Ekran yazıları: isim etiketi (vuruşta `etiket`), kural sayıları
+(`kural`), "Heft şev berê…", kapı aralığı maskesi. Ortam sesi `public/efekt/irmak.wav`, `cark.wav`; müzik `--dizi saba` (yeni)
+`--gece 137 --donus 153.4 --vurus 167.1 --ara 168 --kapanis 195.9 --motifler 62,80,98,120`. Ses ölçümü temiz. Bulut `--gl=swangle`
+ile composer çalışıyor (denendi). Ders: point/sprite malzemesinde doku yoksa kare çizilir (`noktaDoku`); kamera değirmen duvarının
+içinde kalmasın (ön duvar z −9.43…−8.98).
 **Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
