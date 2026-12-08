@@ -13,7 +13,7 @@ import { ara, kirp, yonu, kam3Yap, KancaYazi, KapanisKart } from '../dengedayike
 import { bogazKur, hundirKur, gundKur, noktaDoku } from './dunyalar.js';
 import { UcSinema } from './UcSinema.jsx';
 
-const M = motor(SENARYO, sesVeri, { ISIM, DIS: ['kesit', 'efsane', 'baslik', 'gund', 'as', 'cok', 'der', 'sibe', 'kapanis'] });
+const M = motor(SENARYO, sesVeri, { ISIM, DIS: ['kesit', 'efsane', 'baslik', 'kapanis'] });
 const { V, konusma, sahneAn, AltyaziSinema, Sesler } = M;
 export const NS1_SURE = M.SURE;
 const kam3 = kam3Yap(V);
@@ -243,8 +243,9 @@ const KapiAraligi = ({ op }) => (
 );
 
 // ortam sesleri: ırmak ve çark (sahneye göre)
-const SU = { kesit: 0.3, efsane: 0.22, baslik: 0.12, as: 0.45, cok: 0.65, der: 0.38, sibe: 0.3, hundir: 0.1, kapanis: 0.2 };
-const CARK = { as: 0.35, cok: 0.5, der: 0.3, sibe: 0.18, hundir: 0.22, kapanis: 0.12 };
+// Kullanıcı (2026-12-08): arkadaki uzun su/çark sesleri dinlemeyi zorlaştırıyor → neredeyse sıfır.
+const SU = { kesit: 0.03, efsane: 0.02, baslik: 0.01, as: 0.03, cok: 0.04, der: 0.03, sibe: 0.02, hundir: 0.01, kapanis: 0.02 };
+const CARK = { as: 0.02, cok: 0.03, der: 0.02, sibe: 0.01, hundir: 0.01, kapanis: 0.01 };
 const Ortam = () => (
   <>
     <Audio src={staticFile('efekt/irmak.wav')} volume={(fr) => (SU[sahneAn(fr / FPS).id] ?? 0) * interpolate(fr / FPS, [0, 1, M.SURE / FPS - 1, M.SURE / FPS], [0, 1, 1, 0], KIS)} />
