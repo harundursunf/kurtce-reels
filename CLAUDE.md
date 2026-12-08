@@ -90,6 +90,17 @@ finalde kara tilkiye dönüşür. Elenenler: A duman siluet, B düz pelerin, C s
 `--gece 137 --donus 153.4 --vurus 167.1 --ara 168 --kapanis 195.9 --motifler 62,80,98,120`. Ses ölçümü temiz. Bulut `--gl=swangle`
 ile composer çalışıyor (denendi). Ders: point/sprite malzemesinde doku yoksa kare çizilir (`noktaDoku`); kamera değirmen duvarının
 içinde kalmasın (ön duvar z −9.43…−8.98).
+**Beşa 2 "Kevirê Reş" (2026-12-08, bulutta render #7 kısa / #8 tam, sonra indir + CRF 21):** kullanıcı en fazla **2:59** istedi →
+iki sürüm: `Natirsim-2` (Reels, 178,3 sn; 7 anlatıcı cümlesi çıkar: a12 a15 a20 a24 a27 a34 a40, a7/a21/a36 ikinci yarıları kesik →
+`src/veri/natirsim-02-kisa.json`, `public/ses/natirsim-02/a7k.wav` …) ve `Natirsim-2-Tam` (YouTube, 209 sn). Senaryo
+`src/senaryo/natirsim-02.js` (`SENARYO`, `SENARYO_KISA`), video `src/natirsim/Bolum2.jsx` (`surum(SEN, veri)` fabrikası; kısada olmayan
+vuruş varsa sahne görüntüyle geçer). Müzik `natirsim-02.wav` / `natirsim-02-kisa.wav` (`--dizi saba`, gece a30, donus a35). Yeni:
+**Gulîzer** (`Gulizer()`: `Insan4` + `etek`, `yazma`, `kep:false`; ses **Vindemiatrix**, örnekler `ses-ornekleri/gulizer-*.wav`
+Pulcherrima/Erinome da var, kullanıcıya sorulmadı), `NazarBoncugu`, ırmağın üstündeki kayalık `zinarG` (+ `zinarAy`: sol duvar ay
+ışığında, gölge siluet okunsun; gölge `rs.kok.scale` ile yükselir en fazla 0.8 ≈ 5 m), değirmen içinde sandık + kilit + kanlı gömlek
+(`kirasDoku`, yakada ŞÊRO; yakın çekimde `kam.up = -x`). "kevir" `soz`'da "kevır"; anlatıcı tarifine "unhurried, calm pace"; duraklar
+sıkıştırılmadı. Anlatıcı kaydı a24–a28'de kaymıştı: sessizlik haritasıyla `--kesim` (3.8 yine 503). Ders: dikey karede ikili çekim için
+kamera ~3,8 m uzakta olmalı; yuzKamera'yı başka kişinin içine düşürme (m33 siyah çıkmıştı).
 **Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
