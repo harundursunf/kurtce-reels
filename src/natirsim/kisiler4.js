@@ -20,6 +20,7 @@ export const Insan4 = (o = {}) => {
   const {
     boy = 1, en = 1, ceketR = [58, 50, 42], salvarR = [46, 44, 48], gomlekR = [150, 138, 116], kusakR = [106, 42, 32], kepR = [62, 48, 38],
     ten = '#c98f68', bas: basO = {}, onluk = null, yelek = false, seed = 'i4',
+    kep = true, etek = null, yazma = null, // kadın: kep yok, uzun etek (fistan) ve yazma (2. bölüm, Gulîzer)
   } = o;
   const kok = new THREE.Group();
   const govdeK = new THREE.Group(); govdeK.scale.set(boy * en, boy, boy * en); kok.add(govdeK);
@@ -44,6 +45,10 @@ export const Insan4 = (o = {}) => {
     const oD = kumasDokulari(onluk, [4, 4]);
     ekle(govde, kivrim(lathe([[0.17, -0.5], [0.165, -0.3], [0.16, -0.1], [0.165, 0.05]], 30, -0.9, 1.8), 0.05, 6, 16), std({ map: oD.renk, roughness: 1 }), [0, 0, 0.01], [0, 0, 0], [1.05, 1, 0.78]);
   }
+  if (etek) { // belden ayak bileğine uzun etek; bacaklar içinde kalır
+    const eD = kumasDokulari(etek, [6, 6]);
+    ekle(govde, kivrim(lathe([[0.155, 0.04], [0.17, -0.05], [0.2, -0.25], [0.235, -0.5], [0.26, -0.72], [0.265, -0.8]], 40), 0.06, 9, 10), std({ map: eD.renk, bumpMap: eD.kabartma, bumpScale: 0.5, roughness: 1, side: THREE.DoubleSide }), [0, 0, 0], [0, 0, 0], [1, 1, 0.82]);
+  }
   ekle(govde, new THREE.CylinderGeometry(0.042, 0.05, 0.12, 16), tenM, [0, 0.6, 0]);
   const kolM = yelek ? gomlek : ceket;
   const kol = (k) => {
@@ -64,10 +69,18 @@ export const Insan4 = (o = {}) => {
   const bas = new THREE.Group(); bas.position.set(0, 0.73, 0.01); govde.add(bas);
   const r = basO.r ?? 0.098;
   const yz = basKur(bas, r, { ten, sac: '#1c130d', iris: '#3b2616', dudak: '#a86656', allik: 0.3, cene: 0.24, seed, ...basO });
-  const kece = std({ roughness: 1, map: kumasDokulari(kepR, [4, 4]).renk });
-  ekle(bas, new THREE.SphereGeometry(r * 1.1, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), kece, [0, r * 0.2, -r * 0.05], [-0.1, 0, 0]);
-  ekle(bas, new THREE.TorusGeometry(r * 1.03, r * 0.1, 8, 32), kece, [0, r * 0.38, -r * 0.03], [Math.PI / 2 - 0.1, 0, 0]);
-  ekle(bas, new THREE.SphereGeometry(r * 1.04, 28, 14, Math.PI * 0.95, Math.PI * 1.1, Math.PI * 0.3, Math.PI * 0.32), std({ color: basO.sacRenk ?? '#1a120c', roughness: 0.75 }), [0, r * 0.05, -r * 0.04], [0, 0, 0], null, false);
+  if (kep) {
+    const kece = std({ roughness: 1, map: kumasDokulari(kepR, [4, 4]).renk });
+    ekle(bas, new THREE.SphereGeometry(r * 1.1, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), kece, [0, r * 0.2, -r * 0.05], [-0.1, 0, 0]);
+    ekle(bas, new THREE.TorusGeometry(r * 1.03, r * 0.1, 8, 32), kece, [0, r * 0.38, -r * 0.03], [Math.PI / 2 - 0.1, 0, 0]);
+  }
+  if (yazma) { // önü açık kubbe + omuzlara inen etek + alında kıvrım (Dengê Dayikê kadınlarının yazması gibi); yüz açık
+    const yD = kumasDokulari(yazma, [5, 5]); const yM = std({ map: yD.renk, bumpMap: yD.kabartma, bumpScale: 0.4, roughness: 1, side: THREE.DoubleSide });
+    ekle(bas, new THREE.SphereGeometry(r * 1.16, 28, 18, Math.PI / 2 + 1.0, Math.PI * 2 - 2.0, 0, Math.PI * 0.72), yM, [0, r * 0.06, -r * 0.03]);
+    ekle(bas, kivrim(new THREE.CylinderGeometry(r * 1.05, r * 2.1, r * 2.2, 28, 6, true, 1.05, Math.PI * 2 - 2.1), 0.04, 7, 30), yM, [0, -r * 1.35, -r * 0.12]);
+    ekle(bas, new THREE.TorusGeometry(r * 1.02, r * 0.1, 8, 28, Math.PI * 1.1), yM, [0, r * 0.1, r * 0.2], [0, 0, -0.05], [1, 1.12, 1]);
+  }
+  if (!yazma) ekle(bas, new THREE.SphereGeometry(r * 1.04, 28, 14, Math.PI * 0.95, Math.PI * 1.1, Math.PI * 0.3, Math.PI * 0.32), std({ color: basO.sacRenk ?? '#1a120c', roughness: 0.75 }), [0, r * 0.05, -r * 0.04], [0, 0, 0], null, false);
   // göz parıltıları (beyaz küçük küreler): göz kapanınca gizlenir
   const parlaklar = bas.children.filter((c) => c.isMesh && c.material.isMeshBasicMaterial && c.material.color.getHex() === 0xffffff);
   if (basO.iz) ekle(bas, new THREE.CapsuleGeometry(r * 0.025, r * 0.55, 4, 8), std({ color: '#6a3a2c', roughness: 0.5 }), [-r * 0.42, -r * 0.08, r * 0.86], [0.2, 0.45, 0.55], null, false);
@@ -90,7 +103,7 @@ export const Insan4 = (o = {}) => {
     govdeK.position.y = Math.abs(Math.cos(faz)) * 0.025 * guc;
   };
   poz();
-  return { kok, e: { bas, govde, kolSol, kolSag, bacaklar }, poz, yuru, boyu: 1.6 * boy };
+  return { kok, e: { bas, govde, kolSol, kolSag, bacaklar, govdeK }, poz, yuru, boyu: 1.6 * boy };
 };
 
 export const Miro = () => Insan4({ seed: 'mr4' });
@@ -99,4 +112,11 @@ export const Hesen = () => Insan4({
   boy: 1.15, en: 1.3, ceketR: [44, 34, 26], salvarR: [30, 28, 30], gomlekR: [110, 104, 96], kusakR: [60, 44, 30], kepR: [40, 32, 26],
   ten: '#b47a56', yelek: true, onluk: [196, 190, 176], seed: 'hs4',
   bas: { r: 0.1, iris: '#2a1c12', dudak: '#8a5446', allik: 0.12, kirisik: 0.7, sakal: '#2a1d16', biyik: '#1e1510', kas: 0.032, cene: 0.32, iz: true, sacRenk: '#2a2420' },
+});
+// Gulîzer (2. bölüm): Şêro'nun annesi, ~48; geçen güzden beri baştan aşağı kara: kara entari, uzun kara etek, kara yazma. İnce yüz,
+// hafif kırışık, yorgun.
+export const Gulizer = () => Insan4({
+  boy: 0.97, en: 0.92, ceketR: [34, 30, 34], salvarR: [26, 24, 28], gomlekR: [44, 40, 44], kusakR: [52, 34, 34], ten: '#c08866',
+  kep: false, etek: [30, 28, 32], yazma: [24, 22, 26], seed: 'gz4',
+  bas: { r: 0.092, iris: '#3a2618', dudak: '#8e5a4e', allik: 0.15, kirisik: 0.45, cene: 0.18 },
 });

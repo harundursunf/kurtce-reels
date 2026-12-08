@@ -1,0 +1,52 @@
+{
+  "not": "Kısa sürüm (Reels, ≤2:59) için kısaltılmış klipler; tam sürüm natirsim-02-ses.json. Kullanıcı 2026-12-08.",
+  "klipler": {
+    "a7": {
+      "dosya": "a7k.wav",
+      "metin": "Ew Gulîzer bû: diya Şêro.",
+      "soz": "Ew Gulîzer bû: diya Şêro.",
+      "sure": 1.95,
+      "duraklar": [
+        [
+          0.7,
+          1.24
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a21": {
+      "dosya": "a21k.wav",
+      "metin": "Hesen li ser kevirekî rûnişt, rûyê wî li tariyê.",
+      "soz": "Hesen li ser kevırekî rûnişt, rûyê wî li tariyê.",
+      "sure": 3.55,
+      "duraklar": [
+        [
+          0.23,
+          0.48
+        ],
+        [
+          2.07,
+          2.38
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a36": {
+      "dosya": "a36k.wav",
+      "metin": "Di quncikê aş de sindoqeke kevn hebû.",
+      "soz": "Di quncikê aş de sindoqeke kevn hebû.",
+      "sure": 2.7,
+      "duraklar": [
+        [
+          0.15,
+          0.31
+        ],
+        [
+          1.32,
+          1.44
+        ]
+      ],
+      "kim": "anlatici"
+    }
+  }
+}

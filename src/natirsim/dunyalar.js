@@ -8,7 +8,7 @@ import {
   Mesale, siluetTuvali, GolgeVarlik,
 } from '../stiller3/sahneAs.js';
 import { Fener } from '../uc/esyalar3.jsx';
-import { Miro, Hesen } from './kisiler4.js';
+import { Miro, Hesen, Gulizer } from './kisiler4.js';
 
 // yuvarlak nokta dokusu (toz, köpük kare görünmesin)
 export const noktaDoku = () => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.5, 'rgba(255,255,255,0.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); };
@@ -44,6 +44,40 @@ const tilkiIzleri = (tozlu = false) => {
     g.restore();
   };
   for (let i = 0; i < 9; i++) { const y = 470 - i * 52, x = 256 + (i % 2 ? 22 : -22) + (random(`ti${i}`) - 0.5) * 10; iz(x, y, (random(`tj${i}`) - 0.5) * 0.3); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+
+// Mavi nazar boncuğu (2. bölüm): cam küre + önde beyaz/açık mavi/kara göz + kırmızı ip ilmeği. Ön yüz +z.
+export const NazarBoncugu = () => {
+  const g = new THREE.Group();
+  ekle(g, new THREE.SphereGeometry(0.02, 24, 16), new THREE.MeshPhysicalMaterial({ color: '#1d4fc4', roughness: 0.12, clearcoat: 1, emissive: '#0a2a80', emissiveIntensity: 0.35 }), [0, 0, 0], [0, 0, 0], [1, 1, 0.8], false);
+  [[0.012, '#f4f4f0', 0.0163], [0.008, '#7fc4ff', 0.0165], [0.0042, '#050505', 0.0167]].forEach(([rr, c, z]) => ekle(g, new THREE.CircleGeometry(rr, 24), new THREE.MeshStandardMaterial({ color: c, roughness: 0.2 }), [0, 0, z], [0, 0, 0], null, false));
+  ekle(g, new THREE.TorusGeometry(0.011, 0.0012, 6, 20), std({ color: '#8a1a14', roughness: 0.9 }), [0, 0.03, 0], [0, 0, 0], null, false);
+  return g;
+};
+// Şêro'nun gömleği: keten, yırtık, kandan kararmış; yakasında kırmızı iplikle işlenmiş ŞÊRO. Saydam kenarlı doku (alphaTest).
+const kirasDoku = () => {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#d4c9b0'; g.beginPath();
+  [[196, 52], [316, 52], [366, 86], [476, 168], [446, 236], [366, 184], [370, 486], [142, 486], [146, 184], [66, 236], [36, 168], [146, 86]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.closePath(); g.fill();
+  g.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(90,70,40,${0.05 + random(`kl${i}`) * 0.08})`; g.lineWidth = 1; g.beginPath(); const y = random(`kly${i}`) * 512; g.moveTo(0, y); g.lineTo(512, y + (random(`klz${i}`) - 0.5) * 6); g.stroke(); }
+  // kan: koyu kızıl-kahve lekeler (sağ yan ve göğüs), kenarlarda daha koyu
+  for (let i = 0; i < 70; i++) { const [cx, cy, rr] = i < 45 ? [330, 300, 95] : [215, 210, 60]; const a = random(`ka${i}`) * 6.28, d = random(`kd${i}`) * rr, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 1.3, rad = 14 + random(`kr${i}`) * 38;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(58,14,10,${0.35 + random(`ko${i}`) * 0.35})`); gr.addColorStop(1, 'rgba(58,14,10,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+  // yaka: kırmızı iplik işleme (kesikli çizgi) ve ŞÊRO
+  g.strokeStyle = '#a3241a'; g.lineWidth = 3; g.setLineDash([5, 3]); g.beginPath(); g.ellipse(256, 62, 46, 22, 0, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.moveTo(286, 84); g.lineTo(286, 150); g.stroke();
+  g.font = 'bold 30px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2.2; g.setLineDash([3, 2]); g.strokeText('ŞÊRO', 236, 112); g.setLineDash([]);
+  g.fillStyle = 'rgba(163,36,26,0.55)'; g.fillText('ŞÊRO', 236, 112);
+  // yaka açıklığı ve yırtıklar (sil)
+  g.globalCompositeOperation = 'destination-out';
+  g.beginPath(); g.ellipse(256, 58, 36, 15, 0, 0, Math.PI * 2); g.fill();
+  const yirtik = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
+  yirtik([[370, 250], [352, 268], [340, 262], [322, 296], [306, 300], [296, 330], [302, 334], [318, 306], [332, 304], [346, 276], [360, 274]]);
+  yirtik([[150, 486], [176, 452], [168, 440], [194, 416], [206, 420], [190, 446], [200, 452], [182, 486]]);
+  yirtik([[446, 236], [430, 214], [420, 222], [406, 200], [396, 206], [412, 230], [404, 236]]);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
 
@@ -147,8 +181,18 @@ export const bogazKur = (renderer) => {
   const golgeIsik = new THREE.SpotLight('#ffb070', 260, 14, 0.85, 0.5, 2); golgeIsik.castShadow = true; golgeIsik.shadow.mapSize.set(2048, 2048); golgeIsik.shadow.bias = -0.0006;
   golgeIsik.visible = false; sahne.add(golgeIsik, golgeIsik.target);
 
+  // 2. bölüm (varsayılan gizli): Gulîzer + sırtında çuval, elinde boncuk; ırmağın üstündeki kayalık (Hesen oturur, gölge altından çıkar)
+  const gulizer = Gulizer(); sahne.add(gulizer.kok);
+  const cD2 = kumasDokulari([176, 156, 118], [3, 3]);
+  const sirtCuval = ekle(gulizer.e.govde, new THREE.SphereGeometry(0.2, 20, 14), std({ map: cD2.renk, bumpMap: cD2.kabartma, bumpScale: 1.2, roughness: 1 }), [0, 0.3, -0.25], [0.2, 0, 0], [1, 1.35, 0.8]);
+  const boncuk = NazarBoncugu(); gulizer.e.kolSag.el.add(boncuk); boncuk.position.set(0, -0.075, 0.03);
+  const zinarG = new THREE.Group(); sahne.add(zinarG);
+  [[0.6, 0.1, -22.0, 1.05, 7], [1.45, 0.0, -21.3, 0.62, 8], [-0.5, 0.0, -22.5, 0.85, 9], [0.25, 0.0, -20.9, 0.42, 10], [2.0, 0.0, -22.9, 0.7, 11], [-1.1, 0.0, -18.7, 0.8, 12], [-0.6, 0.0, -25.6, 1.35, 13], [1.6, 0.0, -26.2, 1.1, 14], [-2.4, 0.0, -23.8, 1.0, 15]]
+    .forEach(([x, y, z, rr, sd]) => ekle(zinarG, kayaGeo(rr, sd * 5.3), kayaKM, [x, y, z], [0, sd, 0]));
+  const zinarAy = new THREE.SpotLight('#9fb4ff', 0, 22, 0.7, 0.8, 1.5); zinarAy.position.set(3.0, 9, -19); zinarAy.target.position.set(-4.6, 3.0, -26); sahne.add(zinarAy, zinarAy.target);
+
   const kamera = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.05, 900);
-  const d = { sahne, kamera, miro, hesen, mesale, fener, rs, cark, un, unTozu, izler, izler2, kanatG, TAS, KAPI: [1.1, Z1], pozlama: 1.15, odak: null };
+  const d = { sahne, kamera, miro, hesen, mesale, fener, rs, cark, un, unTozu, izler, izler2, kanatG, TAS, KAPI: [1.1, Z1], pozlama: 1.15, odak: null, gulizer, sirtCuval, boncuk, zinarG, zinarAy };
 
   d.mod = (m) => {
     sahne.background = gokT[m]; sahne.environment = ortam[m]; sahne.environmentIntensity = m === 'gece' ? 0.35 : 0.6;
@@ -176,6 +220,7 @@ export const bogazKur = (renderer) => {
     cark.rotation.x = -t * 0.7; suN.offset.set(0, -t * 0.06); mesale.titre(t); fener.titre(t);
     rs.guncelle(t, kamera);
     miro.kok.visible = hesen.kok.visible = rs.kok.visible = mesale.kok.visible = fener.kok.visible = false;
+    gulizer.kok.visible = false; zinarG.visible = !!d.zinarVar; zinarAy.intensity = 0; rs.kok.scale.set(1, 1, 1); rs.opak(1);
     un.visible = unTozu.visible = true; izler.visible = izler2.visible = false;
     dokum.visible = golgeIsik.visible = false; d.odak = null; kanatG.rotation.y = -1.75; d.lamba(1);
   };
@@ -253,8 +298,29 @@ export const hundirKur = (renderer) => {
 
   const miro = Miro(); sahne.add(miro.kok);
   const hesen = Hesen(); sahne.add(hesen.kok);
+  // 2. bölüm (varsayılan gizli): sağ duvarın önünde, kapının yanında eski sandık (kapak arkadan menteşeli, önde asma kilit), içinde gömlek
+  const sandikG = new THREE.Group(); sahne.add(sandikG);
+  const SX = 2.22, SZ = 1.15, SY = 0.48, SW = 0.55, SL = 0.95; // merkez x, z; yükseklik; en (x); boy (z)
+  const tahtaK = std({ map: tahtaDokusu([1, 1]), roughness: 0.8, color: '#8a6a50' }), demir = std({ color: '#2a2622', roughness: 0.55, metalness: 0.7 });
+  ekle(sandikG, new THREE.BoxGeometry(SW, 0.05, SL), tahtaK, [SX, 0.05, SZ]);
+  ekle(sandikG, new THREE.BoxGeometry(0.04, SY, SL), tahtaK, [SX - SW / 2, SY / 2, SZ]); ekle(sandikG, new THREE.BoxGeometry(0.04, SY, SL), tahtaK, [SX + SW / 2, SY / 2, SZ]);
+  ekle(sandikG, new THREE.BoxGeometry(SW, SY, 0.04), tahtaK, [SX, SY / 2, SZ - SL / 2]); ekle(sandikG, new THREE.BoxGeometry(SW, SY, 0.04), tahtaK, [SX, SY / 2, SZ + SL / 2]);
+  ekle(sandikG, new THREE.BoxGeometry(SW - 0.08, 0.02, SL - 0.08), std({ color: '#1a120c', roughness: 1 }), [SX, 0.2, SZ]);
+  [-0.3, 0.3].forEach((dz) => ekle(sandikG, new THREE.BoxGeometry(SW + 0.012, 0.035, 0.04), demir, [SX, SY - 0.06, SZ + dz]));
+  const kapakG = new THREE.Group(); kapakG.position.set(SX + SW / 2, SY, SZ); sandikG.add(kapakG);
+  ekle(kapakG, new THREE.BoxGeometry(SW + 0.03, 0.06, SL + 0.03), tahtaK, [-(SW + 0.03) / 2, 0.03, 0]);
+  [-0.3, 0.3].forEach((dz) => ekle(kapakG, new THREE.BoxGeometry(SW + 0.04, 0.065, 0.04), demir, [-(SW + 0.03) / 2, 0.03, dz]));
+  ekle(sandikG, new THREE.BoxGeometry(0.012, 0.1, 0.06), demir, [SX - SW / 2 - 0.008, SY - 0.06, SZ]);
+  const kilitG = new THREE.Group(); kilitG.position.set(SX - SW / 2 - 0.03, SY - 0.12, SZ); sandikG.add(kilitG);
+  ekle(kilitG, new THREE.BoxGeometry(0.035, 0.075, 0.065), std({ color: '#3a3026', roughness: 0.4, metalness: 0.8 }), [0, 0, 0]);
+  const halka = ekle(kilitG, new THREE.TorusGeometry(0.022, 0.0055, 6, 16, Math.PI), std({ color: '#5a5048', roughness: 0.35, metalness: 0.9 }), [0, 0.035, 0], [0, Math.PI / 2, 0]);
+  const kirasGeo = new THREE.PlaneGeometry(0.5, 0.5, 30, 30); { const kp = kirasGeo.attributes.position; for (let i = 0; i < kp.count; i++) kp.setZ(i, (fbm(kp.getX(i) * 9, kp.getY(i) * 9, 3) - 0.5) * 0.05); kirasGeo.computeVertexNormals(); }
+  const kiras = ekle(sandikG, kirasGeo, std({ map: kirasDoku(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }), [SX, 0.26, SZ], [-Math.PI / 2, 0, Math.PI / 2], null, false);
+  const fener = Fener({ guc: 6, menzil: 8 }); hesen.e.kolSol.el.add(fener.kok); fener.kok.position.set(0, -0.06, 0.02);
+  const elBicak = bicak.clone(); elBicak.position.set(0, -0.09, 0.03); elBicak.rotation.set(0, Math.PI / 2, -1.4); miro.e.kolSag.el.add(elBicak);
   const kamera = new THREE.PerspectiveCamera(46, 1080 / 1920, 0.05, 200);
-  const d = { sahne, kamera, miro, hesen, kanatG, kalkanCuval, bicak, ustTas, pozlama: 1.15, odak: null };
+  const d = { sahne, kamera, miro, hesen, kanatG, kalkanCuval, bicak, ustTas, pozlama: 1.15, odak: null,
+    sandikG, kapakG, kilitG, halka, kiras, fener, elBicak, lambaIsik: lamba, alev, huzme, disari, SANDIK: [SX, SZ] };
   d.mod = (m) => {
     const gece = m === 'gece';
     lamba.intensity = gece ? 14 : 2; alev.visible = true; hemi.intensity = gece ? 0.5 : 1.7; huzme.intensity = gece ? 0 : 90; hemi.color.set(gece ? '#4a4050' : '#d8d0c0');
@@ -266,6 +332,8 @@ export const hundirKur = (renderer) => {
     ustTas.rotation.y = t * 1.4; tozN.rotation.y = t * 0.02; tozN.position.y = Math.sin(t * 0.3) * 0.05;
     lamba.intensity *= 0.97 + 0.03 * Math.sin(t * 17);
     miro.kok.visible = hesen.kok.visible = false; d.odak = null; kanatG.rotation.y = 0; kalkanCuval.position.y = 0; kalkanCuval.rotation.z = 0;
+    sandikG.visible = !!d.sandikVar; kapakG.rotation.z = 0; kilitG.rotation.set(0, 0, 0); kilitG.visible = true; halka.position.y = 0.035;
+    fener.kok.visible = false; elBicak.visible = false; if (d.bicakYok) bicak.visible = false; fener.titre(t);
   };
   d.kapiAc = (o) => { kanatG.rotation.y = -1.25 * o; kapiIsik.intensity = 30 * o; };
   return d;
