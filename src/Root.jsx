@@ -20,6 +20,7 @@ import { DengeDayike2, DD2_SURE } from './dengedayike/Bolum2.jsx';
 import { DengeDayike3, DD3_SURE } from './dengedayike/Bolum3.jsx';
 import { DDFilmYan, DDFilmSon, DDKucukresim } from './film/DengeDayikeFilm.jsx';
 import { RenderStili } from './stiller3/RenderStilleri.jsx';
+import { Natirsim1, NS1_SURE } from './natirsim/Bolum1.jsx';
 
 const STILLER2 = [['G1-Isik', S1Isik], ['G2-Golgeli', S2Golgeli], ['G3-Boyali', S3Boyali], ['G4-Kil', S4Kil], ['G5-Manzara', S5Manzara], ['G6-Uc', S6Uc]];
 
@@ -73,6 +74,7 @@ export const Root = () => (
     {['duman', 'pelerin', 'golge', 'pelerin2', 'pelerin3'].flatMap((v) => ['genis', 'alt', 'yan'].map((c) => (
       <Composition key={`AS-V-${v}-${c}`} id={`AS-V-${v}-${c}`} component={RenderStili} defaultProps={{ stil: 1, cekim: c, varlik: v }} durationInFrames={30} fps={30} width={1080} height={1920} />
     )))}
+    <Composition id="Natirsim-1" component={Natirsim1} durationInFrames={NS1_SURE} fps={30} width={1080} height={1920} />
     <Composition id="YT-DD-Kucukresim" component={DDKucukresim} durationInFrames={DD3_SURE} fps={30} width={1280} height={720} />
     <Composition id="Karakter-Deneme" component={KarakterDeneme} durationInFrames={30} fps={30} width={1080} height={1920} />
   </>

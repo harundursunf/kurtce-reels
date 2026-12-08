@@ -1,0 +1,1100 @@
+{
+  "klipler": {
+    "n1": {
+      "dosya": "n1.wav",
+      "metin": "Hebû tune bû…",
+      "soz": "Hebû tune bû…",
+      "sure": 2.15,
+      "duraklar": [
+        [
+          0.83,
+          0.98
+        ],
+        [
+          1.39,
+          1.52
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n2": {
+      "dosya": "n2.wav",
+      "metin": "Li çiyayên me, bi şev, ji bin keviran tiştekî reş derdikeve.",
+      "soz": "Li çiyayên me, bi şev, ji bin keviran tiştekî reş derdikeve.",
+      "sure": 6.61,
+      "duraklar": [
+        [
+          1.33,
+          1.83
+        ],
+        [
+          2.36,
+          2.86
+        ],
+        [
+          3.06,
+          3.14
+        ],
+        [
+          3.31,
+          3.39
+        ],
+        [
+          3.98,
+          4.18
+        ],
+        [
+          4.41,
+          4.49
+        ],
+        [
+          4.57,
+          4.67
+        ],
+        [
+          5.32,
+          5.43
+        ],
+        [
+          5.58,
+          5.67
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n3": {
+      "dosya": "n3.wav",
+      "metin": "Ewqas dirêj e ku serê wî nayê dîtin. Jê re dibêjin Reşê Şevê.",
+      "soz": "Ewqas dirêj e ku serê wî nayê dîtin. Jê re dibêjin Reşê Şevê.",
+      "sure": 6.21,
+      "duraklar": [
+        [
+          0.24,
+          0.34
+        ],
+        [
+          0.45,
+          0.55
+        ],
+        [
+          1.16,
+          1.46
+        ],
+        [
+          2.65,
+          2.93
+        ],
+        [
+          2.98,
+          3.48
+        ],
+        [
+          3.79,
+          3.94
+        ],
+        [
+          4.41,
+          4.91
+        ],
+        [
+          5.84,
+          5.95
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n4": {
+      "dosya": "n4.wav",
+      "metin": "Tenê gotinek wî disekinîne: \"Ez ji te natirsim.\"",
+      "soz": "Tenê gotinek wî disekinîne: \"Ez ji te natirsim.\"",
+      "sure": 4.0,
+      "duraklar": [
+        [
+          0.37,
+          0.52
+        ],
+        [
+          0.65,
+          0.74
+        ],
+        [
+          0.96,
+          1.11
+        ],
+        [
+          1.38,
+          1.88
+        ],
+        [
+          2.35,
+          2.58
+        ],
+        [
+          2.79,
+          2.88
+        ],
+        [
+          3.4,
+          3.5
+        ]
+      ],
+      "kim": "nine"
+    },
+    "n5": {
+      "dosya": "n5.wav",
+      "metin": "Lê divê tu bi rastî netirsî.",
+      "soz": "Lê divê tu bi rastî netirsî.",
+      "sure": 2.3,
+      "duraklar": [
+        [
+          0.19,
+          0.28
+        ],
+        [
+          0.56,
+          0.71
+        ],
+        [
+          0.82,
+          0.96
+        ],
+        [
+          1.56,
+          1.94
+        ]
+      ],
+      "kim": "nine"
+    },
+    "kapanis": {
+      "dosya": "kapanis.wav",
+      "metin": "Dê bidome…",
+      "soz": "Dê bidome…",
+      "sure": 1.45,
+      "duraklar": [],
+      "kim": "nine"
+    },
+    "a7": {
+      "dosya": "a7.wav",
+      "metin": "Payîz bû. Genim hatibû dirûn û her mal li benda arê zivistanê bû.",
+      "soz": "Payîz bû. Genim hatibû dirûn û her mal li benda arê zivistanê bû.",
+      "sure": 5.2,
+      "duraklar": [
+        [
+          0.55,
+          1.05
+        ],
+        [
+          2.6,
+          2.99
+        ],
+        [
+          4.0,
+          4.08
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a8": {
+      "dosya": "a8.wav",
+      "metin": "Aşê gund, saetekê dûrî gund, li binê geliyekî kevirî bû, li ber çemekî sar.",
+      "soz": "Aşê gund, saetekê dûrî gund, li binê geliyekî kevirî bû, li ber çemekî sar.",
+      "sure": 6.61,
+      "duraklar": [
+        [
+          0.81,
+          1.31
+        ],
+        [
+          2.35,
+          2.44
+        ],
+        [
+          2.69,
+          2.96
+        ],
+        [
+          3.31,
+          3.39
+        ],
+        [
+          3.9,
+          4.0
+        ],
+        [
+          4.66,
+          5.16
+        ],
+        [
+          5.43,
+          5.51
+        ],
+        [
+          5.79,
+          5.87
+        ],
+        [
+          6.38,
+          6.46
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a9": {
+      "dosya": "a9.wav",
+      "metin": "Ev çîrok çîroka Miro ye. Miro panzdeh salî bû; sêwî bû, li cem metê xwe dima.",
+      "soz": "Ev çîrok çîroka Miro ye. Miro panzdeh salî bû; sêwî bû, li cem metê xwe dima.",
+      "sure": 6.79,
+      "duraklar": [
+        [
+          0.72,
+          1.22
+        ],
+        [
+          2.39,
+          2.89
+        ],
+        [
+          3.27,
+          3.38
+        ],
+        [
+          4.15,
+          4.25
+        ],
+        [
+          4.29,
+          4.79
+        ],
+        [
+          5.29,
+          5.79
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a10": {
+      "dosya": "a10.wav",
+      "metin": "Zivistanekê bavê wî çûbû çiyê û venegeriyabû.",
+      "soz": "Zivistanekê bavê wî çûbû çiyê û venegeriyabû.",
+      "sure": 3.7,
+      "duraklar": [
+        [
+          0.86,
+          1.36
+        ],
+        [
+          1.8,
+          1.9
+        ],
+        [
+          2.05,
+          2.23
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a11": {
+      "dosya": "a11.wav",
+      "metin": "Ji wê şevê ve, Miro ji tariyê ditirsiya.",
+      "soz": "Ji wê şevê ve, Miro ji tariyê ditirsiya.",
+      "sure": 3.08,
+      "duraklar": [
+        [
+          0.94,
+          1.44
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a12": {
+      "dosya": "a12.wav",
+      "metin": "Wê payîzê, metê wî ew şand aş, da ku bibe şagirt û ji bo zivistanê ar qezenc bike.",
+      "soz": "Wê payîzê, metê wî ew şand aş, da ku bibe şagirt û ji bo zivistanê ar qezenc bike.",
+      "sure": 6.69,
+      "duraklar": [
+        [
+          0.12,
+          0.2
+        ],
+        [
+          0.79,
+          0.97
+        ],
+        [
+          1.05,
+          1.23
+        ],
+        [
+          2.23,
+          2.31
+        ],
+        [
+          2.77,
+          3.02
+        ],
+        [
+          3.12,
+          3.21
+        ],
+        [
+          3.76,
+          3.84
+        ],
+        [
+          5.5,
+          5.92
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a13": {
+      "dosya": "a13.wav",
+      "metin": "Xwediyê aş Hesenê Aşvan bû. Mêrekî mezin û bêdeng; li ser rûyê wî şopeke kûr hebû.",
+      "soz": "Xwediyê aş Hesenê Aşvan bû. Mêrekî mezin û bêdeng; li ser rûyê wî şopeke kûr hebû.",
+      "sure": 7.64,
+      "duraklar": [
+        [
+          0.82,
+          1.22
+        ],
+        [
+          2.18,
+          2.26
+        ],
+        [
+          2.33,
+          2.83
+        ],
+        [
+          4.12,
+          4.27
+        ],
+        [
+          4.64,
+          4.96
+        ],
+        [
+          5.19,
+          5.36
+        ],
+        [
+          6.28,
+          6.37
+        ],
+        [
+          6.62,
+          6.75
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a14": {
+      "dosya": "a14.wav",
+      "metin": "Kesî ew bi ken nedîtibû.",
+      "soz": "Kesî ew bi ken nedîtibû.",
+      "sure": 1.5,
+      "duraklar": [],
+      "kim": "anlatici"
+    },
+    "a15": {
+      "dosya": "a15.wav",
+      "metin": "Payîza borî, şagirtê wî yê berê, Şêro, di coka aş de mirî hatibû dîtin.",
+      "soz": "Payîza borî, şagirtê wî yê berê, Şêro, di coka aş de mirî hatibû dîtin.",
+      "sure": 6.01,
+      "duraklar": [
+        [
+          0.99,
+          1.18
+        ],
+        [
+          1.34,
+          1.43
+        ],
+        [
+          2.29,
+          2.37
+        ],
+        [
+          2.72,
+          2.88
+        ],
+        [
+          3.47,
+          3.97
+        ],
+        [
+          5.59,
+          5.73
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a16": {
+      "dosya": "a16.wav",
+      "metin": "Hinekan digot: \"Reşê Şevê ew bir.\" Hinekan jî bi dizî digot: \"Hesen ew kuşt.\"",
+      "soz": "Hinekan digot: \"Reşê Şevê ew bir.\" Hinekan jî bi dizî digot: \"Hesen ew kuşt.\"",
+      "sure": 5.58,
+      "duraklar": [
+        [
+          0.71,
+          1.21
+        ],
+        [
+          2.12,
+          2.2
+        ],
+        [
+          2.33,
+          2.83
+        ],
+        [
+          3.32,
+          3.42
+        ],
+        [
+          3.46,
+          3.55
+        ],
+        [
+          3.87,
+          4.03
+        ],
+        [
+          4.15,
+          4.63
+        ],
+        [
+          5.11,
+          5.26
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a17": {
+      "dosya": "a17.wav",
+      "metin": "Miro bi êvarê re gihîşt aş. Çerx dizivirî, av dixuşiya, hundir ji arê spî bû.",
+      "soz": "Miro bi êvarê re gihîşt aş. Çerx dizivirî, av dixuşiya, hundir ji arê spî bû.",
+      "sure": 6.89,
+      "duraklar": [
+        [
+          1.49,
+          1.59
+        ],
+        [
+          1.92,
+          2.42
+        ],
+        [
+          3.44,
+          3.82
+        ],
+        [
+          3.99,
+          4.11
+        ],
+        [
+          4.77,
+          5.27
+        ],
+        [
+          5.7,
+          5.81
+        ],
+        [
+          6.4,
+          6.54
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a26": {
+      "dosya": "a26.wav",
+      "metin": "Miro kulmek ar danî ser kevirê reş, li ber derî. Kevir wek qeşayê sar bû.",
+      "soz": "Miro kulmek ar danî ser kevirê reş, li ber derî. Kevir wek qeşayê sar bû.",
+      "sure": 6.09,
+      "duraklar": [
+        [
+          0.29,
+          0.37
+        ],
+        [
+          0.8,
+          0.88
+        ],
+        [
+          1.13,
+          1.21
+        ],
+        [
+          1.64,
+          1.72
+        ],
+        [
+          2.46,
+          2.89
+        ],
+        [
+          3.13,
+          3.24
+        ],
+        [
+          3.44,
+          3.94
+        ],
+        [
+          4.38,
+          4.81
+        ],
+        [
+          4.99,
+          5.1
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a27": {
+      "dosya": "a27.wav",
+      "metin": "Wê şevê, Miro li ser çewalên arê raza… lê xew nehat çavên wî.",
+      "soz": "Wê şevê, Miro li ser çewalên arê raza… lê xew nehat çavên wî.",
+      "sure": 4.83,
+      "duraklar": [
+        [
+          0.54,
+          0.65
+        ],
+        [
+          0.83,
+          0.96
+        ],
+        [
+          2.84,
+          3.34
+        ],
+        [
+          3.86,
+          3.94
+        ],
+        [
+          4.21,
+          4.43
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a28": {
+      "dosya": "a28.wav",
+      "metin": "Nîvê şevê, derî hêdîka vebû. Hesen bi xwe derket derve.",
+      "soz": "Nîvê şevê, derî hêdîka vebû. Hesen bi xwe derket derve.",
+      "sure": 4.12,
+      "duraklar": [
+        [
+          0.69,
+          1.08
+        ],
+        [
+          1.62,
+          1.76
+        ],
+        [
+          2.19,
+          2.69
+        ],
+        [
+          3.36,
+          3.48
+        ],
+        [
+          3.76,
+          3.86
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a30": {
+      "dosya": "a30.wav",
+      "metin": "Miro ji qelşa derî nêrî.",
+      "soz": "Miro ji qelşa derî nêrî.",
+      "sure": 2.06,
+      "duraklar": [
+        [
+          0.37,
+          0.53
+        ],
+        [
+          0.6,
+          0.7
+        ],
+        [
+          0.79,
+          0.89
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a31": {
+      "dosya": "a31.wav",
+      "metin": "Hesen li ber kevirê reş sekinîbû… û bi tariyê re dipeyivî.",
+      "soz": "Hesen li ber kevirê reş sekinîbû… û bi tariyê re dipeyivî.",
+      "sure": 3.7,
+      "duraklar": [
+        [
+          0.62,
+          0.7
+        ],
+        [
+          1.8,
+          2.3
+        ],
+        [
+          2.47,
+          2.55
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a32": {
+      "dosya": "a32.wav",
+      "metin": "Miro gotinên wî fêm nekirin. Tenê dengê çerxê dihat.",
+      "soz": "Miro gotinên wî fêm nekirin. Tenê dengê çerxê dihat.",
+      "sure": 3.33,
+      "duraklar": [
+        [
+          1.42,
+          1.92
+        ],
+        [
+          2.55,
+          2.63
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a33": {
+      "dosya": "a33.wav",
+      "metin": "Li ser zinarê li pişt Hesen, siyek dirêj bû… dirêjtir bû…",
+      "soz": "Li ser zinarê li pişt Hesen, siyek dirêj bû… dirêjtir bû…",
+      "sure": 4.55,
+      "duraklar": [
+        [
+          1.58,
+          1.73
+        ],
+        [
+          1.92,
+          2.03
+        ],
+        [
+          2.45,
+          2.53
+        ],
+        [
+          2.86,
+          2.98
+        ],
+        [
+          3.12,
+          3.62
+        ],
+        [
+          4.17,
+          4.3
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a34": {
+      "dosya": "a34.wav",
+      "metin": "Miro çavên xwe girtin û heta sibê venekirin.",
+      "soz": "Miro çavên xwe girtin û heta sibê venekirin.",
+      "sure": 3.94,
+      "duraklar": [
+        [
+          1.55,
+          1.73
+        ],
+        [
+          2.13,
+          2.25
+        ],
+        [
+          2.54,
+          2.62
+        ],
+        [
+          2.66,
+          3.16
+        ],
+        [
+          3.68,
+          3.9
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a35": {
+      "dosya": "a35.wav",
+      "metin": "Sibehê, ar ji ser kevirê reş çûbû. Li şûna wê şopên piçûk hebûn… wek şopên rovî.",
+      "soz": "Sibehê, ar ji ser kevirê reş çûbû. Li şûna wê şopên piçûk hebûn… wek şopên rovî.",
+      "sure": 6.18,
+      "duraklar": [
+        [
+          0.35,
+          0.49
+        ],
+        [
+          1.66,
+          2.16
+        ],
+        [
+          2.77,
+          2.85
+        ],
+        [
+          3.02,
+          3.11
+        ],
+        [
+          3.39,
+          3.47
+        ],
+        [
+          3.7,
+          3.81
+        ],
+        [
+          4.46,
+          4.96
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a38": {
+      "dosya": "a38.wav",
+      "metin": "Miro çewalek rakir… û li bin wê, tiştek biriqî.",
+      "soz": "Miro çewalek rakir… û li bin wê, tiştek biriqî.",
+      "sure": 4.11,
+      "duraklar": [
+        [
+          0.35,
+          0.67
+        ],
+        [
+          1.57,
+          2.07
+        ],
+        [
+          2.26,
+          2.35
+        ],
+        [
+          2.74,
+          3.24
+        ],
+        [
+          3.59,
+          3.72
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "a39": {
+      "dosya": "a39.wav",
+      "metin": "Kêrek bû. Li ser destikê wê navek hatibû kolan.",
+      "soz": "Kêrek bû. Li ser destikê wê navek hatibû kolan.",
+      "sure": 3.73,
+      "duraklar": [
+        [
+          0.44,
+          0.94
+        ],
+        [
+          1.26,
+          1.34
+        ],
+        [
+          2.04,
+          2.17
+        ],
+        [
+          2.23,
+          2.43
+        ],
+        [
+          3.1,
+          3.23
+        ],
+        [
+          3.3,
+          3.39
+        ]
+      ],
+      "kim": "anlatici"
+    },
+    "k0": {
+      "dosya": "k0.wav",
+      "metin": "Ez ji… ez ji te…",
+      "soz": "Ez ji… ez ji te…",
+      "sure": 2.05,
+      "duraklar": [
+        [
+          0.41,
+          1.31
+        ]
+      ],
+      "kim": "miro"
+    },
+    "m19": {
+      "dosya": "m19.wav",
+      "metin": "Erê, Apê Hesen. Navê min Miro ye.",
+      "soz": "Erê, Apê Hesen. Navê min Miro ye.",
+      "sure": 3.85,
+      "duraklar": [
+        [
+          0.49,
+          0.88
+        ],
+        [
+          0.93,
+          1.08
+        ],
+        [
+          1.69,
+          2.19
+        ],
+        [
+          2.9,
+          3.17
+        ]
+      ],
+      "kim": "miro"
+    },
+    "m24": {
+      "dosya": "m24.wav",
+      "metin": "Çima?",
+      "soz": "Çima?",
+      "sure": 0.53,
+      "duraklar": [],
+      "kim": "miro"
+    },
+    "m29": {
+      "dosya": "m29.wav",
+      "metin": "Lê… qanûna wî bû…",
+      "soz": "Lê… qanûna wî bû…",
+      "sure": 2.3,
+      "duraklar": [
+        [
+          0.2,
+          0.28
+        ],
+        [
+          0.8,
+          1.3
+        ]
+      ],
+      "kim": "miro"
+    },
+    "m36": {
+      "dosya": "m36.wav",
+      "metin": "Kê ar xwar?",
+      "soz": "Kê ar xwar?",
+      "sure": 0.8,
+      "duraklar": [],
+      "kim": "miro"
+    },
+    "m40": {
+      "dosya": "m40.wav",
+      "metin": "Şêro…",
+      "soz": "Şêro…",
+      "sure": 0.54,
+      "duraklar": [],
+      "kim": "miro"
+    },
+    "h18": {
+      "dosya": "h18.wav",
+      "metin": "Tu yê nû yî?",
+      "soz": "Tu yê nû yî?",
+      "sure": 0.92,
+      "duraklar": [],
+      "kim": "hesen"
+    },
+    "h20": {
+      "dosya": "h20.wav",
+      "metin": "Li vir sê qanûn hene. Baş guh bide.",
+      "soz": "Li vir sê qanûn hene. Baş guh bide.",
+      "sure": 3.09,
+      "duraklar": [
+        [
+          1.59,
+          2.09
+        ],
+        [
+          2.64,
+          2.72
+        ],
+        [
+          2.79,
+          2.87
+        ]
+      ],
+      "kim": "hesen"
+    },
+    "h21": {
+      "dosya": "h21.wav",
+      "metin": "Gava çira vêket, dernekeve derve.",
+      "soz": "Gava çira vêket, dernekeve derve.",
+      "sure": 3.17,
+      "duraklar": [
+        [
+          1.3,
+          1.38
+        ],
+        [
+          1.46,
+          1.91
+        ]
+      ],
+      "kim": "hesen"
+    },
+    "h22": {
+      "dosya": "h22.wav",
+      "metin": "Bi şev, çi dengî bibihîzî, derî veneke.",
+      "soz": "Bi şev, çi dengî bibihîzî, derî veneke.",
+      "sure": 3.88,
+      "duraklar": [
+        [
+          0.56,
+          1.06
+        ],
+        [
+          2.39,
+          2.85
+        ],
+        [
+          3.58,
+          3.66
+        ]
+      ],
+      "kim": "hesen"
+    },
+    "h23": {
+      "dosya": "h23.wav",
+      "metin": "Û her êvar, kulmek ar deyne ser kevirê reş.",
+      "soz": "Û her êvar, kulmek ar deyne ser kevirê reş.",
+      "sure": 4.3,
+      "duraklar": [
+        [
+          0.9,
+          1.39
+        ],
+        [
+          1.73,
+          1.95
+        ],
+        [
+          2.31,
+          2.41
+        ]
+      ],
+      "kim": "hesen"
+    },
+    "h25": {
+      "dosya": "h25.wav",
+      "metin": "Ji ber ku ez dibêjim.",
+      "soz": "Ji ber ku ez dibêjim.",
+      "sure": 1.31,
+      "duraklar": [
+        [
+          0.5,
+          0.59
+        ]
+      ],
+      "kim": "hesen"
+    },
+    "h37": {
+      "dosya": "h37.wav",
+      "metin": "Kar bike, kurê min. Çewal li benda te ne.",
+      "soz": "Kar bike, kurê min. Çewal li benda te ne.",
+      "sure": 2.88,
+      "duraklar": [
+        [
+          0.56,
+          0.66
+        ],
+        [
+          0.93,
+          1.43
+        ],
+        [
+          1.9,
+          2.05
+        ]
+      ],
+      "kim": "hesen"
+    }
+  },
+  "model": "gemini-3.8-flash-tts",
+  "ses": "coklu",
+  "tamami": {
+    "nine": {
+      "dosya": "_tamami-nine.wav",
+      "idler": [
+        "n1",
+        "n2",
+        "n3",
+        "n4",
+        "n5",
+        "kapanis"
+      ]
+    },
+    "anlatici": {
+      "dosya": "_tamami-anlatici.wav",
+      "idler": [
+        "a7",
+        "a8",
+        "a9",
+        "a10",
+        "a11",
+        "a12",
+        "a13",
+        "a14",
+        "a15",
+        "a16",
+        "a17",
+        "a26",
+        "a27",
+        "a28",
+        "a30",
+        "a31",
+        "a32",
+        "a33",
+        "a34",
+        "a35",
+        "a38",
+        "a39"
+      ]
+    },
+    "miro": {
+      "dosya": "_tamami-miro.wav",
+      "idler": [
+        "k0",
+        "m19",
+        "m24",
+        "m29",
+        "m36",
+        "m40"
+      ]
+    },
+    "hesen": {
+      "dosya": "_tamami-hesen.wav",
+      "idler": [
+        "h18",
+        "h20",
+        "h21",
+        "h22",
+        "h23",
+        "h25",
+        "h37"
+      ]
+    }
+  }
+}

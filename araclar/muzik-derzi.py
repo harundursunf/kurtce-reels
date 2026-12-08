@@ -21,7 +21,7 @@ for ad in ('sure', 'gece', 'donus', 'vurus', 'kapanis'):
     p.add_argument(f'--{ad}', type=float, required=True)
 p.add_argument('--ara', type=float, default=None, help='vurus ile kapanis arasında bu andan sonra alçak drone (sessizlik yerine)')
 p.add_argument('--motifler', default='', help='ek tel motifi anları, virgülle (örn. 143,157,168)')
-p.add_argument('--dizi', default='hicaz', help='hicaz (Derzî) | kurdi (Dengê Dayikê): tel motiflerinin dizisi')
+p.add_argument('--dizi', default='hicaz', help='hicaz (Derzî) | kurdi (Dengê Dayikê) | saba (Ez ji te natirsim): tel motiflerinin dizisi')
 a = p.parse_args()
 EK_MOTIF = [float(x) for x in a.motifler.split(',') if x.strip()]
 
@@ -71,6 +71,9 @@ def tel(ad, sure=2.6):
 teller = np.zeros(n)
 MOTIF = [(0.0, 'A4'), (0.42, 'Bb4'), (0.84, 'A4'), (1.5, 'F#4'), (2.25, 'Eb4'), (3.05, 'D4')]
 MOTIF2 = [(0.0, 'D4'), (0.5, 'Eb4'), (1.0, 'F#4'), (1.7, 'G4'), (2.5, 'F#4'), (3.3, 'Eb4')]
+if a.dizi == 'saba':  # Ez ji te natirsim: Saba (D, Eb~, F, Gb, A, Bb): inen, hüzünlü ve ürkütücü
+    MOTIF = [(0.0, 'A4'), (0.4, 'F#4'), (0.8, 'F4'), (1.4, 'Eb4'), (2.1, 'D4'), (2.9, 'F#4')]
+    MOTIF2 = [(0.0, 'D4'), (0.45, 'Eb4'), (0.9, 'F4'), (1.5, 'F#4'), (2.2, 'F4'), (3.0, 'Eb4')]
 if a.dizi == 'kurdi':
     MOTIF = [(0.0, 'A4'), (0.45, 'G4'), (0.9, 'F4'), (1.55, 'Eb4'), (2.3, 'D4'), (3.1, 'F4')]
     MOTIF2 = [(0.0, 'D4'), (0.5, 'F4'), (1.0, 'G4'), (1.65, 'A4'), (2.4, 'G4'), (3.2, 'Eb4')]

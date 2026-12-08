@@ -19,7 +19,7 @@ const HASH = 'float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) 
 const pass = (frag, uniforms = {}) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, ...uniforms }, vertexShader: VS, fragmentShader: frag });
 
 // Renk düzeni + gren + vinyet (+ siyah-beyaz, titreme). Görüntü uzayında (OutputPass'ten sonra).
-const renkPass = (o) => pass(`uniform sampler2D tDiffuse; uniform float uZ, uGren, uVin, uKon, uDoy, uMono, uTitre; uniform vec3 uGolge, uIsik; varying vec2 vUv; ${HASH}
+export const renkPass = (o) => pass(`uniform sampler2D tDiffuse; uniform float uZ, uGren, uVin, uKon, uDoy, uMono, uTitre; uniform vec3 uGolge, uIsik; varying vec2 vUv; ${HASH}
 void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(l), c, uDoy); c += uGolge * (1.0 - smoothstep(0.0, 0.5, l)) * 0.09 + uIsik * smoothstep(0.35, 1.0, l) * 0.08;
   c = (c - 0.5) * uKon + 0.5;
