@@ -101,6 +101,14 @@ Pulcherrima/Erinome da var, kullanıcıya sorulmadı), `NazarBoncugu`, ırmağı
 (`kirasDoku`, yakada ŞÊRO; yakın çekimde `kam.up = -x`). "kevir" `soz`'da "kevır"; anlatıcı tarifine "unhurried, calm pace"; duraklar
 sıkıştırılmadı. Anlatıcı kaydı a24–a28'de kaymıştı: sessizlik haritasıyla `--kesim` (3.8 yine 503). Ders: dikey karede ikili çekim için
 kamera ~3,8 m uzakta olmalı; yuzKamera'yı başka kişinin içine düşürme (m33 siyah çıkmıştı).
+**Beşa 3 "Şêro" (2026-12-09, bulutta render, 172,7 sn ≤ 2:59):** metin `metinler/natirsim-03-metin.md` (onaylı), senaryo
+`src/senaryo/natirsim-03.js`, video `src/natirsim/Bolum3.jsx` → `Natirsim-3`. Yeni ses **Şêro = Puck** (kullanıcı onayladı; k0 ve s10
+aynı söz). 5 istek `.gemini-key-3`. Anlatıcıda "çerx sekinî" a23'e kaymıştı → `--kesim` (a22|a23 = 67,95). Geçmiş sahneler (`kesit`,
+`gRoj`, `gSev`, `gCok`) `d.gecmis` ile solgun/soğuk/titrek (UcSinema renk geçişi) + köşede "PAYÎZA BORÎ". Yeni: `Sero()` (kisiler4),
+`kirasDoku` dışa açık, çarkın önünde tahta **iskele** (yalnız 3. bölüm; çark değirmenin sağ duvarının yanında, ön duvar onu kapatıyordu),
+çarka sıkışan dal, sıçrama damlaları, kırık bacağa tahta atel, yatan kişiye yukarıdan kamera (`kam.up` baş yönü). Efektler
+`araclar/efekt-natirsim.py` → `su.wav`, `krak.wav`. Müzik `--gece` a22, `--donus` a27. Ders: meşale yüze yakınsa yüz patlar
+(ışığı ×0,3, kolu yana); yuzKamera'nın düştüğü yerde başka kişi/duvar olmasın (siyah kare).
 **Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
