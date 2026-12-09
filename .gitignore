@@ -9,3 +9,4 @@ ses-ornekleri/
 public/film/
 .claude/settings.local.json
 *.log
+.blender/

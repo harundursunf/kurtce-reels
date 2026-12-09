@@ -4,6 +4,7 @@
 //   node araclar/bulut.mjs durum            → son çalıştırma ve işlerin durumu
 //   node araclar/bulut.mjs bekle            → bitene kadar 30 sn'de bir yoklar, iş durumlarını yazar
 //   node araclar/bulut.mjs indir [hedef=ciktilar]  → son başarılı çalıştırmanın "video" çıktısını indirir, açar
+//   node araclar/bulut.mjs blender [betik] ["args"] [sürüm]  → Blender çizimi (blender.yml); kareler [hedef] → PNGleri indirir
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, renameSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -43,9 +44,25 @@ if (komut === 'baslat') {
     if (komut === 'durum' || c.status === 'completed') break;
     await bekle(30000);
   }
+} else if (komut === 'blender') {
+  const [betik = 'blender/degirmen.py', args = '--kamera genis,yakin --ornek 128', surum = '5.2.5'] = arg;
+  await ist('/actions/workflows/blender.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { betik, args, surum } }) });
+  console.log(`başlatıldı: Blender ${surum} · ${betik} ${args}`);
+} else if (komut === 'kareler') {
+  // node araclar/bulut.mjs kareler [hedef=ciktilar/blender] → son başarılı Blender çalıştırmasının PNG'lerini açar
+  const hedef = join(kok, arg[0] || 'ciktilar/blender');
+  const c = (await (await ist('/actions/workflows/blender.yml/runs?per_page=10&status=success')).json()).workflow_runs[0];
+  const a = (await (await ist(`/actions/runs/${c.id}/artifacts`)).json()).artifacts.find((x) => x.name === 'blender');
+  if (!a) { console.error('blender çıktısı yok'); process.exit(1); }
+  mkdirSync(hedef, { recursive: true });
+  const zip = join(hedef, '_blender.zip');
+  writeFileSync(zip, Buffer.from(await (await ist(a.archive_download_url)).arrayBuffer()));
+  spawnSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Force '${zip}' '${hedef}'`]);
+  rmSync(zip);
+  console.log(`indirildi (#${c.run_number}): ${hedef}\n${readdirSync(hedef).join('  ')}`);
 } else if (komut === 'indir') {
   const hedef = join(kok, arg[0] || 'ciktilar');
-  const c = (await (await ist('/actions/runs?per_page=10&status=success')).json()).workflow_runs[0];
+  const c = (await (await ist('/actions/workflows/render.yml/runs?per_page=10&status=success')).json()).workflow_runs[0];
   const a = (await (await ist(`/actions/runs/${c.id}/artifacts`)).json()).artifacts.find((x) => x.name === 'video');
   if (!a) { console.error('video çıktısı yok'); process.exit(1); }
   const zip = await (await ist(a.archive_download_url)).arrayBuffer();
@@ -62,5 +79,5 @@ if (komut === 'baslat') {
     console.log(`===== ${j.name}`); console.log(satirlar.slice(-Number(arg[1] || 40)).join('\n'));
   }
 } else {
-  console.log('komut: baslat | durum | bekle | indir | log');
+  console.log('komut: baslat | durum | bekle | indir | log | blender | kareler');
 }

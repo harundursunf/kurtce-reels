@@ -1,0 +1,42 @@
+# Blender ile çizim GitHub sunucusunda: betik sahneyi koddan kurar, Cycles (işlemci, 4 çekirdek) ile çizer.
+# Çıktı "blender" adlı ek olarak yüklenir (PNG'ler + sureler.json), 7 gün saklanır.
+# Başlatmak: node araclar/bulut.mjs blender <betik> "<argümanlar>"
+name: blender
+on:
+  workflow_dispatch:
+    inputs:
+      betik: { description: 'Sahne betiği', required: true, default: 'blender/degirmen.py' }
+      args: { description: 'Betik argümanları', required: true, default: '--kamera genis,yakin --ornek 128' }
+      surum: { description: 'Blender sürümü', required: true, default: '5.2.5' }
+
+jobs:
+  ciz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      BETIK: ${{ inputs.betik }}
+      ARGS: ${{ inputs.args }}
+      SURUM: ${{ inputs.surum }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: onbellek
+        with: { path: ~/blender, key: blender-${{ inputs.surum }} }
+      - name: Blender indir
+        if: steps.onbellek.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -sL "https://download.blender.org/release/Blender${SURUM%.*}/blender-${SURUM}-linux-x64.tar.xz" | tar xJ -C ~/blender --strip-components=1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libegl1 > /dev/null
+      - run: nproc && free -g && ~/blender/blender --version | head -1
+      - name: Çiz
+        shell: bash
+        run: |
+          ~/blender/blender -b --factory-startup --python-exit-code 1 -P "$BETIK" -- $ARGS --cikti out/blender 2>&1 \
+            | grep --line-buffered -v -E '^Fra:.*\| (Sample|Rendering|Updating|Loading)'
+          ls -la out/blender
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender
+          path: out/blender
+          retention-days: 7
