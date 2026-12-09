@@ -50,7 +50,7 @@ const yolda = (k, pts, g, hiz, t) => {
 // ===================================================================================================== BOĞAZ
 const bogaz = (r) => {
   const d = bogazKur(r);
-  d.zinarVar = true;
+  d.zinarVar = true; d.maxblur = 0.006;
   const dolgu = new THREE.PointLight('#7f95d8', 0, 3, 2); d.sahne.add(dolgu);
   const { miro, hesen, gulizer, rs, fener, zinarG, zinarAy } = d;
   const elFener = Fener({ guc: 6, menzil: 9 }); hesen.e.kolSol.el.add(elFener.kok); elFener.kok.position.set(0, -0.06, 0.02);
@@ -129,7 +129,7 @@ const bogaz = (r) => {
         } else if (t < V.g10.bas) kam3(kam, t, [['a9', { p: [-2.4, 1.5, -5.1], b: [0.1, 1.3, -7.3], fov: 46 }], [V.a9.bas + 0.1, { p: [-2.3, 1.5, -5.3], b: [0.0, 1.3, -7.3], fov: 44 }, 4]]);
         else if (t < V.g11.bas) d.odak = yuzKamera(kam, gulizer, 1.1, 0.3, -0.06, 32);
         else if (t < (V.a12 ? V.a12.bas : an('g11', 0.5))) d.odak = sabitKam(kam, [-2.7, 1.45, -5.45], [-0.3, 1.25, -7.45], 40);
-        else if (t < V.m13.bas) { d.boncuk.getWorldPosition(v4); d.odak = sabitKam(kam, [v4.x - 0.2, v4.y + 0.1, v4.z + 0.26], [v4.x, v4.y, v4.z], 30); d.boncuk.lookAt(kam.position); }
+        else if (t < V.m13.bas) { d.boncuk.getWorldPosition(v4); sabitKam(kam, [v4.x - 0.2, v4.y + 0.1, v4.z + 0.26], [v4.x, v4.y, v4.z], 30); d.boncuk.lookAt(kam.position); }
         else if (t < V.g14.bas) d.odak = yuzKamera(kam, miro, 1.05, -0.3, 0.0, 32);
         else if (!V.a15 || t < V.a15.bas) d.odak = yuzKamera(kam, gulizer, 1.1, 0.32, -0.05, 32);
         else kam3(kam, t, [['a15', { p: [-1.4, 1.3, -8.3], b: [0.2, 1.3, -3.0], fov: 46 }], [V.a15.bas + 0.1, { p: [-1.3, 1.35, -8.1], b: [0.0, 1.4, 0.0], fov: 44 }, 5]]);
@@ -150,7 +150,7 @@ const bogaz = (r) => {
       }
       // Miro: kapıdan çıkar (a18), peşinden gider (a19), kayanın arkasına saklanır (a20–)
       if (t < (V.a20 || V.a21).bas) {
-        const g = ara(t, an('a18', 0.45), V.a19.bit);
+        const g = ara(t, an('a18', 0.53), V.a19.bit);
         const yur = yolda(miro, [[1.1, -8.9], [-0.4, -9.2], [-1.2, -12.5], [-1.45, -17.4]], g, 1, t);
         const sik = t >= an('a18', 0.15) && t < an('a18', 0.5);
         miro.poz({ kirp: kirp(t, 3), sagX: sik ? -1.25 : 0.05, sagDirsek: sik ? -1.3 : -0.15, basX: sik ? 0.35 : 0 });
@@ -166,7 +166,7 @@ const bogaz = (r) => {
       // kameralar
       if (sid === 'pey') {
         if (t < an('a18', 0.15)) sabitKam(kam, [2.4, 1.25, -6.9], [1.0, 1.2, -9.0], 44);
-        else if (t < an('a18', 0.5)) { mBoncuk.getWorldPosition(v4); d.odak = sabitKam(kam, [v4.x + 0.25, v4.y + 0.1, v4.z + 0.28], [v4.x, v4.y, v4.z], 32); dolgu.position.set(v4.x + 0.3, v4.y + 0.3, v4.z + 0.3); dolgu.intensity = 0.25; }
+        else if (t < an('a18', 0.5)) { mBoncuk.getWorldPosition(v4); sabitKam(kam, [v4.x + 0.25, v4.y + 0.1, v4.z + 0.28], [v4.x, v4.y, v4.z], 32); dolgu.position.set(v4.x + 0.3, v4.y + 0.3, v4.z + 0.3); dolgu.intensity = 0.25; }
         else if (t < V.a19.bas) kam3(kam, t, [[an('a18', 0.5), { p: [-2.6, 1.5, -7.6], b: [-0.6, 1.2, -13.0], fov: 46 }], [an('a18', 0.55), { p: [-2.7, 1.5, -8.6], b: [-0.8, 1.2, -15.0], fov: 46 }, 3]]);
         else if (!V.a20 || t < V.a20.bas) kam3(kam, t, [['a19', { p: [-1.4, 1.5, -13.0], b: [0.3, 1.3, -21.5], fov: 44 }], [V.a19.bas + 0.1, { p: [-1.5, 1.45, -14.6], b: [0.3, 1.4, -21.5], fov: 42 }, 5]]);
         else { sabitKam(kam, [-2.3, 1.35, -16.9], [0.2, 1.1, -21.0], 44); isikla(miro, 0.4, -0.6, 0.8); }
@@ -196,7 +196,7 @@ const kamUp = (kam) => { if (kam.up.y !== 1) kam.up.set(0, 1, 0); };
 // ===================================================================================================== DEĞİRMENİN İÇİ
 const hundir = (r) => {
   const d = hundirKur(r);
-  d.bicakYok = true; d.sandikVar = true;
+  d.bicakYok = true; d.sandikVar = true; d.maxblur = 0.006;
   const dolgu = new THREE.PointLight('#ffb070', 0, 3, 2); d.sahne.add(dolgu);
   const { miro, hesen, fener, elBicak, kapakG, kilitG, halka, lambaIsik, alev, huzme, SANDIK } = d;
   // Miro yatakta oturur, Hesen bileğini tutar: eller buluşsun diye Hesen'i kaydır, kolunu indir/kaldır

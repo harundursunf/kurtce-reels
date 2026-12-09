@@ -45,7 +45,7 @@ export const UcSinema = ({ t, sid, DUNYA, KUR }) => {
         c.r.toneMappingExposure = d.pozlama ?? 1.1;
         if (!c.k[ad]) { c.k[ad] = kompozitor(c.r, d); c.k[ad].c.render(); } // ilk çizim gölgelendiricileri derler
         const k = c.k[ad];
-        k.bokeh.enabled = !!d.odak; if (d.odak) k.bokeh.uniforms.focus.value = d.odak;
+        k.bokeh.enabled = !!d.odak; if (d.odak) { k.bokeh.uniforms.focus.value = d.odak; k.bokeh.uniforms.maxblur.value = d.maxblur ?? 0.012; }
         k.renk.uniforms.uZ.value = t * 7.13;
         k.c.render();
       }
