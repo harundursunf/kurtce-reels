@@ -129,6 +129,17 @@ indir (yönlendirme adresi `redirect:'manual'` ile alınır). YouTube metni `cik
 YouTube için istiyor (normal sayfada sığar, yan çevirince tam ekran).
 **Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
+## Blender denemesi (2026-12-10) · GitHub'da çalışıyor, yön kararı kullanıcıda
+Kullanıcı "Blender'la çok iyi videolar yapamaz mıyız" dedi. İş akışı `.github/workflows/blender.yml` (Blender 5.2.5 önbellekli,
+xvfb), sahne `blender/degirmen.py` (Ez ji te natirsim boğazı tamamen koddan: kaya perdeleri, değirmen, çark, ırmak, ağaçlar, otlar,
+kepenekli Miro, meşale, sis, ay; `--kamera genis,yakin,cark --ornek N --yuzde N --motor cycles|eevee --anim a-b`). Araç:
+`node araclar/bulut.mjs blender <betik> "<args>"`, `kareler <hedef> [çalıştırma no]`. Kareler `ciktilar/blender/deneme2-cycles|eevee/`.
+**Süre (GitHub, 4 çekirdek, GPU yok):** Cycles yarım boy 32 örnek ~63 sn/kare (tam boy ~4 dk), EEVEE yazılımla tam boy ~3,5 dk
+(GPU'suz EEVEE hızlı değil). three.js ~4 sn/kare. 3 dk'lık bölüm Cycles'la ~300 sunucu-saat (20 paralel ≈ 15 saat).
+**Ders:** ışık, sis, yansıma Blender'da belirgin iyi; ama koddan kurulan karakter ve yapılar yine kaba (Miro ilkel şekiller).
+Beğenilen Blender videolarının kalitesi hazır modellerden (Poly Haven, MakeHuman/MPFB, Mixamo) ve GPU'dan gelir.
+Bu bilgisayarda Blender çalıştırma izni verilmedi (`.blender/` indirildi, git dışı, kullanılmıyor).
+
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
 608×1080 altyazılı video, arkada aynı görüntünün bulanık/karartılmış hâli, üstte saydam yan katman `DD-Film-Yan` n=1..3, sonda 10 sn
