@@ -117,6 +117,16 @@ aynı söz). 5 istek `.gemini-key-3`. Anlatıcıda "çerx sekinî" a23'e kaymı�
 Anlatıcıda a15–a19 bir cümle kaymıştı (gemini-3.8 dinletmesi doğru saniyeleri verdi) → `--kesim`. Yeni: `Tilki()` (kara tilki, parlayan
 göz), kırağı (`qiravDoku`), kırağıda koyu izler (`izler2` kopyası) ve köye giden beyaz izler. **Ders:** boğaz zemini gürültüyle 0–0,15
 kabarık; yere konan düzlemler ışınla zemin yüksekliğine oturtulmalı (yoksa toprağın altında kalır). Kesit kamerası 1. bölümle aynı.
+**Son A'ya dönüldü (kullanıcı, 2026-12-09):** izler köye gitmez (b31/b32 çıktı, kayıtları duruyor); şafakta taşta yenmiş un + pati izleri.
+4. bölüm yayın 165,7 sn (bulutta birleştirme sırada beklediği için parçalar indirilip yerelde birleştirildi; ses `yalnizSes` ile yerelde).
+**YouTube filmleri (2026-12-09, kullanıcı: "ara bölümler olmadan, film tadında", hem dikey hem yatay):** 11:36, bölüm başları 0:00 · 3:15 ·
+6:27 · 9:02. Kesilen: 2–4. bölümlerin kesiti, "… berê", tekrarlanan "Hebû tune bû…", başlık kartı; 1–3'ün "Dê bidome…" kapanışı; ninenin
+bölüm başı efsane sözleri kalır; 2. bölüm tam sürüm. **Dikey** `ciktilar/natirsim-film-dikey.mp4`: `node araclar/ns-film.mjs` (yayın
+mp4'lerinden ffmpeg, render yok). **Yatay** `ciktilar/natirsim-film-yatay.mp4` (1920×1080): `src/film/NatirsimFilm.jsx` →
+`Natirsim-Film-Yatay` (bölümler `yatay` prop'uyla: `UcSinema gen/yuk`, kamera oranı 16:9, `AltyaziYatay` motor'da, başlık/son kartı
+kaydırılır), bulutta 20 parça ~80 dk; bir parça hata verdi → API `rerun-failed-jobs`. Ham çıktı 3,2 GB: belleğe değil `curl` ile diske
+indir (yönlendirme adresi `redirect:'manual'` ile alınır). YouTube metni `ciktilar/youtube/natirsim-youtube.txt`. Kullanıcı yatayı
+YouTube için istiyor (normal sayfada sığar, yan çevirince tam ekran).
 **Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
