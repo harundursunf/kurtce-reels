@@ -90,7 +90,7 @@ finalde kara tilkiye dönüşür. Elenenler: A duman siluet, B düz pelerin, C s
 `--gece 137 --donus 153.4 --vurus 167.1 --ara 168 --kapanis 195.9 --motifler 62,80,98,120`. Ses ölçümü temiz. Bulut `--gl=swangle`
 ile composer çalışıyor (denendi). Ders: point/sprite malzemesinde doku yoksa kare çizilir (`noktaDoku`); kamera değirmen duvarının
 içinde kalmasın (ön duvar z −9.43…−8.98).
-**Beşa 2 "Kevirê Reş" (2026-12-08, bulutta render #7 kısa / #8 tam, sonra indir + CRF 21):** kullanıcı en fazla **2:59** istedi →
+**Beşa 2 "Kevirê Reş" HAZIR (2026-12-09) · yayın `ciktilar/natirsim-02-yayin.mp4` (kısa, 2:58, 100 MB) ve `natirsim-02-tam-yayin.mp4` (3:29, 116 MB); bulut #7 26 dk, #8 50 dk; ses ölçümü temiz (−25,1 dB):** kullanıcı en fazla **2:59** istedi →
 iki sürüm: `Natirsim-2` (Reels, 178,3 sn; 7 anlatıcı cümlesi çıkar: a12 a15 a20 a24 a27 a34 a40, a7/a21/a36 ikinci yarıları kesik →
 `src/veri/natirsim-02-kisa.json`, `public/ses/natirsim-02/a7k.wav` …) ve `Natirsim-2-Tam` (YouTube, 209 sn). Senaryo
 `src/senaryo/natirsim-02.js` (`SENARYO`, `SENARYO_KISA`), video `src/natirsim/Bolum2.jsx` (`surum(SEN, veri)` fabrikası; kısada olmayan
