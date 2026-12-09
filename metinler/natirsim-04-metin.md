@@ -1,4 +1,4 @@
-# Ez ji te natirsim · Beşa 4 · "Ez ji te natirsim" · SON BÖLÜM · metin (kullanıcı onayladı, 2026-12-09: **son B** + ninenin dersi + "yüz yüze gelince o kadar büyük olmadığını görürsün")
+# Ez ji te natirsim · Beşa 4 · "Ez ji te natirsim" · SON BÖLÜM · metin (kullanıcı onayladı, 2026-12-09: **son A** (önce B seçildi, sonra A'ya dönüldü: izler köye gitmez) + ninenin dersi + "yüz yüze gelince o kadar büyük olmadığını görürsün")
 
 Hedef **en fazla 2:59** (tahmini A ~2:35, B ~2:45). Plan: `notlar/05-degirmen-plan.md`. Kürtçe metin Claude'un taslağı: **kullanıcı
 onaylamadan ses üretilmez.** (?) işaretliler kontrol edilmeli. Sesler: nine = Sulafat, anlatıcı = Enceladus, Miro = Achird, Hesen = Orus,
@@ -43,8 +43,8 @@ dibêjim." (burada Hesen gerçek cevabı verir), 3. kural (sonda unu Miro koyar)
 | 29 | Gulîzer (ağlamaklı, alçak) | Te kurê min nekuşt… te ew girt. | Oğlumu sen öldürmedin… sen onu tuttun. | Yataktaki Hesen'e |
 | 30 | Anlatıcı | Ji wê rojê ve, Miro şagirtê aş ma. Û her êvar, kulmek ar datîne ser kevirê reş. | O günden sonra Miro değirmenin çırağı kaldı. Ve her akşam kara taşın üstüne bir avuç un koyar. | Akşam: Miro taşa un koyar (1. bölümün 3. kuralı) |
 | — | **Son B'de buraya iki satır girer (aşağıda)** | | | |
-| 31b | Anlatıcı | Lê sibeha din, ar li ser kevir destnedayî mabû… | Ama ertesi sabah taşın üstündeki un el değmeden duruyordu… | Şafak, kara taş, dokunulmamış un |
-| 32b | Anlatıcı (fısıltı) | …û şopên rovî, ber bi gund ve diçûn. | …ve tilki izleri köye doğru gidiyordu. | Kırağıda yokuş yukarı köye giden küçük izler |
+| ~~31b~~ (çıkarıldı) | Anlatıcı | Lê sibeha din, ar li ser kevir destnedayî mabû… | Ama ertesi sabah taşın üstündeki un el değmeden duruyordu… | Şafak, kara taş, dokunulmamış un |
+| ~~32b~~ (çıkarıldı) | Anlatıcı (fısıltı) | …û şopên rovî, ber bi gund ve diçûn. | …ve tilki izleri köye doğru gidiyordu. | Kırağıda yokuş yukarı köye giden küçük izler |
 | 33 | Nine | Tirs ne şerm e. Lê heke tu jê birevî… ew mezin dibe. | Korku ayıp değildir. Ama ondan kaçarsan… büyür. | |
 | 34 | Nine | Gava tu rû bi rû lê binêrî… tu dibînî ku ew ne ewqas mezin e. | Onunla yüz yüze gelince… o kadar büyük olmadığını görürsün. | (kullanıcının eklediği ders) |
 | 35 | Nine | Hebû… tune bû. | Bir varmış… bir yokmuş. | **Son kart** (DAWÎ, "Çîroka din zû tê", hesap, hikâye çağrısı) |

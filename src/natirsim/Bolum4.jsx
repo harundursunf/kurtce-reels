@@ -201,7 +201,8 @@ const bogaz = (r) => {
       if (t < V.b32.bas) kam3(kam, t, [['b31', { p: [0.55, 1.5, -7.6], b: [0.15, 0.3, -8.45], fov: 36 }], [V.b31.bas + 0.1, { p: [0.45, 1.25, -7.85], b: [0.15, 0.32, -8.45], fov: 34 }, 5]]);
       else kam3(kam, t, [['b32', { p: [0.3, 1.5, -8.0], b: [0.25, 0.0, -5.0], fov: 46 }], [V.b32.bas + 0.1, { p: [0.3, 1.3, -8.1], b: [0.2, 0.6, 1.0], fov: 46 }, 5]]);
     } else if (sid === 'dawi' || sid === 'kapanis') {
-      d.mod('safak'); d.pozlama = 1.0; un.visible = unTozu.visible = true; izYolu.forEach((m) => { m.visible = true; });
+      // son A (kullanıcı): izler köye gitmez; sabah taştaki un yenmiş, unun tozunda küçük pati izleri (1. bölümdeki gibi: sunu kabul edildi)
+      d.mod('safak'); d.pozlama = 1.0; un.visible = false; unTozu.visible = true; d.izler2.visible = true;
       yer(miro, 1.1, -8.85, 0.2); miro.poz({ kirp: kirp(t, 3) });
       kam3(kam, t, [['n33', { p: [2.6, 1.6, -3.6], b: [0.9, 1.1, -9.0], fov: 46 }], [V.n33.bas + 0.1, { p: [4.8, 5.5, 2.6], b: [0.9, 1.0, -9.0], fov: 50 }, 14]]);
     }

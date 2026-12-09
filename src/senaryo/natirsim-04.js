@@ -1,5 +1,6 @@
 // Ez ji te natirsim · Beşa 4 · "Ez ji te natirsim" · SON BÖLÜM. Metin: metinler/natirsim-04-metin.md (kullanıcı onayladı, 2026-12-09:
 // son B + ninenin dersi + "rû bi rû"). Görsel: 3B sinema stili (src/natirsim). Sesler 1–3. bölümlerle aynı. En fazla 2:59.
+// Kullanıcı (2026-12-09, sonradan): son A (izler köye gitmez); B'nin iki cümlesi (b31, b32) çıkarıldı, kayıtları duruyor.
 // k0/m17 = 1. bölümün açılış kaydı (public/ses/natirsim-01/k0.wav), h20 = h7'nin yankılı kopyası: `kim` 'arsiv…' → istek atılmaz.
 const K = 'native speaker of Northern Kurdish (Kurmanji) with a natural Kurmanji village accent, not a Turkish accent.';
 const I = ' In Kurmanji the short vowel "i" sounds like Turkish "ı" (a short, central vowel), so "kevır" is said "ke-vır", never "ke-vir".';
@@ -51,8 +52,6 @@ export const SENARYO = {
     { id: 'a28', sahne: 'sabah', sure: 3.4, kim: 'anlatici', ses: { bas: 0.4, metin: 'Sibehê, Miro kirasê Şêro da Gulîzerê, û her tişt jê re got.' }, tr: 'Sabah Miro, Şêro\'nun gömleğini Gulîzer\'e verdi ve ona her şeyi anlattı.' },
     { id: 'g29', sahne: 'sabah', sure: 3.0, kim: 'gulizer', kuyruk: 0.8, ses: { bas: 0.4, metin: 'Te kurê min nekuşt… te ew girt.' }, tr: 'Oğlumu sen öldürmedin… sen onu tuttun.', kirmizi: 'girt.' },
     { id: 'a30', sahne: 'aksam', sure: 3.6, kim: 'anlatici', ses: { bas: 0.4, metin: 'Ji wê rojê ve, Miro şagirtê aş ma. Û her êvar, kulmek ar datîne ser kevirê reş.', soz: 'Ji wê rojê ve, Miro şagirtê aş ma. Û her êvar, kulmek ar datîne ser kevırê reş.' }, tr: 'O günden sonra Miro değirmenin çırağı kaldı. Ve her akşam kara taşın üstüne bir avuç un koyar.', efekt: [{ t: 0, ad: 'tipi', ses: 0.12 }] },
-    { id: 'b31', sahne: 'sibe', sure: 3.0, kim: 'anlatici', ses: { bas: 0.5, metin: 'Lê sibeha din, ar li ser kevir destnedayî mabû…', soz: 'Lê sibeha din, ar li ser kevır destnedayî mabû…' }, tr: 'Ama ertesi sabah taşın üstündeki un el değmeden duruyordu…', efekt: [{ t: 0, ad: 'tipi', ses: 0.14 }] },
-    { id: 'b32', sahne: 'sibe', sure: 3.0, kim: 'anlatici', kuyruk: 1.0, ses: { bas: 0.3, metin: '…û şopên rovî, ber bi gund ve diçûn.' }, tr: '…ve tilki izleri köye doğru gidiyordu.', kirmizi: 'gund', efekt: [{ sondan: 0.8, ad: 'vurus', ses: 0.8 }] },
     { id: 'n33', sahne: 'dawi', sure: 3.4, kim: 'nine', ses: { bas: 0.4, metin: 'Tirs ne şerm e. Lê heke tu jê birevî… ew mezin dibe.' }, tr: 'Korku ayıp değildir. Ama ondan kaçarsan… büyür.', kirmizi: 'birevî…' },
     { id: 'n34', sahne: 'dawi', sure: 3.4, kim: 'nine', kuyruk: 0.8, ses: { bas: 0.3, metin: 'Gava tu rû bi rû lê binêrî… tu dibînî ku ew ne ewqas mezin e.' }, tr: 'Onunla yüz yüze gelince… o kadar büyük olmadığını görürsün.', kirmizi: 'rû bi rû' },
     { id: 'kapanis', sahne: 'kapanis', sure: 7, final: true, kim: 'nine', ses: { bas: 0.6, metin: 'Hebû… tune bû.' }, tr: 'Bir varmış… bir yokmuş.', efekt: [{ t: 0.2, ad: 'tin', ses: 0.3 }, { t: 4.0, ad: 'tipi', ses: 0.16 }] },
