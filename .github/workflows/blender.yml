@@ -21,7 +21,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         id: onbellek
-        with: { path: ~/blender, key: blender-${{ inputs.surum }} }
+        with:
+          path: ~/blender
+          key: blender-${{ inputs.surum }}
       - name: Blender indir
         if: steps.onbellek.outputs.cache-hit != 'true'
         run: |
