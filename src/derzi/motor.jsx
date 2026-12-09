@@ -82,6 +82,23 @@ export const motor = (SENARYO, sesVeri, { ISIM = {}, DIS = [] } = {}) => {
     );
   };
 
+  // Yatay (1920×1080) film için aynı altyazı: alt ortada, daha küçük (Ez ji te natirsim filmi, 2026-12-09)
+  const AltyaziYatay = ({ t }) => {
+    const v = Z.vuruslar.find((x) => t >= x.bas && t < x.bit);
+    if (!v || !v.klip || v.final) return null;
+    const op = Math.min(interpolate(t, [v.sesBas - 0.1, v.sesBas + 0.08], [0, 1], KIS), interpolate(t, [v.bit - 0.18, v.bit], [1, 0], KIS));
+    const kim = ISIM[v.kim];
+    return (
+      <div style={{ position: 'absolute', bottom: 54, left: 240, right: 240, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', opacity: op }}>
+        <div style={{ fontFamily: MONT, fontWeight: 600, fontStyle: kim ? 'normal' : 'italic', fontSize: 44, color: '#fff', background: 'rgba(8,8,14,0.7)', padding: '8px 22px', borderRadius: 8, lineHeight: 1.22 }}>
+          {kim && <span style={{ color: '#ff9fc4', fontWeight: 800, fontStyle: 'normal', fontSize: 28, letterSpacing: '0.08em', marginRight: 14 }}>{kim}</span>}
+          {KELIME[v.id].map(({ p, k }, i) => <span key={i} style={{ color: k ? '#ff6b5a' : undefined }}>{p}{' '}</span>)}
+        </div>
+        <div style={{ fontFamily: MONT, fontWeight: 500, fontStyle: 'italic', fontSize: 28, color: '#e6e6e6', background: 'rgba(8,8,14,0.5)', padding: '5px 16px', borderRadius: 6 }}>{v.tr}</div>
+      </div>
+    );
+  };
+
   const disari = new Set(DIS);
   const EFEKTLER = Z.vuruslar.flatMap((v) => (v.efekt || []).flatMap((e) => efektAnlari(e, v, []).map((z, i) => ({ key: `${v.id}-${e.ad}-${i}-${z}`, z, ...e }))));
   const Sesler = () => (
@@ -117,5 +134,5 @@ export const motor = (SENARYO, sesVeri, { ISIM = {}, DIS = [] } = {}) => {
     kapanis: +Z.vuruslar[Z.vuruslar.length - 1].bas.toFixed(2),
   };
 
-  return { Z, V, SAHNELER, SURE: Math.ceil(Z.toplam * FPS), an, kamera, konusma, sesOrani, sahneAn, KELIME, AltyaziSinema, Sesler, MUZIK };
+  return { Z, V, SAHNELER, SURE: Math.ceil(Z.toplam * FPS), an, kamera, konusma, sesOrani, sahneAn, KELIME, AltyaziSinema, AltyaziYatay, Sesler, MUZIK };
 };

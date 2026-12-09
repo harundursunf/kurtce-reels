@@ -24,6 +24,7 @@ import { Natirsim1, NS1_SURE } from './natirsim/Bolum1.jsx';
 import { Natirsim2, NS2_SURE, Natirsim2Tam, NS2_TAM_SURE } from './natirsim/Bolum2.jsx';
 import { Natirsim3, NS3_SURE } from './natirsim/Bolum3.jsx';
 import { Natirsim4, NS4_SURE } from './natirsim/Bolum4.jsx';
+import { NatirsimFilmYatay, NSF_SURE } from './film/NatirsimFilm.jsx';
 
 const STILLER2 = [['G1-Isik', S1Isik], ['G2-Golgeli', S2Golgeli], ['G3-Boyali', S3Boyali], ['G4-Kil', S4Kil], ['G5-Manzara', S5Manzara], ['G6-Uc', S6Uc]];
 
@@ -82,6 +83,7 @@ export const Root = () => (
     <Composition id="Natirsim-2-Tam" component={Natirsim2Tam} durationInFrames={NS2_TAM_SURE} fps={30} width={1080} height={1920} />
     <Composition id="Natirsim-3" component={Natirsim3} durationInFrames={NS3_SURE} fps={30} width={1080} height={1920} />
     <Composition id="Natirsim-4" component={Natirsim4} durationInFrames={NS4_SURE} fps={30} width={1080} height={1920} />
+    <Composition id="Natirsim-Film-Yatay" component={NatirsimFilmYatay} durationInFrames={NSF_SURE} fps={30} width={1920} height={1080} />
     <Composition id="YT-DD-Kucukresim" component={DDKucukresim} durationInFrames={DD3_SURE} fps={30} width={1280} height={720} />
     <Composition id="Karakter-Deneme" component={KarakterDeneme} durationInFrames={30} fps={30} width={1080} height={1920} />
   </>

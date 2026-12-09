@@ -19,7 +19,7 @@ import { Sero } from './kisiler4.js';
 import { UcSinema } from './UcSinema.jsx';
 
 const M = motor(SENARYO, sesVeri, { ISIM, DIS: ['efsane', 'baslik'] });
-const { V, konusma, sahneAn, AltyaziSinema, Sesler } = M;
+const { V, konusma, sahneAn, AltyaziSinema, AltyaziYatay, Sesler } = M;
 export const NS3_SURE = M.SURE;
 const kam3 = kam3Yap(V);
 const an = (id, o) => V[id].sesBas + (V[id].klip ? V[id].klip.sure : V[id].sesBit - V[id].sesBas) * o;
@@ -312,8 +312,8 @@ const DUNYA = { kesit: 'bogaz', efsane: 'bogaz', baslik: 'bogaz', roj: 'hundir',
 const KUR = { bogaz, hundir };
 
 // ---------------------------------------------------------------------------------------------------- yazılar
-const IsimEtiketi = ({ ad, tr, op }) => (
-  <div style={{ position: 'absolute', left: 64, top: 980, opacity: op, transform: `translateX(${(1 - op) * -30}px)` }}>
+const IsimEtiketi = ({ ad, tr, op, yatay }) => (
+  <div style={{ position: 'absolute', left: yatay ? 96 : 64, top: yatay ? 600 : 980, opacity: op, transform: `translateX(${(1 - op) * -30}px)` }}>
     <div style={{ width: 90, height: 4, background: '#d93a2b', marginBottom: 10 }} />
     <div style={{ fontFamily: MONT, fontWeight: 800, fontSize: 46, letterSpacing: '0.12em', color: '#fff', textShadow: '0 3px 14px #000' }}>{ad}</div>
     <div style={{ fontFamily: MONT, fontWeight: 500, fontStyle: 'italic', fontSize: 26, color: 'rgba(255,255,255,0.8)', textShadow: '0 2px 8px #000' }}>{tr}</div>
@@ -353,11 +353,11 @@ const Ortam = () => (
   </>
 );
 
-export const Natirsim3 = ({ yalin = false, sessiz = false, yalnizSes = false }) => {
+export const Natirsim3 = ({ yalin = false, sessiz = false, yalnizSes = false, yatay = false }) => {
   if (yalnizSes) return <AbsoluteFill style={{ background: '#000' }}><Sesler /><Ortam /></AbsoluteFill>;
-  return <Goruntu yalin={yalin} sessiz={sessiz} />;
+  return <Goruntu yalin={yalin} sessiz={sessiz} yatay={yatay} />;
 };
-const Goruntu = ({ yalin, sessiz }) => {
+const Goruntu = ({ yalin, sessiz, yatay }) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const s = sahneAn(t);
@@ -369,14 +369,14 @@ const Goruntu = ({ yalin, sessiz }) => {
   const gecmisOp = ['gRoj', 'gSev', 'gCok'].includes(s.id) ? 1 : 0;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ opacity: s.id === 'kesit' ? 1 : op }}><UcSinema t={t} sid={s.id} DUNYA={DUNYA} KUR={KUR} /></AbsoluteFill>
+      <AbsoluteFill style={{ opacity: s.id === 'kesit' ? 1 : op }}><UcSinema t={t} sid={s.id} DUNYA={DUNYA} KUR={KUR} {...(yatay ? { gen: 1920, yuk: 1080 } : {})} /></AbsoluteFill>
       {s.id === 'gecis' && !yalin && <KancaYazi yazi={SENARYO.kanca.yazi} yaziTr={SENARYO.kanca.yaziTr} op={interpolate(t, [V.k1.bas + 0.15, V.k1.bas + 0.5, V.k1.bit - 0.35, V.k1.bit], [0, 1, 1, 0], KIS)} />}
-      {s.id === 'baslik' && <Baslik t={t} bas={V.baslik.bas} />}
+      {s.id === 'baslik' && (yatay ? <AbsoluteFill style={{ top: -330, bottom: 'auto', height: 1920 }}><Baslik t={t} bas={V.baslik.bas} /></AbsoluteFill> : <Baslik t={t} bas={V.baslik.bas} />)}
       {s.id === 'kapanis' && <KapanisKart t={t} bas={V.kapanis.bas} dbAn={V.kapanis.sesBas - V.kapanis.bas} soru={SENARYO.kanca.soru} soruTr={SENARYO.kanca.soruTr} sonraki="BEŞA 4" />}
       {!yalin && gecmisOp > 0 && <GecmisYazi op={op} />}
-      {!yalin && etiket && <IsimEtiketi ad={etiket.ad} tr={etiket.tr} op={etiketOp} />}
-      <UstBaslik stil={2} op={yazi ? 1 : 0} bolum={3} hikaye="Ez ji te natirsim" />
-      {!yalin && s.id !== 'kapanis' && <AltyaziSinema t={t} />}
+      {!yalin && etiket && <IsimEtiketi ad={etiket.ad} tr={etiket.tr} op={etiketOp} yatay={yatay} />}
+      {!yatay && <UstBaslik stil={2} op={yazi ? 1 : 0} bolum={3} hikaye="Ez ji te natirsim" />}
+      {!yalin && s.id !== 'kapanis' && (yatay ? <AltyaziYatay t={t} /> : <AltyaziSinema t={t} />)}
       {!sessiz && <><Sesler /><Ortam /></>}
     </AbsoluteFill>
   );

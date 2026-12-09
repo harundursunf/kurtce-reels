@@ -19,7 +19,7 @@ import { Gulizer } from './kisiler4.js';
 import { UcSinema } from './UcSinema.jsx';
 
 const M = motor(SENARYO, sesVeri, { ISIM, DIS: ['efsane', 'baslik', 'dawi', 'kapanis'] });
-const { V, konusma, sahneAn, AltyaziSinema, Sesler } = M;
+const { V, konusma, sahneAn, AltyaziSinema, AltyaziYatay, Sesler } = M;
 export const NS4_SURE = M.SURE;
 const kam3 = kam3Yap(V);
 const an = (id, o) => V[id].sesBas + (V[id].klip ? V[id].klip.sure : V[id].sesBit - V[id].sesBas) * o;
@@ -276,11 +276,11 @@ const Ortam = () => (
   </>
 );
 
-export const Natirsim4 = ({ yalin = false, sessiz = false, yalnizSes = false }) => {
+export const Natirsim4 = ({ yalin = false, sessiz = false, yalnizSes = false, yatay = false }) => {
   if (yalnizSes) return <AbsoluteFill style={{ background: '#000' }}><Sesler /><Ortam /></AbsoluteFill>;
-  return <Goruntu yalin={yalin} sessiz={sessiz} />;
+  return <Goruntu yalin={yalin} sessiz={sessiz} yatay={yatay} />;
 };
-const Goruntu = ({ yalin, sessiz }) => {
+const Goruntu = ({ yalin, sessiz, yatay }) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const s = sahneAn(t);
@@ -288,12 +288,12 @@ const Goruntu = ({ yalin, sessiz }) => {
   const yazi = !yalin && !['baslik', 'kapanis', 'kesit', 'gecis'].includes(s.id);
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ opacity: s.id === 'kesit' ? 1 : op }}><UcSinema t={t} sid={s.id} DUNYA={DUNYA} KUR={KUR} /></AbsoluteFill>
+      <AbsoluteFill style={{ opacity: s.id === 'kesit' ? 1 : op }}><UcSinema t={t} sid={s.id} DUNYA={DUNYA} KUR={KUR} {...(yatay ? { gen: 1920, yuk: 1080 } : {})} /></AbsoluteFill>
       {s.id === 'gecis' && !yalin && <KancaYazi yazi={SENARYO.kanca.yazi} yaziTr={SENARYO.kanca.yaziTr} op={interpolate(t, [V.k1.bas + 0.15, V.k1.bas + 0.5, V.k1.bit - 0.35, V.k1.bit], [0, 1, 1, 0], KIS)} />}
-      {s.id === 'baslik' && <Baslik t={t} bas={V.baslik.bas} />}
-      {s.id === 'kapanis' && <DawiKart t={t} bas={V.kapanis.bas} dbAn={V.kapanis.sesBas - V.kapanis.bas} hikaye="EZ JI TE NATIRSIM" />}
-      <UstBaslik stil={2} op={yazi ? 1 : 0} bolum={4} hikaye="Ez ji te natirsim" />
-      {!yalin && s.id !== 'kapanis' && <AltyaziSinema t={t} />}
+      {s.id === 'baslik' && (yatay ? <AbsoluteFill style={{ top: -330, bottom: 'auto', height: 1920 }}><Baslik t={t} bas={V.baslik.bas} /></AbsoluteFill> : <Baslik t={t} bas={V.baslik.bas} />)}
+      {s.id === 'kapanis' && (yatay ? <AbsoluteFill style={{ top: -430, bottom: 'auto', height: 1920 }}><DawiKart t={t} bas={V.kapanis.bas} dbAn={V.kapanis.sesBas - V.kapanis.bas} hikaye="EZ JI TE NATIRSIM" /></AbsoluteFill> : <DawiKart t={t} bas={V.kapanis.bas} dbAn={V.kapanis.sesBas - V.kapanis.bas} hikaye="EZ JI TE NATIRSIM" />)}
+      {!yatay && <UstBaslik stil={2} op={yazi ? 1 : 0} bolum={4} hikaye="Ez ji te natirsim" />}
+      {!yalin && s.id !== 'kapanis' && (yatay ? <AltyaziYatay t={t} /> : <AltyaziSinema t={t} />)}
       {!sessiz && <><Sesler /><Ortam /></>}
     </AbsoluteFill>
   );

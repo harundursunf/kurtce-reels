@@ -11,17 +11,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { renkPass } from '../stiller3/RenderStilleri.jsx';
 
-const kompozitor = (r, d) => {
-  const c = new EffectComposer(r); c.setPixelRatio(1); c.setSize(W, H);
+const kompozitor = (r, d, gen = W, yuk = H) => {
+  const c = new EffectComposer(r); c.setPixelRatio(1); c.setSize(gen, yuk);
   c.addPass(new RenderPass(d.sahne, d.kamera));
-  c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.55, 0.45, 0.97));
+  c.addPass(new UnrealBloomPass(new THREE.Vector2(gen / 2, yuk / 2), 0.55, 0.45, 0.97));
   const bokeh = new BokehPass(d.sahne, d.kamera, { focus: 1, aperture: 0.012, maxblur: 0.012 }); bokeh.enabled = false; c.addPass(bokeh);
   c.addPass(new OutputPass());
   const renk = renkPass({ gren: 0.045, vin: 0.7, kon: 1.1, doy: 0.95, golge: '#1f6f7a', isik: '#ff9a40' }); c.addPass(renk);
   return { c, bokeh, renk };
 };
 
-export const UcSinema = ({ t, sid, DUNYA, KUR }) => {
+// gen/yuk: yatay film için 1920×1080 (varsayılan dikey 1080×1920); kamera oranı her karede buna göre ayarlanır.
+export const UcSinema = ({ t, sid, DUNYA, KUR, gen = W, yuk = H }) => {
   const ref = useRef(null);
   const ctx = useRef(null);
   const f = useCurrentFrame();
@@ -31,7 +32,7 @@ export const UcSinema = ({ t, sid, DUNYA, KUR }) => {
     try {
       if (!ctx.current) {
         const r = new THREE.WebGLRenderer({ canvas: ref.current, antialias: true, preserveDrawingBuffer: true });
-        r.setPixelRatio(1); r.setSize(W, H, false);
+        r.setPixelRatio(1); r.setSize(gen, yuk, false);
         r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
         r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
         ctx.current = { r, d: {}, k: {} };
@@ -42,8 +43,9 @@ export const UcSinema = ({ t, sid, DUNYA, KUR }) => {
         if (!c.d[ad]) c.d[ad] = KUR[ad](c.r);
         const d = c.d[ad];
         d.guncelle(t, sid);
+        if (Math.abs(d.kamera.aspect - gen / yuk) > 1e-6) { d.kamera.aspect = gen / yuk; d.kamera.updateProjectionMatrix(); }
         c.r.toneMappingExposure = d.pozlama ?? 1.1;
-        if (!c.k[ad]) { c.k[ad] = kompozitor(c.r, d); c.k[ad].c.render(); } // ilk çizim gölgelendiricileri derler
+        if (!c.k[ad]) { c.k[ad] = kompozitor(c.r, d, gen, yuk); c.k[ad].c.render(); } // ilk çizim gölgelendiricileri derler
         const k = c.k[ad];
         k.bokeh.enabled = !!d.odak; if (d.odak) { k.bokeh.uniforms.focus.value = d.odak; k.bokeh.uniforms.maxblur.value = d.maxblur ?? 0.012; }
         k.renk.uniforms.uZ.value = t * 7.13;
@@ -57,7 +59,7 @@ export const UcSinema = ({ t, sid, DUNYA, KUR }) => {
   }, [f]);
   return (
     <>
-      <canvas ref={ref} width={W} height={H} style={{ position: 'absolute', width: W, height: H }} />
+      <canvas ref={ref} width={gen} height={yuk} style={{ position: 'absolute', width: gen, height: yuk }} />
       {hata && <div style={{ position: 'absolute', top: 600, left: 20, right: 20, fontSize: 22, color: '#f66', whiteSpace: 'pre-wrap', background: '#000c' }}>{hata}</div>}
     </>
   );
