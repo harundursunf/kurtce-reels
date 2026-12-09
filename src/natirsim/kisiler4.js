@@ -120,3 +120,9 @@ export const Gulizer = () => Insan4({
   kep: false, etek: [30, 28, 32], yazma: [24, 22, 26], seed: 'gz4',
   bas: { r: 0.092, iris: '#3a2618', dudak: '#8e5a4e', allik: 0.15, kirisik: 0.45, cene: 0.18 },
 });
+// Şêro (3. bölüm, geçmiş): önceki çırak, 17; Miro'dan uzun ve geniş omuzlu, kızıl kahve yelek, açık gömlek, koyu kep; güler yüzlü.
+export const Sero = () => Insan4({
+  boy: 1.08, en: 1.08, ceketR: [118, 58, 36], salvarR: [52, 46, 42], gomlekR: [182, 172, 150], kusakR: [140, 40, 30], kepR: [46, 36, 30],
+  ten: '#c78a62', yelek: true, seed: 'sr4',
+  bas: { r: 0.099, iris: '#3a2414', dudak: '#a0604e', allik: 0.3, cene: 0.27, kas: 0.03, sacRenk: '#1a120c' },
+});

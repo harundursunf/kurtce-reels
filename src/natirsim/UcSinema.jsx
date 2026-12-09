@@ -47,6 +47,9 @@ export const UcSinema = ({ t, sid, DUNYA, KUR }) => {
         const k = c.k[ad];
         k.bokeh.enabled = !!d.odak; if (d.odak) { k.bokeh.uniforms.focus.value = d.odak; k.bokeh.uniforms.maxblur.value = d.maxblur ?? 0.012; }
         k.renk.uniforms.uZ.value = t * 7.13;
+        // geçmiş sahneler (3. bölüm): solgun, soğuk, hafif titrek ve grenli
+        const u = k.renk.uniforms, g = !!d.gecmis;
+        u.uDoy.value = g ? 0.32 : 0.95; u.uGren.value = g ? 0.075 : 0.045; u.uTitre.value = g ? 0.05 : 0; u.uGolge.value.set(g ? '#3a5a7a' : '#1f6f7a');
         k.c.render();
       }
     } catch (e) { setHata(String(e && e.stack ? e.stack : e)); }

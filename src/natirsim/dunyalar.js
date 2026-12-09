@@ -56,7 +56,7 @@ export const NazarBoncugu = () => {
   return g;
 };
 // Şêro'nun gömleği: keten, yırtık, kandan kararmış; yakasında kırmızı iplikle işlenmiş ŞÊRO. Saydam kenarlı doku (alphaTest).
-const kirasDoku = () => {
+export const kirasDoku = () => {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
   g.fillStyle = '#d4c9b0'; g.beginPath();
   [[196, 52], [316, 52], [366, 86], [476, 168], [446, 236], [366, 184], [370, 486], [142, 486], [146, 184], [66, 236], [36, 168], [146, 86]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
