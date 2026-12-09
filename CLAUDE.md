@@ -109,6 +109,14 @@ aynı söz). 5 istek `.gemini-key-3`. Anlatıcıda "çerx sekinî" a23'e kaymı�
 çarka sıkışan dal, sıçrama damlaları, kırık bacağa tahta atel, yatan kişiye yukarıdan kamera (`kam.up` baş yönü). Efektler
 `araclar/efekt-natirsim.py` → `su.wav`, `krak.wav`. Müzik `--gece` a22, `--donus` a27. Ders: meşale yüze yakınsa yüz patlar
 (ışığı ×0,3, kolu yana); yuzKamera'nın düştüğü yerde başka kişi/duvar olmasın (siyah kare).
+**Beşa 3 yayın (2026-12-09):** `ciktilar/natirsim-03-yayin.mp4` (172,8 sn, 179 MB; geçmiş sahnelerin greni dosyayı büyütüyor), ses temiz.
+**Beşa 4 · SON HAZIR (2026-12-09) · yayın `ciktilar/natirsim-04-yayin.mp4` (174,1 sn, 84 MB, ses temiz) · hikâye bitti (4 bölüm):** kullanıcı **son B**'yi seçti (ertesi sabah un el değmemiş, tilki izleri köye gider)
++ ninenin dersi + kullanıcının eklediği "Gava tu rû bi rû lê binêrî… tu dibînî ku ew ne ewqas mezin e." + "Hebû… tune bû." (DawiKart,
+`hikaye="EZ JI TE NATIRSIM"`). Metin `metinler/natirsim-04-metin.md`, senaryo `src/senaryo/natirsim-04.js`, video `Bolum4.jsx` →
+`Natirsim-4`. k0/m17 = 1. bölümün açılış kaydı, h20 = h7 + yankı (`kim: 'arsivM'/'arsivH'`, istek atılmaz). 5 istek `.gemini-key`.
+Anlatıcıda a15–a19 bir cümle kaymıştı (gemini-3.8 dinletmesi doğru saniyeleri verdi) → `--kesim`. Yeni: `Tilki()` (kara tilki, parlayan
+göz), kırağı (`qiravDoku`), kırağıda koyu izler (`izler2` kopyası) ve köye giden beyaz izler. **Ders:** boğaz zemini gürültüyle 0–0,15
+kabarık; yere konan düzlemler ışınla zemin yüksekliğine oturtulmalı (yoksa toprağın altında kalır). Kesit kamerası 1. bölümle aynı.
 **Depo herkese açık (2026-12-07, kullanıcı istedi; commit e-postası görünür, sorun değil dedi):** GitHub Actions render ücretsiz ve sınırsız.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
