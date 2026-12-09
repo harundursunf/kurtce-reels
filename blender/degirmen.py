@@ -17,6 +17,7 @@ CIKTI = os.path.abspath(sec('cikti', 'out/blender'))
 KARE = int(sec('kare', '1'))
 ANIM = sec('anim', '')
 BLEND = sec('blend', '')
+MOTOR = sec('motor', 'cycles')   # cycles | eevee
 os.makedirs(CIKTI, exist_ok=True)
 t0 = time.time()
 
@@ -78,6 +79,14 @@ def mat(nt, islem, a, b=None):
         elif isinstance(v, bpy.types.Node): nt.links.new(cik(v), s)
         else: s.default_value = v
     return cik(n)
+
+def aralik(nt, deger, a, b):
+    """deger a'dan b'ye giderken 0'dan 1'e yumuşak geçiş (a > b de olabilir)."""
+    n = nt.nodes.new('ShaderNodeMapRange'); n.interpolation_type = 'SMOOTHSTEP'
+    bagla(nt, n, 'Value', deger)
+    n.inputs[1].default_value, n.inputs[2].default_value = a, b
+    n.inputs[3].default_value, n.inputs[4].default_value = 0.0, 1.0
+    return cik(n, 'Result')
 
 def karistir(nt, fac, a, b):
     n = nt.nodes.new('ShaderNodeMix'); n.data_type = 'RGBA'
@@ -152,18 +161,21 @@ def fbm(x, y, z=0.0, okt=5):
 
 # ───────────────────────── boğaz (yükseklik alanı) ─────────────────────────
 SU = -0.22  # ırmağın yüzeyi
+def duvar_taban(y, taraf):
+    return 6.4 + 1.6 * fbm(y * 0.05 + (10 if taraf > 0 else 0), 7.7, okt=3)
+
 def yukseklik(x, y):
     ax = abs(x)
     kenar = 1.95 + 0.35 * fbm(y * 0.07, 3.1, okt=2)
-    duvar = 6.4 + 1.6 * fbm(y * 0.05 + (10 if x > 0 else 0), 7.7, okt=3)
+    duvar = duvar_taban(y, x)
     if ax < kenar:
         h = -0.6 + 0.3 * (ax / kenar) ** 2
     else:
         t = min(1.0, (ax - kenar) / 1.3)
         h = -0.3 + 0.75 * t * t * (3 - 2 * t) + 0.07 * (ax - kenar)
-    if ax > duvar:
-        d = ax - duvar
-        h += 2.6 * d ** 1.25 + 1.6 * d * fbm(x * 0.25, y * 0.25, 1.7, okt=4)
+    if ax > duvar - 1.0:     # duvarın dibinde döküntü yamacı (duvarın kendisi ayrı kaya perdesi)
+        d = ax - duvar + 1.0
+        h += 0.35 * d * d + 0.3 * d * fbm(x * 0.4, y * 0.4, 1.7, okt=3)
     h += 0.13 * fbm(x * 0.55, y * 0.55, 0.0, okt=4)
     if y > 72: h += (y - 72) ** 1.35 * 0.55
     return h
@@ -215,13 +227,41 @@ def m_zemin():
     dik = rampa(nt, cik(nz, 'Z'), [(0.55, (1, 1, 1)), (0.8, (0, 0, 0))])
     # ırmak yatağı: ıslak, koyu, çakıllı
     pz = N(nt, 'ShaderNodeSeparateXYZ', Vector=cik(tc, 'Object'))
-    islak = rampa(nt, cik(pz, 'Z'), [(SU - 0.05, (1, 1, 1)), (SU + 0.12, (0, 0, 0))])
+    islak = aralik(nt, cik(pz, 'Z'), SU + 0.12, SU - 0.05)
     cakil = N(nt, 'ShaderNodeTexVoronoi', Vector=v, Scale=14.0)
     renkS = karistir(nt, cik(dik, 'Color'), duz, renk)
-    renkS = karistir(nt, cik(islak, 'Color'), renkS, karistir(nt, cik(cakil, 'Distance'), (0.03, 0.03, 0.028), (0.09, 0.085, 0.075)))
+    renkS = karistir(nt, islak, renkS, karistir(nt, cik(cakil, 'Distance'), (0.03, 0.03, 0.028), (0.09, 0.085, 0.075)))
     yukS = mat(nt, 'ADD', mat(nt, 'MULTIPLY', yuk, cik(dik, 'Color')), mat(nt, 'MULTIPLY', cik(t2, 'Fac'), 0.25))
-    pr = mat(nt, 'SUBTRACT', 0.95, mat(nt, 'MULTIPLY', cik(islak, 'Color'), 0.55))
+    pr = mat(nt, 'SUBTRACT', 0.95, mat(nt, 'MULTIPLY', islak, 0.55))
     prensip(nt, o, Base__Color=renkS, Roughness=pr, Normal=tampon(nt, yukS, 0.6, 0.06))
+    return m
+
+def m_ucurum():
+    """Boğaz duvarı: katmanlı kireç taşı; yatay tabakalar, ince çatlaklar, aşağı akan su izleri, çıkıntılarda yosun."""
+    m, nt, o = malzeme('ucurum')
+    tc = N(nt, 'ShaderNodeTexCoord')
+    v = cik(tc, 'Object')
+    ana = N(nt, 'ShaderNodeTexNoise', Vector=v, Scale=0.12, Detail=6.0, Roughness=0.6)
+    renk = rampa(nt, cik(ana, 'Fac'), [(0.3, (0.2, 0.19, 0.17)), (0.55, (0.36, 0.34, 0.3)), (0.75, (0.48, 0.45, 0.4))])
+    katman = N(nt, 'ShaderNodeTexWave', {'wave_type': 'BANDS', 'bands_direction': 'Z'}, Vector=v, Scale=0.45, Distortion=3.5, Detail=4.0, Detail__Scale=1.5)
+    katR = aralik(nt, cik(katman, 'Fac'), 0.55, 0.95)
+    renk2 = karistir(nt, mat(nt, 'MULTIPLY', katR, 0.55), cik(renk, 'Color'), (0.1, 0.095, 0.085))
+    iz_v = N(nt, 'ShaderNodeMapping', Vector=v, Scale=(3.0, 3.0, 0.12))
+    iz = N(nt, 'ShaderNodeTexNoise', Vector=cik(iz_v), Scale=1.0, Detail=3.0)
+    renk3 = karistir(nt, mat(nt, 'MULTIPLY', aralik(nt, cik(iz, 'Fac'), 0.5, 0.75), 0.6), renk2, (0.07, 0.07, 0.065))
+    bozuk = N(nt, 'ShaderNodeTexNoise', Vector=v, Scale=0.5, Detail=2.0)
+    cv = N(nt, 'ShaderNodeVectorMath', {'operation': 'ADD'}, Vector=v)
+    nt.links.new(cik(bozuk, 'Color'), cv.inputs[1])
+    catlak = N(nt, 'ShaderNodeTexVoronoi', {'feature': 'DISTANCE_TO_EDGE'}, Vector=cik(cv), Scale=0.5)
+    catR = aralik(nt, cik(catlak, 'Distance'), 0.012, 0.0)
+    renk4 = karistir(nt, mat(nt, 'MULTIPLY', catR, 0.8), renk3, (0.03, 0.03, 0.03))
+    ince = N(nt, 'ShaderNodeTexNoise', Vector=v, Scale=6.0, Detail=8.0, Roughness=0.6)
+    geo = N(nt, 'ShaderNodeNewGeometry')
+    nz = N(nt, 'ShaderNodeSeparateXYZ', Vector=cik(geo, 'Normal'))
+    yosun = mat(nt, 'MULTIPLY', aralik(nt, cik(nz, 'Z'), 0.35, 0.75), aralik(nt, cik(ince, 'Fac'), 0.42, 0.55))
+    renk5 = karistir(nt, yosun, renk4, (0.07, 0.085, 0.04))
+    yuk = mat(nt, 'ADD', mat(nt, 'MULTIPLY', katR, 0.8), mat(nt, 'ADD', mat(nt, 'MULTIPLY', cik(ince, 'Fac'), 0.6), mat(nt, 'MULTIPLY', catR, -0.6)))
+    prensip(nt, o, Base__Color=renk5, Roughness=0.9, Normal=tampon(nt, yuk, 0.8, 0.12))
     return m
 
 def m_duvar():
@@ -323,7 +363,7 @@ def m_ay():
     nt.links.new(cik(e), soket(o, 'Surface'))
     return m
 
-def m_sis(yogunluk=0.011):
+def m_sis(yogunluk=0.006):
     m, nt, o = malzeme('sis')
     v = N(nt, 'ShaderNodeVolumePrincipled', Color=(0.62, 0.7, 0.85), Density=yogunluk, Anisotropy=0.4)
     nt.links.new(cik(v), soket(o, 'Volume'))
@@ -341,7 +381,7 @@ def m_ot():
     nt.links.new(cik(mx), soket(o, 'Surface'))
     return m
 
-M = dict(kaya=m_kaya(), zemin=m_zemin(), duvar=m_duvar(), tahta=m_tahta(), cark=m_tahta('cark', 0.7, True),
+M = dict(ucurum=m_ucurum(), kaya=m_kaya(), zemin=m_zemin(), duvar=m_duvar(), tahta=m_tahta(), cark=m_tahta('cark', 0.7, True),
          su=m_su(), kece=m_kece(), pusi=m_dama(), alev=m_alev(), ay=m_ay(), sis=m_sis(), ot=m_ot(),
          sac=m_duz('sac', (0.025, 0.018, 0.012), 0.55), ten=m_duz('ten', (0.42, 0.26, 0.18), 0.5, Subsurface__Weight=0.2),
          sal=m_duz('sal', (0.07, 0.065, 0.055), 0.9), kumas=m_duz('kumas', (0.05, 0.04, 0.03), 0.9),
@@ -350,8 +390,30 @@ M = dict(kaya=m_kaya(), zemin=m_zemin(), duvar=m_duvar(), tahta=m_tahta(), cark=
          toprakdam=m_zemin())
 
 # ───────────────────────── arazi ─────────────────────────
+def ucurum(taraf):
+    """Boğazın bir yanı: (y, z) ızgarası, x yönünde gürültüyle itilir; tabakalar çıkıntı, tepe geriye yuvarlanır."""
+    ys = [-20 + 0.3 * i for i in range(int(120 / 0.3) + 1)]
+    zs = [-1.5 + 0.3 * j for j in range(int(30 / 0.3) + 1)]
+    nz = len(zs)
+    tohum = 0 if taraf < 0 else 40
+    verts, faces = [], []
+    for y in ys:
+        taban = duvar_taban(y, taraf)
+        tepe = 17 + 6 * fbm(y * 0.035, tohum, 2.0, okt=3)
+        for z in zs:
+            n = 1.5 * fbm(y * 0.09, z * 0.09, tohum + 5, okt=5)
+            kat = 0.22 * math.sin(z * 2.1 + 1.2 * fbm(y * 0.08, z * 0.08, tohum + 9, okt=2))
+            x = taban + 0.18 * max(z, 0) + n + kat + 2.5 * max(0.0, z - tepe)
+            verts.append((taraf * x, y, z))
+    for i in range(len(ys) - 1):
+        for j in range(nz - 1):
+            a = i * nz + j
+            f = (a, a + nz, a + nz + 1, a + 1)
+            faces.append(f if taraf < 0 else f[::-1])
+    return nesne(f'ucurum{taraf:+d}', verts, faces, M['ucurum'])
+
 def arazi():
-    x0, x1, dx = -16.0, 16.0, 0.12
+    x0, x1, dx = -10.0, 10.0, 0.1
     y0, y1, dy = -20.0, 100.0, 0.25
     nx, ny = int((x1 - x0) / dx) + 1, int((y1 - y0) / dy) + 1
     verts, faces = [], []
@@ -366,6 +428,7 @@ def arazi():
             faces.append((a, a + ny, a + ny + 1, a + 1))
     return nesne('arazi', verts, faces, M['zemin'])
 arazi()
+ucurum(-1); ucurum(1)
 
 su = ilkel('plane', M['su'], yumusak=False, size=1, location=(0, 40, SU))
 su.scale = (6.5, 120, 1)
@@ -428,8 +491,8 @@ kx, kz0 = DX + 0.45, yukseklik(DX + 0.45, on - 0.4) - 0.05
 kapi = ilkel('plane', M['kapi'], yumusak=False, size=1, location=(kx, on - 0.012, kz0 + 0.9), rotation=(math.pi / 2, 0, 0))
 kapi.scale = (0.9, 1.8, 1)
 kutu((kx, on - 0.1, kz0 + 1.88), (1.3, 0.22, 0.17), M['tahta'], pah=0.02)               # lento
-aci = math.radians(62)                                                                # aralık kapı kanadı (menteşe solda)
-kanat = kutu((kx - 0.45 + 0.45 * math.cos(aci), on - 0.45 * math.sin(aci), kz0 + 0.88), (0.9, 0.06, 1.75), M['tahta'], rot=(0, 0, -aci), pah=0.01)
+aci = math.radians(200)                                                               # dışa açılmış kapı kanadı (menteşe solda)
+kanat = kutu((kx - 0.47 + 0.45 * math.cos(aci), on - 0.05 + 0.45 * math.sin(aci), kz0 + 0.88), (0.9, 0.06, 1.75), M['tahta'], rot=(0, 0, aci), pah=0.01)
 pen = ilkel('plane', M['pencere'], yumusak=False, size=1, location=(DX - DG / 2 - 0.012, DY - 0.4, 1.7), rotation=(math.pi / 2, 0, math.pi / 2))
 pen.scale = (0.4, 0.34, 1)
 for i in range(3):
@@ -520,6 +583,7 @@ otlar()
 
 # ───────────────────────── Miro: kepenek, puşî, meşale (arkadan) ─────────────────────────
 FX, FY = -2.75, -4.4
+YUZ = math.atan2(3.55 + 0.45 - FX, 2.25 - FY)   # Miro kapıya döner (z ekseninde)
 FZ = yukseklik(FX, FY) - 0.03
 miro = bpy.data.objects.new('miro', None); baglan(miro); miro.location = (FX, FY, FZ)
 def miro_parca(ob):
@@ -564,7 +628,7 @@ surucu(alev, 'scale', '0.17*(1+0.12*sin(frame*1.9)+0.07*sin(frame*4.3+1))', 2)
 # ───────────────────────── ışıklar, gök, sis ─────────────────────────
 KAM_Y = -10.0
 ay_yon = Vector((-0.12, 1.0, 0.5)).normalized()
-ay_ld = bpy.data.lights.new('ay', 'SUN'); ay_ld.energy = 0.45; ay_ld.color = (0.55, 0.68, 1.0); ay_ld.angle = math.radians(0.8)
+ay_ld = bpy.data.lights.new('ay', 'SUN'); ay_ld.energy = 1.1; ay_ld.color = (0.58, 0.7, 1.0); ay_ld.angle = math.radians(0.8)
 ay_l = baglan(bpy.data.objects.new('ay', ay_ld))
 ay_l.rotation_euler = (-ay_yon).to_track_quat('-Z', 'Y').to_euler()
 ay = ilkel('uv_sphere', M['ay'], segments=48, ring_count=24, radius=6.5, location=Vector((0, KAM_Y, 1)) + ay_yon * 430)
@@ -573,7 +637,10 @@ for g in ('visible_shadow', 'visible_diffuse', 'visible_volume_scatter'):
 
 ms_ld = bpy.data.lights.new('mesale', 'POINT'); ms_ld.energy = 260; ms_ld.color = (1.0, 0.48, 0.15)
 ms_ld.shadow_soft_size = 0.05
-ms = baglan(bpy.data.objects.new('mesale', ms_ld)); ms.location = alev_m + Vector((0, 0, 0.02))
+ms = baglan(bpy.data.objects.new('mesale', ms_ld)); ms.location = alev_m + Vector((0, 0, 0.02)); miro_parca(ms)
+miro.rotation_euler = (0, 0, -YUZ)
+bpy.context.view_layer.update()
+ALEV = alev.matrix_world.translation.copy()
 fc = ms_ld.driver_add('energy'); fc.driver.type = 'SCRIPTED'
 fc.driver.expression = '260*(1+0.14*sin(frame*1.7)+0.09*sin(frame*3.9+1.3)+0.05*sin(frame*7.1))'
 
@@ -589,7 +656,7 @@ wo = wt.nodes.new('ShaderNodeOutputWorld')
 tc = N(wt, 'ShaderNodeTexCoord')
 yon = cik(tc, 'Generated')
 zz = N(wt, 'ShaderNodeSeparateXYZ', Vector=yon)
-gok = rampa(wt, cik(zz, 'Z'), [(0.0, (0.012, 0.016, 0.03)), (0.35, (0.004, 0.007, 0.018)), (1.0, (0.001, 0.0015, 0.005))])
+gok = rampa(wt, cik(zz, 'Z'), [(0.0, (0.03, 0.04, 0.07)), (0.35, (0.012, 0.018, 0.04)), (1.0, (0.004, 0.006, 0.014))])
 yil = N(wt, 'ShaderNodeTexVoronoi', Vector=yon, Scale=420.0)
 yildiz = rampa(wt, cik(yil, 'Distance'), [(0.0, (1, 1, 1)), (0.035, (0, 0, 0))])
 parlak = mat(wt, 'MULTIPLY', cik(yildiz, 'Color'), mat(wt, 'POWER', cik(yil, 'Color'), 3.0))
@@ -614,9 +681,14 @@ def kamera(ad, konum, hedef, mm, odak=None, f=2.8):
         cd.dof.use_dof = True; cd.dof.focus_distance = odak; cd.dof.aperture_fstop = f
     ob = baglan(bpy.data.objects.new(ad, cd)); ob.location = konum; bak(ob, hedef)
     return ob
+# omuz üstü: Miro'nun arkasında, kapıya giden çizgide, biraz sağda
+_ileri = Vector((math.sin(YUZ), math.cos(YUZ), 0)); _sag = Vector((_ileri.y, -_ileri.x, 0))
+OTS = Vector((FX, FY, 0)) - _ileri * 1.8 + _sag * 0.38
+OTS.z = yukseklik(OTS.x, OTS.y) + 1.85
+OTS_H = Vector((kx + 0.4, on, 1.4))
 KAM = {
-    'genis': kamera('genis', (-1.15, KAM_Y, 0.85), (1.2, 12, 4.2), 24),
-    'yakin': kamera('yakin', P(-0.55, -1.7, 1.95), (kx, on, 1.2), 40, odak=(Vector((kx, on, 1.2)) - P(-0.55, -1.7, 1.95)).length, f=2.0),
+    'genis': kamera('genis', (-1.9, KAM_Y, 0.85), (0.6, 12, 4.4), 24),
+    'yakin': kamera('yakin', OTS, OTS_H, 32, odak=(OTS_H - OTS).length, f=2.0),
     'cark': kamera('cark', (0.1, 0.6, 0.15), (CX, CY, CZ + 0.2), 28),
 }
 
@@ -627,6 +699,21 @@ r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, YUZDE
 r.fps = 24
 r.use_persistent_data = True
 r.image_settings.file_format = 'PNG'
+if MOTOR == 'eevee':
+    for ad in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
+        try: r.engine = ad; break
+        except Exception: pass
+    ee = sc.eevee
+    for k, v in dict(taa_render_samples=ORNEK, use_raytracing=True, use_shadows=True, shadow_ray_count=2, shadow_step_count=8,
+                     use_volumetric_shadows=True, volumetric_tile_size='4', volumetric_samples=96, volumetric_end=160.0,
+                     use_fast_gi=True, fast_gi_method='GLOBAL_ILLUMINATION').items():
+        try: setattr(ee, k, v)
+        except Exception as e: print('[eevee] ayar yok:', k, e)
+    for m in bpy.data.materials:
+        if m.name == 'su':
+            for k, v in dict(surface_render_method='BLENDED', use_raytrace_refraction=True).items():
+                try: setattr(m, k, v)
+                except Exception: pass
 cy = sc.cycles
 cy.device = 'CPU'
 cy.samples = ORNEK
@@ -646,7 +733,7 @@ for gor in ('AgX - Medium High Contrast', 'Medium High Contrast'):
     try: sc.view_settings.look = gor; break
     except Exception: pass
 sc.frame_set(KARE)
-print(f'[sahne] kuruldu: {time.time() - t0:.1f} sn')
+print(f'[sahne] kuruldu: {time.time() - t0:.1f} sn · motor {r.engine}')
 
 if BLEND:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
@@ -667,5 +754,5 @@ for ad in KAMERALAR:
         sureler[ad] = round(time.time() - t, 1)
     print(f'[cizim] {ad}: {sureler[ad]} sn/kare')
 with open(os.path.join(CIKTI, 'sureler.json'), 'w') as f:
-    json.dump({'kare_basina_sn': sureler, 'ornek': ORNEK, 'yuzde': YUZDE}, f)
+    json.dump({'kare_basina_sn': sureler, 'ornek': ORNEK, 'yuzde': YUZDE, 'motor': r.engine}, f)
 print(f'[bitti] toplam {time.time() - t0:.1f} sn')

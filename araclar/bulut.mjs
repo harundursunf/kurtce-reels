@@ -4,7 +4,7 @@
 //   node araclar/bulut.mjs durum            → son çalıştırma ve işlerin durumu
 //   node araclar/bulut.mjs bekle            → bitene kadar 30 sn'de bir yoklar, iş durumlarını yazar
 //   node araclar/bulut.mjs indir [hedef=ciktilar]  → son başarılı çalıştırmanın "video" çıktısını indirir, açar
-//   node araclar/bulut.mjs blender [betik] ["args"] [sürüm]  → Blender çizimi (blender.yml); kareler [hedef] → PNGleri indirir
+//   node araclar/bulut.mjs blender [betik] ["args"] [sürüm]  → Blender çizimi (blender.yml); kareler [hedef] [çalıştırma no] → PNG'leri indirir
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, renameSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -51,7 +51,8 @@ if (komut === 'baslat') {
 } else if (komut === 'kareler') {
   // node araclar/bulut.mjs kareler [hedef=ciktilar/blender] → son başarılı Blender çalıştırmasının PNG'lerini açar
   const hedef = join(kok, arg[0] || 'ciktilar/blender');
-  const c = (await (await ist('/actions/workflows/blender.yml/runs?per_page=10&status=success')).json()).workflow_runs[0];
+  const kosular = (await (await ist('/actions/workflows/blender.yml/runs?per_page=20&status=success')).json()).workflow_runs;
+  const c = arg[1] ? kosular.find((x) => String(x.run_number) === String(arg[1])) : kosular[0];
   const a = (await (await ist(`/actions/runs/${c.id}/artifacts`)).json()).artifacts.find((x) => x.name === 'blender');
   if (!a) { console.error('blender çıktısı yok'); process.exit(1); }
   mkdirSync(hedef, { recursive: true });
