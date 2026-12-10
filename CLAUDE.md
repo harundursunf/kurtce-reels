@@ -183,6 +183,10 @@ nefes; Nesrin 4,25 sn'den kahkaha (çene, baş geriye, alt kapak yukarı). Çeki
 itme. İstikan kadının `wrist.L` kemiğine bağlı. **İş akışı artık parçalı:** `node araclar/bulut.mjs blender <betik> "<args>" 5.2.5 evet
 <parça> [fps]` → `plan` + `ciz (i)` matrisi (betiğe `--parca i/N`) + `birlestir` (kare_*.png → `klip.mp4`, ffmpeg); `kareler` son
 tamamlanan çalıştırmayı indirir. Duran kareler 3 parçayla ~2 dk; yarım boy kare 70–80 sn, kurulum ~10 sn.
+**İlk klip HAZIR:** `ciktilar/blender/klip/ev-klip1.mp4` (6 sn, %60 boy 32 örnekle çizilip 1080×1920'ye büyütüldü, sessiz; 20 sunucu
+~10 dk). Kareler `ciktilar/blender/klip1/`. **Ders:** sunucular farklı Ubuntu imajı alabiliyor (bir parçada `libegl1` yoktu) → paketler
+tek tek kurulur; GitHub imajında ffmpeg yok → birleştirmede kurulur. Düşen parça için yalnız o kareler: args'a `--parca i/N` eklenip
+parca=1 ile başlatılır (betik ilk `--parca`yı okur); `node araclar/bulut.mjs parcalar <no> <hedef>` parça eklerini indirir (yavaş, ~5 dk).
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
