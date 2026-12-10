@@ -280,7 +280,7 @@ def sac_kur(govde, rig, bicim, renk, tohum=1, adet=260):
     egri = bpy.data.curves.new(f'tutam_{govde.name}', 'CURVE'); egri.dimensions = '3D'
     egri.bevel_depth = 1.0; egri.bevel_resolution = 2; egri.resolution_u = 5; egri.use_fill_caps = True
     def tutam(p, n, uzun, kalin, alan_fn, adim=10, dalga=0.004):
-        nok = [p.copy()]; d = (n * 0.55 + alan_fn(p, n) * 0.45).normalized(); faz = rnd.random() * 6.28
+        nok = [p.copy()]; d = (n * 0.3 + alan_fn(p, n) * 0.7).normalized(); faz = rnd.random() * 6.28
         for i in range(1, adim + 1):
             u = i / adim
             _, nn, _, _ = bvh.find_nearest(nok[-1])
@@ -289,7 +289,7 @@ def sac_kur(govde, rig, bicim, renk, tohum=1, adet=260):
             q = nok[-1] + d * (uzun / adim)
             yer, nor, _, _ = bvh.find_nearest(q)
             if yer is not None:
-                en_az = 0.004 + 0.012 * u * (1.4 if bicim == 'topuz' else 1.0)
+                en_az = 0.003 + (0.006 if bicim == 'topuz' else 0.009) * u
                 if (q - yer).dot(nor) < en_az: q = yer + nor * en_az
                 yan = nor.cross(d).normalized()
                 q += yan * math.sin(faz + i * 0.9) * dalga
@@ -297,21 +297,21 @@ def sac_kur(govde, rig, bicim, renk, tohum=1, adet=260):
         sp = egri.splines.new('BEZIER'); sp.bezier_points.add(len(nok) - 1)
         for i, (bp, q) in enumerate(zip(sp.bezier_points, nok)):
             bp.co = q; bp.handle_left_type = bp.handle_right_type = 'AUTO'
-            u = i / (len(nok) - 1); bp.radius = kalin * (1 - u ** 1.6) + 0.0012
+            u = i / (len(nok) - 1); bp.radius = kalin * (1 - 0.8 * u ** 2.2) + 0.001
     def yuzeyde(v, n): return (v - n * v.dot(n)).normalized() if (v - n * v.dot(n)).length > 1e-6 else n
     for _ in range(adet):
         p, n = kok_sec(); r = p - c
         if bicim == 'daginik':
             ust = max(0.0, min(1.0, (p.z - (goz + 0.06)) / 0.07))
-            yon_ust = Vector((rnd.uniform(-0.5, 0.5), -1.0, 0.35 + rnd.uniform(-0.2, 0.3)))
+            yon_ust = Vector((rnd.uniform(-0.35, 0.35) + 0.25, -1.0, rnd.uniform(-0.25, 0.1)))   # öne, hafif yana düşen perçem
             yon_yan = Vector((r.x * 0.3, 0.45, -1.0))
             alan = lambda q, nn, a=yon_ust, b=yon_yan, w=ust: yuzeyde((a * w + b * (1 - w)).normalized(), nn)
             uzun = (0.06 + 0.06 * ust) * rnd.uniform(0.8, 1.2)
-            tutam(p, n, uzun, 0.011 * rnd.uniform(0.8, 1.25), alan, dalga=0.005 * ust + 0.001)
+            tutam(p, n, uzun, 0.015 * rnd.uniform(0.8, 1.2), alan, dalga=0.003 * ust + 0.001)
         else:
             alan = lambda q, nn: yuzeyde((topuz - q).normalized(), nn)
             uzun = min(0.26, (topuz - p).length * 1.05)
-            tutam(p, n, uzun, 0.012 * rnd.uniform(0.8, 1.2), alan, adim=12, dalga=0.0015)
+            tutam(p, n, uzun, 0.016 * rnd.uniform(0.85, 1.15), alan, adim=12, dalga=0.001)
     if bicim == 'topuz':
         eksen = Vector((0, 1, -0.25)).normalized(); u1 = eksen.cross(Vector((1, 0, 0))).normalized(); u2 = eksen.cross(u1)
         for k in range(26):   # topuz: eksen çevresinde sarmal tutamlar
@@ -320,15 +320,6 @@ def sac_kur(govde, rig, bicim, renk, tohum=1, adet=260):
             sp = egri.splines.new('BEZIER'); sp.bezier_points.add(len(nok) - 1)
             for i, (bp, q) in enumerate(zip(sp.bezier_points, nok)):
                 bp.co = q; bp.handle_left_type = bp.handle_right_type = 'AUTO'; bp.radius = 0.014 * (1 - (i / 11) ** 2) + 0.002
-        for s in (1, -1):    # yüzü çerçeveleyen iki perçem
-            for j in range(3):
-                p0 = c + Vector((s * (0.058 + j * 0.006), -0.045 + j * 0.008, goz + 0.065 - c.z))
-                yer, nor, _, _ = bvh.find_nearest(p0)
-                if yer is None: continue
-                nok = [yer + nor * 0.006 + Vector((s * 0.012 * math.sin(t * 0.5), -0.004 * t, -0.016 * t)) for t in range(10)]
-                sp = egri.splines.new('BEZIER'); sp.bezier_points.add(len(nok) - 1)
-                for i, (bp, q) in enumerate(zip(sp.bezier_points, nok)):
-                    bp.co = q; bp.handle_left_type = bp.handle_right_type = 'AUTO'; bp.radius = 0.008 * (1 - (i / 9) ** 1.5) + 0.0012
     eo = bpy.data.objects.new('tmp', egri); bpy.context.scene.collection.objects.link(eo); guncelle()
     tm = bpy.data.meshes.new_from_object(eo.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(eo, do_unlink=True)
