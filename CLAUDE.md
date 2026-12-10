@@ -198,6 +198,10 @@ yetmezse diz kalkar (uzun bacak), havadaki ayağın ucu iner; diz minder önünd
 `el_hedefle`; yetişmezse spine03 eğilir), uyluğa yukarıdan ışınla; içe geçme **kemik ekseninden yüzeye** ölçülür (üçgen normali
 güvenilmez: MakeHuman gövdesi kıyafet altında maskeli, kıyafet açık kabuk), el maskesi yalnız deri. El sıkışma: avuçlar karşılıklı,
 `h` (yarı ara) ve parmak kapama ikili aramayla 1,5 mm altına; uyluktaki eller her karede sabitlenir. Kare başına ölçüm `sureler-N.json`.
+**İlk sesli diyalog HAZIR:** `ciktilar/blender/klip/ev-diyalog.mp4` (15,8 sn, altyazılı) ve `ev-diyalog-yazisiz.mp4`; kareler `ciktilar/blender/klip2/`.
+Ölçüm: 380 karede mobilya/zemin içe geçme 0 mm; el sıkışmada 7 kare 3–9 mm giriyordu → karede ölçüp arayı açan adım + `--kareler`
+ile yalnız o kareler yeniden çizildi (hepsi 0 mm). 20 sunucu ~35 dk (kare ~92 sn, %70 boy, 32 örnek). Kullanıcı çizimi "çok beğenmedi":
+neyin (yüz, vücut, oda, renk) beğenilmediği sorulacak.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey

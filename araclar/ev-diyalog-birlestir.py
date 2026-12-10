@@ -26,8 +26,10 @@ def sar(metin, en=26):
     out.append(satir); return '\n'.join(out)
 
 f = []
-for s in D['satirlar']:
-    a, b = s['bas'] - 0.05, s['son'] + 0.25
+SAT = D['satirlar']
+for i, s in enumerate(SAT):
+    a = s['bas'] - 0.05
+    b = min(s['son'] + 0.25, SAT[i + 1]['bas'] - 0.12) if i + 1 < len(SAT) else s['son'] + 0.6   # bir sonrakiyle üst üste binmesin
     en = f"enable='between(t,{a:.2f},{b:.2f})'"
     ku = sar(s['metin'], 30); tr = sar(TR.get(s['id'], ''), 40)
     n_ku = ku.count('\n') + 1
