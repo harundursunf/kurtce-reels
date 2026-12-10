@@ -67,8 +67,9 @@ def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas
     sy, sx, sz, sark = burun
     d = co - kok
     eks = uc - kok; t_ = np.clip((d @ eks) / max(eks @ eks, 1e-9), 0, 1.3)   # kökten uca konum
-    gen = 1 + yumru * t_ ** 1.5                                              # uca doğru yalnız yanlara kalınlaşır
-    olc = d * np.stack([sx * gen, np.full(len(d), sy), np.full(len(d), sz)], 1)
+    eksen = t_[:, None] * eks; dik = d - eksen                                # burun ekseni üstündeki nokta + eksene dik uzaklık
+    kesit = sx * (1 + yumru * t_ ** 2)                                        # kesit uca doğru büyür: armut gibi, ucu iri yuvarlak
+    olc = eksen * np.array([1.0, sy, sz]) + dik * kesit[:, None]             # eksen öne uzar, kesit büyür
     a = math.radians(sark); ca, sa = math.cos(a), math.sin(a)
     # x ekseni çevresinde döndürme: öne (-y) bakan uç aşağı (-z) iner
     oy = olc[:, 1] * ca - olc[:, 2] * sa; oz = olc[:, 1] * sa + olc[:, 2] * ca
