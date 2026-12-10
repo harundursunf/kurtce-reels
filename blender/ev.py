@@ -296,6 +296,11 @@ bak(r_e, yuz_k, 0.75); bak(r_k, yuz_e, 0.7)
 dondur(r_k, 'head', (0, 1, 0), -7)     # kadın başını hafif yana eğmiş
 mh.guncelle()
 TE, TK = mh.taban_kaydet(r_e), mh.taban_kaydet(r_k)
+# uyluktaki eller: her karede bu yerlerine sabitlenir (gövde nefes alıp gülerken el uyluğa girmesin, kaymasın)
+SABIT = {}
+for r, yan in ((r_e, 'L'), (r_k, 'L'), (r_k, 'R')):
+    s_ = 1 if yan == 'L' else -1
+    SABIT[(r.name, yan)] = (r, yan, carpisma.avuc(r, yan), *carpisma.el_cercevesi(r, yan)[:2], r.matrix_world.to_3x3() @ Vector((s_ * 0.6, 0.4, -1)))
 def taban():
     mh.taban_yukle(r_e, TE); mh.taban_yukle(r_k, TK); mh.guncelle()
 yaz('yerleşim ve çarpışma', f'{time.time() - t0:.0f} sn', json.dumps(RAPOR, ensure_ascii=False))
@@ -454,6 +459,9 @@ def poz(t):
     kas_kaldir(r_k, 0.6 * gul + 0.7 * tepe(t, 6.0, 6.8) + 0.8 * tepe(t, 11.2, 12.8), -6)
     kirp(r_k, gul, 6, -10)
     kirp(r_k, kirpma(t, KIRP_K), 26)
+    for (ad_, yan), (rr, _, p_, f_, a_, kt) in SABIT.items():
+        if rr == r_k and yan == 'R' and r_ > 0: continue          # el sıkışmaya giden el
+        carpisma.el_hedefle(rr, yan, p_, f_, a_, kt, tekrar=3, egil=0)
     # el sıkışma: eller dizden/havadan ortaya gelir, tutuşur, iki kez sallanır
     if r_ > 0:
         bas_e = (carpisma.avuc(r_e, 'R'), *carpisma.el_cercevesi(r_e, 'R')[:2])
