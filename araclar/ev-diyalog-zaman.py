@@ -156,10 +156,28 @@ def dudak(kim):
     return dict(cene=[round(float(v), 3) for v in cene], vurgu=[round(float(min(1, v)), 3) for v in vurgu],
                 birim={k: [round(float(v), 3) for v in e] for k, e in egriler.items()})
 
+def kelimeler():
+    """Her cümlenin kelimeleri ve sesteki zamanları (dudak hizalamasıyla aynı: parça → ses bölümü, harf ağırlığıyla yayılır)."""
+    out = {}
+    for s in satirlar:
+        x = sesler[s['id']]; bol = bolumler(x, sr0)
+        metin = s['metin']
+        parcalar = [p for p in re.split(r'[,.:;!?…]+', metin) if p.strip()]
+        if len(parcalar) != len(bol) or not bol:
+            bol = [(bol[0][0], bol[-1][1])] if bol else [(0.0, len(x) / sr0)]; parcalar = [' '.join(parcalar)]
+        liste = []
+        for (a, b), p in zip(bol, parcalar):
+            ks = p.split(); w = [max(1, sum(AGIRLIK[HARF[h]] for h in k.lower() if h in HARF)) for k in ks]
+            kum = np.concatenate([[0], np.cumsum(w)]) / sum(w)
+            for i, k in enumerate(ks):
+                liste.append([k, round(s['bas'] + a + (b - a) * kum[i], 3), round(s['bas'] + a + (b - a) * kum[i + 1], 3)])
+        out[s['id']] = liste
+    return out
+
 cekimler = [[0.0, 'ikili']]
 for s in satirlar[1:]: cekimler.append([round(s['bas'] - 0.2, 3), s['cekim']])
 json.dump(dict(fps=FPS, sure=SURE, kare=N, satirlar=satirlar, agiz=dict(ferzende=agiz('ferzende'), nesrin=agiz('nesrin')),
-               dudak=dict(ferzende=dudak('ferzende'), nesrin=dudak('nesrin')),
+               dudak=dict(ferzende=dudak('ferzende'), nesrin=dudak('nesrin')), kelime=kelimeler(),
                kahkaha=kahkaha, el=el, cekimler=cekimler),
           open(os.path.join(KOK, 'blender', 'ev-diyalog.json'), 'w', encoding='utf8'), ensure_ascii=False)
 print(f'süre {SURE} sn, {N} kare; kahkaha {kahkaha}; el {el}')
