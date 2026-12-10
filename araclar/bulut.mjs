@@ -4,7 +4,7 @@
 //   node araclar/bulut.mjs durum            → son çalıştırma ve işlerin durumu
 //   node araclar/bulut.mjs bekle            → bitene kadar 30 sn'de bir yoklar, iş durumlarını yazar
 //   node araclar/bulut.mjs indir [hedef=ciktilar]  → son başarılı çalıştırmanın "video" çıktısını indirir, açar
-//   node araclar/bulut.mjs blender [betik] ["args"] [sürüm]  → Blender çizimi (blender.yml); kareler [hedef] [çalıştırma no] → PNG'leri indirir
+//   node araclar/bulut.mjs blender [betik] ["args"] [sürüm] [mpfb]  → Blender çizimi (blender.yml); kareler [hedef] [çalıştırma no] → PNG'leri indirir
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, renameSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -45,9 +45,9 @@ if (komut === 'baslat') {
     await bekle(30000);
   }
 } else if (komut === 'blender') {
-  const [betik = 'blender/degirmen.py', args = '--kamera genis,yakin --ornek 128', surum = '5.2.5'] = arg;
-  await ist('/actions/workflows/blender.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { betik, args, surum } }) });
-  console.log(`başlatıldı: Blender ${surum} · ${betik} ${args}`);
+  const [betik = 'blender/degirmen.py', args = '--kamera genis,yakin --ornek 128', surum = '5.2.5', mpfb = 'hayir'] = arg;
+  await ist('/actions/workflows/blender.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { betik, args, surum, mpfb } }) });
+  console.log(`başlatıldı: Blender ${surum} · ${betik} ${args}${mpfb === 'evet' ? ' · MakeHuman' : ''}`);
 } else if (komut === 'kareler') {
   // node araclar/bulut.mjs kareler [hedef=ciktilar/blender] → son başarılı Blender çalıştırmasının PNG'lerini açar
   const hedef = join(kok, arg[0] || 'ciktilar/blender');
