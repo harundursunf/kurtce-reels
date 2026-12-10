@@ -51,7 +51,14 @@ def kur(k, ad, incelt=1):
     hi['rig'] = 'default'
     for p in ('eyes', 'eyebrows', 'eyelashes', 'teeth', 'tongue', 'hair'):
         hi[p] = bul(p, k[p]) if k.get(p) else ''
-    hi['clothes'] = [c for c in (bul('clothes', c) for c in k.get('clothes', [])) if c]
+    # kıyafetler TAM adla bulunmalı (ad başı / içerme eşleşmesine izin yok): yanlış ya da eksik kıyafetle çizim yapılmaz
+    hi['clothes'] = []
+    for c in k.get('clothes', []):
+        ad_ = c if isinstance(c, str) else c[0]
+        f = next((x for x in VARLIKLAR['clothes'] if os.path.splitext(x)[0] == ad_), None)
+        if not f: raise RuntimeError(f'KIYAFET BULUNAMADI: {ad_} ({ad}); çizim durduruldu')
+        hi['clothes'].append(f)
+    if not hi['clothes']: raise RuntimeError(f'{ad}: kıyafet listesi boş; çizim durduruldu')
     hi['skin_mhmat'] = bul('skins', k['skin'])
     hi['skin_material_type'] = k.get('skin_type', 'ENHANCED_SSS')
     hi['eyes_material_type'] = 'PROCEDURAL_EYES' if k.get('procedural_eyes') else 'MAKESKIN'
@@ -62,6 +69,9 @@ def kur(k, ad, incelt=1):
     yaz('kuruluyor', ad, json.dumps({x: hi[x] for x in ('eyes', 'eyebrows', 'eyelashes', 'hair', 'clothes', 'skin_mhmat', 'skin_material_type')}))
     govde = HS.deserialize_from_dict(hi, ayar)
     rig = govde.parent if govde.parent and govde.parent.type == 'ARMATURE' else None
+    adlar = ' '.join(o.name for o in parcalar(rig, govde))
+    for c in hi['clothes']:
+        if os.path.splitext(c)[0] not in adlar: raise RuntimeError(f'{ad}: {c} giydirilemedi ({adlar}); çizim durduruldu')
     # inceltme: görüntüde (render) uygulanır
     for o in [govde] + [c for c in (rig.children if rig else []) if c.type == 'MESH']:
         for m in o.modifiers:

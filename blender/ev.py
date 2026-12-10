@@ -24,9 +24,9 @@ ERKEK = dict(
     targets={
         # stil: uzun yüz, iri göz, büyük burun, kepçe kulak
         'head-oval': 0.6, 'head-scale-vert-incr': 0.45, 'head-scale-horiz-decr': 0.15,
-        'l-eye-scale-incr': 0.8, 'r-eye-scale-incr': 0.8,
-        'nose-scale-vert-incr': 0.9, 'nose-scale-depth-incr': 0.7, 'nose-volume-incr': 0.45, 'nose-hump-incr': 0.25, 'nose-point-width-incr': 0.4,
-        'l-ear-scale-incr': 0.7, 'r-ear-scale-incr': 0.7, 'l-ear-flap-incr': 0.5, 'r-ear-flap-incr': 0.5,
+        'l-eye-scale-incr': 1.0, 'r-eye-scale-incr': 1.0,
+        'nose-scale-vert-incr': 1.0, 'nose-scale-depth-incr': 0.9, 'nose-scale-horiz-incr': 0.35, 'nose-volume-incr': 0.6, 'nose-hump-incr': 0.3, 'nose-point-width-incr': 0.5,
+        'l-ear-scale-incr': 0.9, 'r-ear-scale-incr': 0.9, 'l-ear-flap-incr': 0.6, 'r-ear-flap-incr': 0.6,
         'chin-prominent-incr': 0.3, 'eyebrows-trans-up': 0.15,
         # ifade: yarı kısık gözler, yan gülümseme, tek kaş yukarıda, konuşurken hafif açık ağız
         'mouth-corner-puller': 0.45, 'eye-left-slit': 0.35, 'eye-right-slit': 0.4, 'eyebrows-left-up': 0.55, 'eyebrows-right-up': 0.25,
@@ -53,13 +53,14 @@ g_k, r_k = mh.kur(KADIN, 'Nesrin')
 yaz('kişiler kuruldu', f'{time.time() - t0:.0f} sn')
 for o in mh.parcalar(r_e, g_e):
     if 'casualsuit' in o.name: boya(o, (0.32, 0.36, 0.42), 0.85)      # gömlek: soluk mavi-gri
+    if 'short' in o.name or 'eyebrow' in o.name: boya(o, (0.22, 0.15, 0.1), 1.0)   # koyu kahve saç ve kaş
 for o in mh.parcalar(r_k, g_k):
     if 'elegantsuit' in o.name: boya(o, (0.75, 0.32, 0.3), 0.6)        # kadının giysisi: sıcak nar rengi
 
 # Pixar oranı: baş biraz büyük
 for r in (r_e, r_k):
     pb = r.pose.bones.get('head')
-    if pb: pb.scale = (1.1, 1.1, 1.1)
+    if pb: pb.scale = (1.15, 1.15, 1.15)
 
 # ───────────────────────── pozlar (iskelet uzayı: x sol, -y ön, z yukarı) ─────────────────────────
 def oturt(r, bacak_ac=0.08):
@@ -70,7 +71,7 @@ def oturt(r, bacak_ac=0.08):
     dondur(r, 'spine05', (1, 0, 0), -6)   # sırt minderlere hafif yaslı
     dondur(r, 'spine03', (1, 0, 0), 4)
 
-oturt(r_e, 0.12)
+oturt(r_e, 0.06)
 # erkek: sağ eliyle anlatıyor (avuç dışa açık), sol ön kolu dizinde
 yonlendir(r_e, 'upperarm01.R', (-0.35, -0.35, -0.87))
 yonlendir(r_e, 'lowerarm01.R', (-0.2, -0.55, 0.81))
@@ -209,10 +210,10 @@ kutu('minder', (0.1, 0.85, 0.38), (3.36, 0.72, 0.1), KILIM1, pah=0.04, yumusat=2
 for i, x in enumerate((-1.2, -0.4, 0.4, 1.2)):
     k = kutu(f'yastik{i}', (x + 0.1, 1.12, 0.7), (0.78, 0.2, 0.52), KILIM2 if i % 2 else KILIM1, pah=0.08, yumusat=2)
     k.rotation_euler.x = math.radians(-8)
-kutu('duvarKilimi', (0.1, ODA['y1'] - 0.005, 1.75), (1.6, 0.01, 0.9), KILIM2)
+kutu('duvarKilimi', (0.1, ODA['y1'] - 0.005, 2.0), (1.1, 0.01, 0.6), KILIM2)
 # sini (alçak sehpa) + istikanlar + çaydanlık
-silindir('siniAyak', (0.0, -0.05, 0.16), 0.12, 0.32, TAHTA)
-silindir('sini', (0.0, -0.05, 0.33), 0.42, 0.025, BAKIR, 64)
+silindir('siniAyak', (0.0, -0.05, 0.14), 0.1, 0.28, TAHTA)
+silindir('sini', (0.0, -0.05, 0.29), 0.34, 0.02, BAKIR, 64)
 def istikan(ad, konum, dolu=True):
     x, y, z = konum
     silindir(ad + 'Tabak', (x, y, z + 0.005), 0.05, 0.008, BAKIR, 32)
@@ -221,9 +222,9 @@ def istikan(ad, konum, dolu=True):
     sm = o.modifiers.new('kalin', 'SOLIDIFY'); sm.thickness = 0.002
     if dolu: silindir(ad + 'Cay', (x, y, z + 0.035), 0.023, 0.05, CAY, 32)
     return o
-istikan('istikan1', (-0.18, -0.12, 0.345)); istikan('istikan2', (0.12, 0.08, 0.345)); istikan('istikan3', (0.2, -0.2, 0.345), False)
-caydanlik = silindir('caydanlik', (-0.05, 0.12, 0.43), 0.09, 0.17, BAKIR, 48)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.06, location=(-0.05, 0.12, 0.53)); o = bpy.context.active_object; o.data.materials.append(BAKIR)
+istikan('istikan1', (-0.16, -0.12, 0.3)); istikan('istikan2', (0.12, 0.06, 0.3)); istikan('istikan3', (0.18, -0.18, 0.3), False)
+caydanlik = silindir('caydanlik', (-0.05, 0.1, 0.385), 0.08, 0.15, BAKIR, 48)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.05, location=(-0.05, 0.1, 0.47)); o = bpy.context.active_object; o.data.materials.append(BAKIR)
 # sağ duvarda raf ve bakır kaplar
 kutu('raf', (ODA['x1'] - 0.12, -0.6, 1.6), (0.24, 1.4, 0.04), TAHTA)
 for i in range(4): silindir(f'kap{i}', (ODA['x1'] - 0.12, -1.1 + i * 0.32, 1.7 + (i % 2) * 0.03), 0.07 + (i % 2) * 0.02, 0.16 + (i % 2) * 0.06, BAKIR)
@@ -252,7 +253,7 @@ try: dunya_.use_nodes = True
 except Exception: pass
 bg = next(n for n in dunya_.node_tree.nodes if n.type == 'BACKGROUND')
 bg.inputs[0].default_value = (0.55, 0.72, 1.0, 1); bg.inputs[1].default_value = 2.5
-gunes = bpy.data.lights.new('gunes', 'SUN'); gunes.energy = 4.5; gunes.color = (1.0, 0.82, 0.6); gunes.angle = math.radians(1.5)
+gunes = bpy.data.lights.new('gunes', 'SUN'); gunes.energy = 6.0; gunes.color = (1.0, 0.82, 0.6); gunes.angle = math.radians(1.5)
 go = bpy.data.objects.new('gunes', gunes); sc.collection.objects.link(go)
 go.rotation_euler = (Vector((0.9, -0.15, -0.55))).to_track_quat('-Z', 'Y').to_euler()   # pencereden içeri, aşağı doğru
 portal = bpy.data.lights.new('portal', 'AREA'); portal.size = 1.2; portal.size_y = 1.2; portal.shape = 'RECTANGLE'
@@ -260,7 +261,7 @@ try: portal.cycles.is_portal = True
 except Exception: pass
 po = bpy.data.objects.new('portal', portal); sc.collection.objects.link(po)
 po.location = (PX, -0.3, 1.5); po.rotation_euler = (0, math.radians(-90), 0)
-dolgu = bpy.data.lights.new('dolgu', 'AREA'); dolgu.energy = 120; dolgu.size = 1.6; dolgu.color = (1.0, 0.9, 0.8)
+dolgu = bpy.data.lights.new('dolgu', 'AREA'); dolgu.energy = 80; dolgu.size = 1.6; dolgu.color = (1.0, 0.9, 0.8)
 do = bpy.data.objects.new('dolgu', dolgu); sc.collection.objects.link(do); do.location = (0.6, -2.4, 1.6)
 do.rotation_euler = (Vector((0, 0.85, 0.85)) - do.location).to_track_quat('-Z', 'Y').to_euler()
 kenar = bpy.data.lights.new('kenar', 'AREA'); kenar.energy = 60; kenar.size = 0.8; kenar.color = (1.0, 0.85, 0.7)
@@ -297,7 +298,7 @@ sc.view_settings.view_transform = 'AgX'
 for gor in ('AgX - Punchy', 'Punchy', 'AgX - Medium High Contrast'):
     try: sc.view_settings.look = gor; break
     except Exception: pass
-sc.view_settings.exposure = 0.3
+sc.view_settings.exposure = 0.0
 yaz('sahne hazır', f'{time.time() - t0:.0f} sn')
 sureler = {}
 for ad in KAMERALAR:
