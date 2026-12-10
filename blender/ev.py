@@ -170,7 +170,7 @@ def kilim_malz(ad, tohum=1, olcek=(1, 1)):
     nt.links.new(n.outputs['Fac'], b.inputs['Height']); nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
     return m
 
-SIVA = gurultulu('siva', (0.6, 0.5, 0.4), (0.74, 0.64, 0.52), 2.5, 0.9, 0.12)
+SIVA = gurultulu('siva', (0.46, 0.37, 0.29), (0.6, 0.5, 0.39), 2.5, 0.9, 0.12)
 TAHTA = tahta('tahta', (0.22, 0.12, 0.06), (0.42, 0.26, 0.13), 1.5)
 KIRIS = tahta('kiris', (0.12, 0.07, 0.04), (0.26, 0.16, 0.09), 0.8)
 KILIM1, KILIM2, KILIM3 = kilim_malz('kilim1', 1), kilim_malz('kilim2', 2), kilim_malz('kilim3', 3, (1, 2))
@@ -263,8 +263,8 @@ dunya_ = bpy.data.worlds.new('gok'); sc.world = dunya_
 try: dunya_.use_nodes = True
 except Exception: pass
 bg = next(n for n in dunya_.node_tree.nodes if n.type == 'BACKGROUND')
-bg.inputs[0].default_value = (0.55, 0.72, 1.0, 1); bg.inputs[1].default_value = 0.7
-gunes = bpy.data.lights.new('gunes', 'SUN'); gunes.energy = 3.5; gunes.color = (1.0, 0.82, 0.6); gunes.angle = math.radians(1.5)
+bg.inputs[0].default_value = (0.55, 0.72, 1.0, 1); bg.inputs[1].default_value = 0.35
+gunes = bpy.data.lights.new('gunes', 'SUN'); gunes.energy = 2.6; gunes.color = (1.0, 0.82, 0.6); gunes.angle = math.radians(1.5)
 go = bpy.data.objects.new('gunes', gunes); sc.collection.objects.link(go)
 go.rotation_euler = (Vector((0.9, -0.15, -0.55))).to_track_quat('-Z', 'Y').to_euler()   # pencereden içeri, aşağı doğru
 portal = bpy.data.lights.new('portal', 'AREA'); portal.size = 1.2; portal.size_y = 1.2; portal.shape = 'RECTANGLE'
@@ -278,7 +278,7 @@ def alan_isik(ad, konum, hedef, enerji, boyut, renk):
     d = bpy.data.lights.new(ad, 'AREA'); d.energy = enerji; d.size = boyut; d.color = renk
     o = bpy.data.objects.new(ad, d); sc.collection.objects.link(o); o.location = konum
     o.rotation_euler = (Vector(hedef) - Vector(konum)).to_track_quat('-Z', 'Y').to_euler(); return o
-alan_isik('ana', (-1.3, -1.25, 2.15), yO + Vector((0, 0, -0.15)), 85, 1.0, (1.0, 0.86, 0.72))
+alan_isik('ana', (-1.3, -1.25, 2.15), yO + Vector((0, 0, -0.15)), 95, 0.9, (1.0, 0.84, 0.68))
 alan_isik('arkaE', (-1.15, 1.05, 1.95), yE, 35, 0.4, (1.0, 0.8, 0.6))
 alan_isik('arkaK', (1.45, 1.1, 1.85), yK, 30, 0.4, (0.78, 0.86, 1.0))
 alan_isik('dolgu', (1.2, -2.2, 1.0), yO, 8, 2.0, (0.8, 0.87, 1.0))
