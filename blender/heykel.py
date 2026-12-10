@@ -183,12 +183,12 @@ def biyik_kur(govde, rig, n, renk, gur=1.0, tohum=5):
         if hit is not None: kokler.append((u, hit, nor if nor.y < 0 else -nor))
     seritler = []
     for u, p, nr in kokler:
-        for j in range(int(5 * gur)):
+        for j in range(int(7 * gur)):
             yan = 1 if u >= 0 else -1
             d = Vector((yan * (0.25 + 0.6 * abs(u)) + rnd.uniform(-0.15, 0.15), -0.25, -1.0)).normalized()
             d = (d - nr * d.dot(nr)).normalized()
             bas = p + nr * 0.0015 + Vector((0, 0, rnd.uniform(-0.002, 0.006)))
-            uz = (0.013 + 0.01 * abs(u)) * rnd.uniform(0.85, 1.2)
+            uz = (0.017 + 0.012 * abs(u)) * rnd.uniform(0.85, 1.2)   # gür, aşağı sarkan bıyık
             nok, nor = [], []
             for k in range(7):
                 t = k / 6
@@ -199,7 +199,7 @@ def biyik_kur(govde, rig, n, renk, gur=1.0, tohum=5):
             gen = [0.0032 * (1 - 0.75 * (k / 6) ** 1.4) + 0.0006 for k in range(7)]
             seritler.append((nok, nor, gen, [0.0022] * 7))
     kil = [(np.array([list(v) for v in nok]), np.array([list(v) for v in nor])) for nok, nor, gen, kal in seritler]
-    teller = tel.cocuklar(kil, 24, 0.0024, toplama=0.45, kabarma=0.7, tohum=tohum)
+    teller = tel.cocuklar(kil, 34, 0.003, toplama=0.4, kabarma=0.8, tohum=tohum)
     o = tel.nesne(f'biyikTel_{govde.name}', teller, 0.00022, 0.00006, tel.malzeme(f'biyik_{govde.name}', 0.9, 0.35, 0.45), rig, 'head')
     yaz('bıyık', govde.name, len(seritler), 'kılavuz', len(teller), 'tel')
     return o

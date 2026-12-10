@@ -6,7 +6,7 @@
 import bpy, bmesh, sys, os, math, time, random, json
 from mathutils import Vector, Matrix
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-import mh, carpisma, heykel
+import mh, carpisma, heykel, sac2
 import numpy as np
 from mh import yaz, yonlendir, dondur, el_kapa, avuc, bak, dunya, boya, boya_duz, abart, sac_kur, kas_kur, ten_stilize, kirp, cene, kas_kaldir
 
@@ -73,11 +73,11 @@ mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 # mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
 ten_stilize(g_e, (0.56, 0.31, 0.2), duzle=0.65, puruz=0.62, yanak=0.4)
 ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
-heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.55, (0.3, 0.26, 0.26)); heykel.sakal_tel(g_e, r_e, N_E)
+heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.85, (0.24, 0.22, 0.25)); heykel.sakal_tel(g_e, r_e, N_E, adet=22000)
 heykel.burun_topu(g_e, r_e, N_E, 0.0155); heykel.burun_topu(g_k, r_k, N_K, 0.0105)   # iri yuvarlak burun ucu
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
-heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=650)
-sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)
+sac2.tara(g_e, r_e, 'geri_dalgali', (0.92, 0.25), kilavuz=400, cocuk=115, tohum=4)       # örnekteki gibi kabarık, dalgalı, geriye
+sac2.tara(g_k, r_k, 'kut_dalgali', (0.82, 0.45), kilavuz=440, cocuk=120, tohum=5)        # çene hizasında hacimli küt
 kas_kur(g_e, r_e, (0.025, 0.017, 0.011), 1.25)
 kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.42)
 heykel.biyik_kur(g_e, r_e, N_E, (0.025, 0.017, 0.011))
