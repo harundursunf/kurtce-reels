@@ -166,8 +166,23 @@ kilim (numpy ile çizilen desen), sini + istikan + çaydanlık, pencereden güne
 **Saç ve ışık (kullanıcı istedi, aynı gün):** MakeHuman saçı yerine `mh.sac_kur(govde, rig, 'daginik'|'topuz', renk)`: kafa derisinden
 kesilen taban (saç çizgisi alında yüksek, yanda kulak üstü, ensede aşağı) + yüzeye sarılan kalın konik tutamlar (BVH ile yüzeye yatık),
 kafa kemiğine bağlı. Işık: sıcak yumuşak ana ışık yüzlere, iki arka ışık (sıcak/soğuk), çok hafif dolgu, kısık gök + güneş, koyu sıva.
-Son kareler `ciktilar/blender/ev6/ev-hepsi.png`. Kalan: Ferzende'nin yüzü hâlâ tekinsiz (soluk ten, göz), ten daha sıcak/pürüzsüz,
-tutamlar biraz "sosis" gibi (yassı tutam denenebilir), sonra canlandırma (kırpma, konuşma, jest) ve hareketli kısa klip.
+**Pixar'a yaklaştırma (2026-12-10, ev7–ev9; kullanıcı "gerçeğe yakınlığı yakala, önerini de yap"):** son kareler
+`ciktilar/blender/ev9/ev-hepsi.png`. Ten `mh.ten_stilize(govde, ton, duzle)`: ENHANCED_SSS grubunun kopyası, doku %55 sıcak düz tonla
+karışır, gözenek ve normal haritası kısık. Göz: MPFB `PROCEDURAL_EYES` (`k['goz']`: koyu kahve iris, iris/ak 0,42–0,44, cila 1);
+**ders:** göz grubunda kornea kırılan camdır, caustics kapalıyken iris ve ak kapkara çıkar → `_kornea_saydam` kornea bölgesini alpha ile
+saydam yapar. Gözler `eye-*-opened-up` ile açık (slit iri gözü kısık gösteriyordu). Kaş `mh.kas_kur`: MakeHuman kaş kartının orta
+çizgisi boyunca kalın, dışa sivrilen şeritler, ağırlıklar gövdeden (`orbicularis` hariç), kart gizli. Saç = **kütle + tutam**: kafa
+derisi yüzeyi, yere göre kalınlığı değişen kabuğa çevrilir (Solidify + ağırlık grubu, saç çizgisinde incelir; Ferzende en kalın 22 mm),
+üstüne elips kesitli yassı şerit tutamlar (`_serit_mesh`), komşular aynı yöne akar (Ferzende: sol yanda ayrım, yana-geriye).
+Işık: **ışık bağlama** (light linking): ana ve iki arka ışık yalnız `kisiler` koleksiyonunu aydınlatır → duvarda leke yok, arka plan
+koyu, yüzler parlak; oda için tavan ışığı + gaz lambası (arka duvarda raf, nokta ışık). **Ders:** alan ışığında `spread` daraltılınca
+enerji koni içinde toplanır, görüntü patlar (ev7). Duvar koyu sıcak sıva.
+**Hareketli klip (6 sn, 144 kare, 24 fps):** `--anim 0-143`; her kare taban pozdan (`mh.taban_kaydet/yukle`) bağımsız kurulur:
+`poz_e/poz_k(t)` çene (hece dalgası), el/kol jesti, baş sallama, kaş (`mh.kas_kaldir`), göz kırpma (`mh.kirp`: orbicularis03/04),
+nefes; Nesrin 4,25 sn'den kahkaha (çene, baş geriye, alt kapak yukarı). Çekimler: 0–2 ikili, 2–4 Ferzende yakın, 4–6 Nesrin yakın, yavaş
+itme. İstikan kadının `wrist.L` kemiğine bağlı. **İş akışı artık parçalı:** `node araclar/bulut.mjs blender <betik> "<args>" 5.2.5 evet
+<parça> [fps]` → `plan` + `ciz (i)` matrisi (betiğe `--parca i/N`) + `birlestir` (kare_*.png → `klip.mp4`, ffmpeg); `kareler` son
+tamamlanan çalıştırmayı indirir. Duran kareler 3 parçayla ~2 dk; yarım boy kare 70–80 sn, kurulum ~10 sn.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
