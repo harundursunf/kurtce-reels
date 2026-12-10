@@ -36,14 +36,20 @@ def tara(govde, rig, bicim, renk_melanin=(0.9, 0.3), kilavuz=380, cocuk=110, toh
     rnd = random.Random(tohum); rng = np.random.default_rng(tohum)
     hb = rig.data.bones['head']; c = (hb.head_local + hb.tail_local) / 2
     goz = rig.data.bones['eye.L'].head_local.z
-    if bicim == 'geri_dalgali':
-        me, c_, goz_, cizgi = mh._deri_kes(govde, rig, 0.052, -0.03, -0.1, 0.0015)       # favori ve ense dolu
-    else:
-        me, c_, goz_, cizgi = mh._deri_kes(govde, rig, 0.058, 0.0, -0.08, 0.0015)
+    kn = heykel.noktalar(govde, rig)
+    kulaklar = [Vector(k['merkez'].tolist()) for k in kn['kulak'].values()]
+    def kulak_cikar(me_, pay=0.034):
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(me_)
+        sil = [f for f in bm.faces if any((f.calc_center_median() - k).length < pay for k in kulaklar)]
+        bmesh.ops.delete(bm, geom=sil, context='FACES'); bm.to_mesh(me_); bm.free()
+    cizgiler = {'geri_dalgali': (0.052, 0.0, -0.1), 'kut_dalgali': (0.058, 0.0, -0.08)}[bicim]
+    me, c_, goz_, cizgi = mh._deri_kes(govde, rig, *cizgiler, 0.0015); kulak_cikar(me)
     bvh = kafa_bvh(govde, rig, c)
-    # koyu kafa derisi (teller arasından deri görünmesin)
+    # koyu kafa derisi (teller arasından deri görünmesin): saç çizgisinden 1,5 cm içeride biter, tellerin önünden taşmaz
+    me_t, _, _, _ = mh._deri_kes(govde, rig, cizgiler[0] + 0.016, cizgiler[1] + 0.02, cizgiler[2] + 0.018, 0.0012); kulak_cikar(me_t, 0.045)
     kok_malz = mh._sac_malz(f'sacKok_{govde.name}', (0.025, 0.017, 0.012), 0.8, 0.0)
-    taban = bpy.data.objects.new(f'sacTaban_{govde.name}', me); me.materials.append(kok_malz); mh._bagla(taban, rig)
+    taban = bpy.data.objects.new(f'sacTaban_{govde.name}', me_t); me_t.materials.append(kok_malz); mh._bagla(taban, rig)
     yuz = [(p.area, p) for p in me.polygons]; toplam = sum(a for a, _ in yuz)
     def kok_sec():
         x = rnd.random() * toplam
@@ -62,16 +68,16 @@ def tara(govde, rig, bicim, renk_melanin=(0.9, 0.3), kilavuz=380, cocuk=110, toh
         yan_isareti = 1.0 if r.x >= 0 else -1.0
         faz = rnd.uniform(0, 6.28); faz2 = rnd.uniform(0, 6.28)
         if bicim == 'geri_dalgali':
-            akis = Vector((r.x * 0.6, 1.0, 0.25 * on - 0.5 * (1 - ust))).normalized()          # geriye, yanlarda aşağı
-            uzun = (0.06 + 0.06 * ust + 0.03 * arka) * rnd.uniform(0.85, 1.15)
-            hacim = lambda s, u=ust: 0.004 + (0.012 + 0.02 * u) * _yum(s / 0.05)
-            dalga, dalga_boy, yercekimi = 0.006, rnd.uniform(0.028, 0.04), 0.25 + 0.5 * arka
+            akis = Vector((r.x * 0.35, 1.0, 0.25 * on - 0.25 * (1 - ust) - 0.6 * arka)).normalized()   # geriye; yanlar kulak üstünden geriye
+            uzun = (0.055 + 0.06 * ust + 0.03 * arka) * rnd.uniform(0.85, 1.15)
+            hacim = lambda s, u=ust: 0.004 + (0.007 + 0.024 * u) * _yum(s / 0.05)
+            dalga, dalga_boy, yercekimi = 0.0055, rnd.uniform(0.05, 0.07), 0.15 + 0.5 * arka
         else:
             sol = r.x > ayrim - c.x                                                            # ayrımın solu sola, sağı sağa taranır
-            akis = Vector((0.9 if sol else -0.9, 0.25 * arka - 0.1, -0.6)).normalized()
+            akis = Vector((0.9 if sol else -0.9, 0.25 * arka - 0.1 + 0.45 * on, -0.6 + 0.3 * on)).normalized()   # öndekiler gözden uzağa, yana
             uzun = max(0.05, (p.z - z_son) * 1.25 + 0.03) * rnd.uniform(0.92, 1.08)
             hacim = lambda s, u=ust: 0.003 + (0.008 + 0.014 * u) * _yum(s / 0.04)
-            dalga, dalga_boy, yercekimi = 0.005, rnd.uniform(0.035, 0.05), 1.0
+            dalga, dalga_boy, yercekimi = 0.005, rnd.uniform(0.055, 0.075), 1.0
         adim = 18; ds = uzun / adim
         P = [p.copy()]; NR = [nn.copy()]
         d = (nn * 0.5 + akis).normalized(); s = 0.0
@@ -87,7 +93,7 @@ def tara(govde, rig, bicim, renk_melanin=(0.9, 0.3), kilavuz=380, cocuk=110, toh
             q = P[-1] + d * ds
             yan = d.cross(n1).normalized()
             q += yan * dalga * (math.sin(6.283 * s / dalga_boy + faz) - math.sin(6.283 * (s - ds) / dalga_boy + faz))
-            q += n1 * dalga * 0.5 * (math.cos(6.283 * s / dalga_boy + faz2) - math.cos(6.283 * (s - ds) / dalga_boy + faz2))
+            q += n1 * dalga * 0.3 * (math.cos(6.283 * s / dalga_boy + faz2) - math.cos(6.283 * (s - ds) / dalga_boy + faz2))
             loc, n2, _, _ = bvh.find_nearest(q, 0.3)
             if loc is not None:
                 n2 = _dis_normal(loc, n2, c); ger = hacim(s)
@@ -96,7 +102,7 @@ def tara(govde, rig, bicim, renk_melanin=(0.9, 0.3), kilavuz=380, cocuk=110, toh
             if bicim == 'kut_dalgali' and q.z < z_son - 0.01: break
             P.append(q); NR.append(n1.copy())
         kilavuzlar.append((np.array([list(v) for v in P]), np.array([list(v) for v in NR])))
-    teller = tel.cocuklar(kilavuzlar, cocuk, 0.0085, toplama=0.55, kabarma=0.8, kisalma=0.12, tohum=tohum, dalga=0.0006)
+    teller = tel.cocuklar(kilavuzlar, cocuk, 0.0085, toplama=0.55, kabarma=0.8, kisalma=0.12, tohum=tohum, dalga=0.00025)
     # çocuk teller de kafaya girmesin (en az 1,5 mm dışarıda)
     duz = 0
     for t in teller:
