@@ -66,14 +66,14 @@ abart(g_k, {'l-eye-scale-incr': 1.8, 'r-eye-scale-incr': 1.8, 'head-round': 0.9,
             'nose-scale-vert-decr': 0.6, 'nose-scale-horiz-decr': 0.4})
 yaz('abartıldı', f'{time.time() - t0:.0f} sn')
 # kodla heykel: kaydırıcı sınırının ötesinde karikatür biçim (gönderilen örnekteki gibi uzun iri burun, büyük kulak, ağır kaş)
-N_E = heykel.heykel(g_e, r_e, burun=(3.4, 1.25, 1.0, 9), burun_ucu=0.0, yumru=1.0, kulak=1.5, kas_cikinti=0.006, yuz_uzun=1.1)
+N_E = heykel.heykel(g_e, r_e, burun=(3.3, 1.3, 1.0, 14), burun_ucu=0.0, yumru=1.1, kulak=1.5, kas_cikinti=0.006, yuz_uzun=1.1)
 N_K = heykel.heykel(g_k, r_k, burun=(1.5, 1.05, 1.0, 3), burun_ucu=0.0, yumru=0.35, kulak=1.15, dudak=0.003)
 # ten: dokunun lekeleri bastırılır, sıcak düz ton (doğrusal renk), gözenek kabartısı yok
 mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 # mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
 ten_stilize(g_e, (0.56, 0.31, 0.2), duzle=0.65, puruz=0.62, yanak=0.4)
 ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
-heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.85, (0.22, 0.19, 0.2))
+heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 1.0, (0.18, 0.16, 0.17))
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
 heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=650)
 sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)

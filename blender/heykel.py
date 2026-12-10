@@ -208,7 +208,7 @@ def biyik_kur(govde, rig, n, renk, gur=1.0, tohum=5):
 def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
     """Kıvırcık mat saç: kafa derisinden kalın kütle + üstünde yuvarlanan sarmal bukleler (yüzeye yatık, iç içe)."""
     rnd = random.Random(tohum)
-    me, c, goz, cizgi = mh._deri_kes(govde, rig, 0.07, 0.025, -0.05, 0.002)
+    me, c, goz, cizgi = mh._deri_kes(govde, rig, 0.05, 0.018, -0.05, 0.002)   # alçak saç çizgisi
     def sinirla(x): return max(0.0, min(1.0, x))
     def kalinlik(q):
         kenar = 0.35 + 0.65 * sinirla((q.z - cizgi(q)) / 0.025)
