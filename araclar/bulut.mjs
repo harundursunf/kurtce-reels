@@ -62,6 +62,21 @@ if (komut === 'baslat') {
   spawnSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Force '${zip}' '${hedef}'`]);
   rmSync(zip);
   console.log(`indirildi (#${c.run_number}): ${hedef}\n${readdirSync(hedef).join('  ')}`);
+} else if (komut === 'parcalar') {
+  // node araclar/bulut.mjs parcalar <çalıştırma no> [hedef=ciktilar/blender/parcalar] → Blender çalıştırmasının parca-* eklerini tek klasöre açar
+  const hedef = join(kok, arg[1] || 'ciktilar/blender/parcalar');
+  const kosular = (await (await ist('/actions/workflows/blender.yml/runs?per_page=30')).json()).workflow_runs;
+  const c = kosular.find((x) => String(x.run_number) === String(arg[0]));
+  if (!c) { console.error('çalıştırma yok'); process.exit(1); }
+  const ekler = (await (await ist(`/actions/runs/${c.id}/artifacts?per_page=100`)).json()).artifacts.filter((x) => x.name.startsWith('parca-') && !x.expired);
+  mkdirSync(hedef, { recursive: true });
+  for (const a of ekler) {
+    const zip = join(hedef, `_${a.name}.zip`);
+    writeFileSync(zip, Buffer.from(await (await ist(a.archive_download_url)).arrayBuffer()));
+    spawnSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -Force '${zip}' '${hedef}'`]);
+    rmSync(zip); console.log(`${a.name} açıldı`);
+  }
+  console.log(`${ekler.length} parça → ${hedef}`);
 } else if (komut === 'indir') {
   const hedef = join(kok, arg[0] || 'ciktilar');
   const c = (await (await ist('/actions/workflows/render.yml/runs?per_page=10&status=success')).json()).workflow_runs[0];
@@ -81,5 +96,5 @@ if (komut === 'baslat') {
     console.log(`===== ${j.name}`); console.log(satirlar.slice(-Number(arg[1] || 40)).join('\n'));
   }
 } else {
-  console.log('komut: baslat | durum | bekle | indir | log | blender | kareler');
+  console.log('komut: baslat | durum | bekle | indir | log | blender | kareler | parcalar');
 }

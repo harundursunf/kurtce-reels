@@ -47,7 +47,14 @@ jobs:
         run: |
           mkdir -p ~/blender
           curl -sL "https://download.blender.org/release/Blender${SURUM%.*}/blender-${SURUM}-linux-x64.tar.xz" | tar xJ -C ~/blender --strip-components=1
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libegl1 xvfb libgl1-mesa-dri libegl-mesa0 > /dev/null
+      - name: Kütüphaneler
+        run: |
+          # sunucu imajları arasında paket adları değişebiliyor: her paket ayrı kurulur, eksik olan atlanır
+          sudo apt-get update -qq || true
+          for p in libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libegl1 xvfb libgl1-mesa-dri libegl-mesa0; do
+            sudo apt-get install -y -qq $p > /dev/null 2>&1 || echo "kurulamadı: $p"
+          done
+          which xvfb-run
       - run: nproc && free -g && ~/blender/blender --version | head -1
       - name: MakeHuman önbelleği
         if: inputs.mpfb == 'evet'
@@ -92,6 +99,7 @@ jobs:
           path: out/blender
       - name: Kareleri videoya çevir
         run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
           ls out/blender | head -50
           if ls out/blender/kare_*.png > /dev/null 2>&1; then
             ffmpeg -hide_banner -loglevel error -y -framerate ${{ inputs.fps }} -i out/blender/kare_%04d.png \
