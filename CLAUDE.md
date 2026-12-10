@@ -214,7 +214,13 @@ eğrileri (`bpy.data.hair_curves`, `add_curves`) + Cycles Principled Hair (melan
 tutamlardan çocuk teller (`cocuklar`: kökte diske dağılır, uca doğru toplanır, deriye girmez); teller kemiğe bağlı (saç/bıyık kafa,
 kaş `oculi01.L/R`, sakal: ağız çizgisi altı `jaw`, üstü kafa). Nesrîn topuz ~25 bin tel, Ferzende kıvırcık ~12 bin tel + bıyık 2 bin
 + kısa sakal 16 bin; kaş kalınlığı `kas_kur(kalin)` (kadında dar bant). Işık bağlamada CURVES de `kisiler`e girer. Burun (2.2, 1.2, 1.0,
-10) + yumru 0,7 + top 15,5 mm. Kareler `ciktilar/blender/tel2/hepsi.png` (onay bekliyor). Kalan: şakakta favori yok. Sonra dudak senkronu (MakeHuman `faceunits01`/`visemes02` paketleri,
+10) + yumru 0,7 + top 15,5 mm. Kareler `ciktilar/blender/tel2/hepsi.png` → kullanıcı **reddetti** ("saçlar aşırı kötü"; örnek: kabarık, iri yumuşak dalgalı,
+favori ve ense dolu). **Saç baştan `blender/sac2.py` (`tara`):** kuaför taraması: kılavuz kökten tarama yönünde uzar, kafa+boyun+kulak
+yüzeyinden (dışa normal) hacim kadar uzak tutulur (`hacim(s)`), iri yumuşak dalga (5–7 cm boy), yerçekimi; çocuk teller (115–120)
+ve her tel noktası kafadan en az 1,5 mm dışarıda. Biçimler `geri_dalgali` (Ferzende: geriye, yanlar kulak üstünden, ense kısa, uçlar
+yukarı) ve `kut_dalgali` (Nesrîn: yandan ayrık, çene hizası, öndekiler gözden uzağa). Koyu taban saç çizgisinden 1,5 cm içeride (yoksa
+alında şerit), kulak çevresi kafa derisinden çıkarılır (yoksa kulak kask gibi örtülür). Kareler `ciktilar/blender/sac5/hepsi.png`
+(onay bekliyor). Sonra dudak senkronu (MakeHuman `faceunits01`/`visemes02` paketleri,
 `https://files.makehumancommunity.org/functional/<paket>.zip`) ve canlı yüz.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
