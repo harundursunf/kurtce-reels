@@ -202,6 +202,15 @@ güvenilmez: MakeHuman gövdesi kıyafet altında maskeli, kıyafet açık kabuk
 Ölçüm: 380 karede mobilya/zemin içe geçme 0 mm; el sıkışmada 7 kare 3–9 mm giriyordu → karede ölçüp arayı açan adım + `--kareler`
 ile yalnız o kareler yeniden çizildi (hepsi 0 mm). 20 sunucu ~35 dk (kare ~92 sn, %70 boy, 32 örnek). Kullanıcı çizimi "çok beğenmedi":
 neyin (yüz, vücut, oda, renk) beğenilmediği sorulacak.
+**Kodla heykel (2026-12-10, kullanıcı: "yüzler heykel gibi, saç çok parlak; gönderdiğim gibi yap" — örnek: uzun iri burunlu, kalın kaşlı,
+bıyıklı, kıvırcık mat saçlı stilize iki adam):** `blender/heykel.py`. `noktalar()` yüz işaretlerini ağdan bulur (burun ucu/kökü/altı,
+dudak, kulak); `heykel()` yeni şekil anahtarı + `HS.refit`: burun ekseni öne uzar, kesit uca doğru büyür (`yumru`), sarkma açısı;
+kulak, kaş kemeri, uzun alt yüz, dudak. **Ders:** kökten ölçek burnu aşağı hortum yapar; taban ağda burun ucunda az köşe var, uç
+sivri kalır → `burun_topu()`: inceltmeden SONRA Cast (küre) değiştiricisi, köşe grubu yalnız uçta, merkez kafa kemiğine bağlı boş
+nesne → iri yuvarlak uç. `sakal_isaretle/sakal_golgesi` (noktalı koyu gölge, burun ve dudak hariç), `biyik_kur` (dudağa ışınla, burna
+çarparsa arkasından), `kivircik_kur` (kalın kütle + iç içe kalın "C" bukleler). Saç ve ten mat (pürüz 0,6–0,8, cila 0).
+Kareler `ciktilar/blender/heykel7/hepsi.png` (onay bekliyor); sonra dudak senkronu (MakeHuman `faceunits01`/`visemes02` paketleri,
+`https://files.makehumancommunity.org/functional/<paket>.zip`) ve canlı yüz.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
