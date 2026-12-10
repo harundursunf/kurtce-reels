@@ -209,7 +209,12 @@ kulak, kaş kemeri, uzun alt yüz, dudak. **Ders:** kökten ölçek burnu aşağ
 sivri kalır → `burun_topu()`: inceltmeden SONRA Cast (küre) değiştiricisi, köşe grubu yalnız uçta, merkez kafa kemiğine bağlı boş
 nesne → iri yuvarlak uç. `sakal_isaretle/sakal_golgesi` (noktalı koyu gölge, burun ve dudak hariç), `biyik_kur` (dudağa ışınla, burna
 çarparsa arkasından), `kivircik_kur` (kalın kütle + iç içe kalın "C" bukleler). Saç ve ten mat (pürüz 0,6–0,8, cila 0).
-Kareler `ciktilar/blender/heykel7/hepsi.png` (onay bekliyor); sonra dudak senkronu (MakeHuman `faceunits01`/`visemes02` paketleri,
+Kullanıcı: "burnu o kadar abartma, yan görünüş kötü, saçlar kalın; tel tel çiz, sakalı da" → **tel tel saç `blender/tel.py`**: Blender saç
+eğrileri (`bpy.data.hair_curves`, `add_curves`) + Cycles Principled Hair (melanin, cila yok, `cycles_curves.shape='THICK'`); kılavuz
+tutamlardan çocuk teller (`cocuklar`: kökte diske dağılır, uca doğru toplanır, deriye girmez); teller kemiğe bağlı (saç/bıyık kafa,
+kaş `oculi01.L/R`, sakal: ağız çizgisi altı `jaw`, üstü kafa). Nesrîn topuz ~25 bin tel, Ferzende kıvırcık ~12 bin tel + bıyık 2 bin
++ kısa sakal 16 bin; kaş kalınlığı `kas_kur(kalin)` (kadında dar bant). Işık bağlamada CURVES de `kisiler`e girer. Burun (2.2, 1.2, 1.0,
+10) + yumru 0,7 + top 15,5 mm. Kareler `ciktilar/blender/tel2/hepsi.png` (onay bekliyor). Kalan: şakakta favori yok. Sonra dudak senkronu (MakeHuman `faceunits01`/`visemes02` paketleri,
 `https://files.makehumancommunity.org/functional/<paket>.zip`) ve canlı yüz.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
