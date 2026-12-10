@@ -52,7 +52,7 @@ def noktalar(govde, rig):
 
 def _yumusak(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 
-def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas_cikinti=0.0, yuz_uzun=1.0, dudak=0.0):
+def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas_cikinti=0.0, yuz_uzun=1.0, dudak=0.0, yumru=0.0):
     """Yüzü yontar (yeni şekil anahtarı 'heykel', sonra kıyafet/kaş/kirpik yeniden oturtulur).
     burun = (ileri, en, boy, sarkma derecesi) ölçekleri burun kökü çevresinde; burun_ucu: uçta yuvarlak şişkinlik (m);
     kulak: kulak ölçeği; kas_cikinti: kaş kemerini öne-aşağı (m); yuz_uzun: burun altından çeneye dikey ölçek; dudak: dudak dolgunluğu (m)."""
@@ -66,7 +66,9 @@ def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas
     w *= _yumusak((co[:, 2] - (n['alt'][2] - 0.003)) / 0.007)     # burun altından aşağısı (üst dudak, bıyık yeri) kıpırdamaz
     sy, sx, sz, sark = burun
     d = co - kok
-    olc = d * np.array([sx, sy, sz])
+    eks = uc - kok; t_ = np.clip((d @ eks) / max(eks @ eks, 1e-9), 0, 1.3)   # kökten uca konum
+    gen = 1 + yumru * t_ ** 1.5                                              # uca doğru kalınlaşır (yumru burun)
+    olc = d * np.stack([sx * gen, np.full(len(d), sy), sz * gen], 1)
     a = math.radians(sark); ca, sa = math.cos(a), math.sin(a)
     # x ekseni çevresinde döndürme: öne (-y) bakan uç aşağı (-z) iner
     oy = olc[:, 1] * ca - olc[:, 2] * sa; oz = olc[:, 1] * sa + olc[:, 2] * ca
@@ -76,9 +78,9 @@ def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas
         uc2 = kok + ((uc - kok) * np.array([sx, sy, sz]))
         dy, dz = uc2[1] - kok[1], uc2[2] - kok[2]
         uc2 = kok + np.array([uc2[0] - kok[0], dy * ca - dz * sa, dy * sa + dz * ca])
-        merkez = uc2 + np.array([0, 0.012, 0.002])
+        merkez = uc2 + (kok - uc2) / max(np.linalg.norm(kok - uc2), 1e-6) * 0.016 + np.array([0, 0, -0.004])
         r = np.linalg.norm(yeni - merkez, axis=1)
-        w2 = _yumusak((0.03 - r) / 0.02) * w
+        w2 = _yumusak((0.042 - r) / 0.03) * w
         yon = (yeni - merkez) / np.maximum(r[:, None], 1e-6)
         yeni += yon * (burun_ucu * w2)[:, None]
     # kulaklar: kök çevresinde büyüt, biraz dışa aç
