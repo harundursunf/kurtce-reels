@@ -283,8 +283,8 @@ class Oyuncu:
         for yan in 'LR':
             for ad in TEMAS:
                 secim, en_iyi = None, None
-                for dis in (0.0, 0.35, 0.7, 1.0, 1.4):
-                    for ek in (0.0, 0.008, 0.016, 0.026, 0.038, 0.052):
+                for ek in (0.0, 0.006, 0.012, 0.02, 0.03, 0.042):          # önce el yakın kalsın; dirsek açılarak çözülsün
+                    for dis in (0.0, 0.4, 0.8, 1.2, 1.7):
                         self.duzelt[(ad, yan)] = (ek, dis); sifirla(); self.jest_kur(ad, yan)
                         d, bos = olc(self.rig, yan)
                         if en_iyi is None or d < en_iyi[0]: en_iyi = (d, ek, dis)

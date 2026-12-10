@@ -104,20 +104,16 @@ for r, b in ((r_e, 1.1), (r_k, 1.18)):
 mh.guncelle(); carpisma.etiketleri_kaydet(r_e); carpisma.etiketleri_kaydet(r_k)
 
 # ───────────────────────── pozlar (iskelet uzayı: x sol, -y ön, z yukarı) ─────────────────────────
-def oturt(r, bacak_ac=0.08):
-    r['bacak_ac'] = bacak_ac; r['govde'] = (g_e if r == r_e else g_k).name
-    for yan, s in (('L', 1), ('R', -1)): yonlendir(r, f'upperleg01.{yan}', (s * bacak_ac, -1, -0.06))
+def oturt(r, ac_L, ac_R):
+    """ac_L / ac_R: sol / sağ uyluğun yana açıklığı (+ dışa). Karşıdakine yakın bacak içe dönük tutulur (ayaklar çarpışmasın)."""
+    r['bacak_ac_L'], r['bacak_ac_R'] = ac_L, ac_R; r['govde'] = (g_e if r == r_e else g_k).name
+    for yan, s, ac in (('L', 1, ac_L), ('R', -1, ac_R)): yonlendir(r, f'upperleg01.{yan}', (s * ac, -1, -0.06))
     carpisma.bacak(r, 'L', 0.3); carpisma.bacak(r, 'R', 0.3)
     dondur(r, 'spine05', (1, 0, 0), -6)   # sırt minderlere hafif yaslı
     dondur(r, 'spine03', (1, 0, 0), 4)
-oturt(r_e, 0.1)
-# erkek: sağ eliyle anlatıyor (avuç dışa açık); sol eli dizinde (yerleştirmeden sonra, ölçerek)
-yonlendir(r_e, 'upperarm01.R', (-0.35, -0.35, -0.87))
-yonlendir(r_e, 'lowerarm01.R', (-0.2, -0.55, 0.81))
-dondur(r_e, 'wrist.R', (0, 0, 1), -20)
-el_kapa(r_e, 'R', 0.12, 0.3)
-dondur(r_e, 'spine03', (0, 1, 0), 4)   # anlatırken hafif yana eğik
-oturt(r_k, 0.03)
+oturt(r_e, -0.1, 0.14)      # sol (Nesrîn'e yakın) bacak içe, sağ dışa
+# eller yerleştirmeden sonra uyluklara konur (ölçerek); jestler oyunculuk motorundan gelir
+oturt(r_k, 0.1, -0.1)       # sağ (Ferzende'ye yakın) bacak içe
 
 # ───────────────────────── mekân ─────────────────────────
 def malz(ad):

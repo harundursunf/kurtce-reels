@@ -225,7 +225,7 @@ def bacak(rig, yan, k, ayak=-0.2, diz=None):
     """Baldırı öne (k büyüdükçe öne uzanır), ayağı (ayak: eğim, küçüldükçe uç aşağı) yönlendirir; diz verilirse uyluk o kadar
     yukarı kalkar (uzun bacak alçak oturakta: dizler kalçadan yüksek). İskelet uzayı."""
     s = 1 if yan == 'L' else -1
-    if diz is not None: mh.yonlendir(rig, f'upperleg01.{yan}', (s * rig.get('bacak_ac', 0.06), -1, diz))
+    if diz is not None: mh.yonlendir(rig, f'upperleg01.{yan}', (s * rig.get('bacak_ac_' + yan, rig.get('bacak_ac', 0.06)), -1, diz))
     mh.yonlendir(rig, f'lowerleg01.{yan}', (s * 0.03, -k, -1))
     mh.yonlendir(rig, f'foot.{yan}', (s * 0.05, -1, ayak))
 
@@ -245,7 +245,7 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.22, tur=14):
         rig.location.y -= fazla
     def olc():
         co, _ = kisi_ag(rig); yx = _yerel_x(rig, co); et = etiketle(rig, co)
-        kalca = np.array([e.startswith(('pelvis', 'root', 'spine', 'upperleg01')) for e in et])
+        kalca = np.array([not e.startswith(('foot', 'toe')) for e in et])     # dizler önde olduğu için üst yüze giren kalça/uyluk/etektir
         alt = np.array([e.startswith(('lowerleg', 'foot', 'toe')) for e in et])
         kaldir, it, bac = 0.0, Vector(), {'L': 0.0, 'R': 0.0}
         for o in (minder, sedir):
@@ -321,25 +321,31 @@ def el_girisim(rig, yan, bacak_yan):
     A, B = kemik_parcalari(rig, BACAK, bacak_yan)
     return ic_derinlik_eksen(co[el_maskesi(et, yan, rig)], bvh, A, B)
 
-def el_dize(rig, yan, kapa=0.18, oran=0.62):
+def el_dize(rig, yan, kapa=0.08, oran=0.6):
+    """El uyluğun üstünde, uyluğun eğimine yatık: parmaklar dize doğru (hafif içe), avuç yüzeye paralel ve yüzeyden ~1,3 cm
+    (elin yarı kalınlığı). Girme ölçülür (eksen tabanlı), varsa el yüzey normali boyunca kaldırılır."""
     s = 1 if yan == 'L' else -1
-    R = rig.matrix_world.to_3x3(); guncelle()
-    P = (rig.matrix_world @ rig.pose.bones[f'upperleg01.{yan}'].head).lerp(rig.matrix_world @ rig.pose.bones[f'lowerleg01.{yan}'].head, oran)
+    M = rig.matrix_world; R = M.to_3x3(); guncelle()
+    kalca = M @ rig.pose.bones[f'upperleg01.{yan}'].head; diz = M @ rig.pose.bones[f'lowerleg01.{yan}'].head
+    P = kalca.lerp(diz, oran); uyl = (diz - kalca).normalized()
     bvh, _, _ = bacak_bvh(rig, yan)
-    vur = bvh.ray_cast(P + Vector((0, 0, 0.3)), Vector((0, 0, -1)), 0.6) if bvh else (None,)
-    ust = vur[0] if vur and vur[0] is not None else P + Vector((0, 0, 0.07))
-    ileri = (R @ Vector((0, -1, 0))); ileri.z = 0; ileri.normalize()
-    hedef = ust + Vector((0, 0, 0.013))
-    f_t = (ileri + Vector((0, 0, -0.15))).normalized()
-    a_t = R @ Vector((-s, 0, 0))
+    vur = bvh.ray_cast(P + Vector((0, 0, 0.3)), Vector((0, 0, -1)), 0.6) if bvh else (None, None)
+    if vur and vur[0] is not None: ust, nrm = vur[0], vur[1].normalized()
+    else: ust, nrm = P + Vector((0, 0, 0.07)), Vector((0, 0, 1))
+    if nrm.dot(ust - P) < 0: nrm = -nrm                                # dışa (uyluk ekseninden uzağa)
+    ic = (R @ Vector((-s, 0, 0))).normalized()
+    f_t = (uyl + ic * 0.22); f_t = (f_t - nrm * f_t.dot(nrm)).normalized()   # yüzeye teğet, dize doğru, hafif içe
+    n_avuc = -nrm
+    a_t = (n_avuc.cross(f_t) if yan == 'L' else f_t.cross(n_avuc)).normalized()
+    hedef = ust + nrm * 0.013
     kutup = R @ Vector((s * 0.6, 0.4, -1))
     mh.el_kapa(rig, yan, kapa, 0.4)
     kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
     d = 0.0
-    for _ in range(8):
+    for _ in range(10):
         d, _ = el_girisim(rig, yan, yan)
         if d < 0.0012: break
-        hedef += Vector((0, 0, 1)) * (d + 0.0015)
+        hedef += nrm * (d + 0.0012)
         kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
     yaz('el uylukta', rig.name, yan, f'girme {d * 1000:.1f} mm', f'hedefe {kalan * 1000:.1f} mm', f'yüzeyden {(hedef - ust).length * 1000:.0f} mm')
     return d
