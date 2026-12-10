@@ -253,3 +253,27 @@ def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
     s2 = to.modifiers.new('yum', 'SUBSURF'); s2.levels = 0; s2.render_levels = 1
     yaz('kıvırcık saç', govde.name, len(seritler), 'bukle', f'kütle {enb * 1000:.0f} mm')
     return taban, to
+
+def burun_topu(govde, rig, n, R, bas_olcek=1.0):
+    """Sivri burun ucunu iri yuvarlak topa çevirir: inceltmeden SONRA çalışan Cast (küre) değiştiricisi, yalnız burun ucundaki
+    köşe grubunda; küre merkezi kafa kemiğine bağlı bir boş nesne (baş dönünce burunla gider). Taban ağda uçta az köşe olduğu için
+    yontma bunu yapamıyordu; sık ağda küreye çekme pürüzsüz top verir."""
+    from mathutils import Matrix
+    co = dinlenme_co(govde)
+    burun = (co[:, 1] < n['dudak'][1] - 0.012) & (co[:, 2] > n['alt'][2] - 0.004) & (np.abs(co[:, 0] - n['goz'][0]) < 0.05)
+    uc = co[burun][co[burun][:, 1].argmin()]
+    C = uc + np.array([0, R * 0.95, -R * 0.15])
+    r = np.linalg.norm(co - C, axis=1)
+    agirlik = _yumusak((R * 2.2 - r) / (R * 1.2)) * burun
+    vg = govde.vertex_groups.get('burun_topu') or govde.vertex_groups.new(name='burun_topu')
+    for i in np.nonzero(agirlik > 0.001)[0]: vg.add([int(i)], float(agirlik[i]), 'REPLACE')
+    bos = bpy.data.objects.new(f'burunTopu_{govde.name}', None); bpy.context.scene.collection.objects.link(bos)
+    bos.empty_display_size = R
+    guncelle()
+    bos.parent = rig; bos.parent_type = 'BONE'; bos.parent_bone = 'head'
+    guncelle(); bos.matrix_world = rig.matrix_world @ Matrix.Translation(Vector(C.tolist()))
+    m = govde.modifiers.new('burunTopu', 'CAST')
+    m.cast_type = 'SPHERE'; m.factor = 1.0; m.size = R; m.radius = 0.0; m.use_radius_as_size = False
+    m.use_transform = True; m.object = bos; m.vertex_group = 'burun_topu'
+    yaz('burun topu', govde.name, f'R {R * 1000:.0f} mm', int((agirlik > 0.05).sum()), 'köşe', 'değiştiriciler', [x.type for x in govde.modifiers])
+    return bos

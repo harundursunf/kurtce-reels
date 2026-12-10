@@ -74,6 +74,7 @@ mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 ten_stilize(g_e, (0.56, 0.31, 0.2), duzle=0.65, puruz=0.62, yanak=0.4)
 ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
 heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 1.0, (0.18, 0.16, 0.17))
+heykel.burun_topu(g_e, r_e, N_E, 0.019); heykel.burun_topu(g_k, r_k, N_K, 0.0105)   # iri yuvarlak burun ucu
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
 heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=650)
 sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)
