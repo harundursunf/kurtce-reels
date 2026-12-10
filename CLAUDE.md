@@ -220,7 +220,13 @@ yüzeyinden (dışa normal) hacim kadar uzak tutulur (`hacim(s)`), iri yumuşak 
 ve her tel noktası kafadan en az 1,5 mm dışarıda. Biçimler `geri_dalgali` (Ferzende: geriye, yanlar kulak üstünden, ense kısa, uçlar
 yukarı) ve `kut_dalgali` (Nesrîn: yandan ayrık, çene hizası, öndekiler gözden uzağa). Koyu taban saç çizgisinden 1,5 cm içeride (yoksa
 alında şerit), kulak çevresi kafa derisinden çıkarılır (yoksa kulak kask gibi örtülür). Kareler `ciktilar/blender/sac5/hepsi.png`
-(onay bekliyor). Sonra dudak senkronu (MakeHuman `faceunits01`/`visemes02` paketleri,
+(kullanıcı: "biraz oldu gibi, devam"). **Dudak senkronu + canlı yüz:** `faceunits01` (ARKit 52, CC0) iş akışında indirilir
+(`~/mh/faceunits01.zip`, önbellek `mpfb-2.0.18-sistem-2`), `mh.hazirla` açar, `mh.yuz_birimleri(govde)` yükler ve alt ağlara aktarır
+(`FaceService.load_targets/interpolate_targets`; anahtar adları ARKit adları). `araclar/ev-diyalog-zaman.py` → `dudak`: Kürtçe harf →
+ağız şekli (A E I O U W M F S K), metin parçaları (noktalama) sesin sessizlik bölümlerine eşlenir, harfler ağırlıkla yayılır,
+Gauss geçişle karışır, çene sesin şiddetiyle ölçeklenir; `vurgu` (şiddet tepeleri). `ev.py` `yuz()`: her karede birimler + çene kemiği
+(16°), gülümseme + yanak/gamze, kahkahada göz kısılır, vurguda kaş ve baş, `sakkad` göz kaçamakları. Kontrol `ciktilar/blender/dudak1/`.
+Sonra (MakeHuman `faceunits01`/`visemes02` paketleri,
 `https://files.makehumancommunity.org/functional/<paket>.zip`) ve canlı yüz.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
