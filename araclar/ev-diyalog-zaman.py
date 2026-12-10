@@ -116,6 +116,69 @@ def bolumler(x, sr, esik=0.06, en_az=0.11):
         i += 1
     return out
 
+UNLU = set('aâeêéiîıoöuûü')
+def heceler(metin):
+    """Metni hecelere böler: [(hece harfleri, kelime sırası, parça sonu mu)]. Her ünlü bir hece çekirdeği; öndeki ünsüzler o heceye,
+    kelime sonundaki ünsüzler son heceye. Noktalama = parça sınırı (orada durak beklenir)."""
+    out = []; ki = 0
+    for parca in [p for p in re.split(r'[,.:;!?…]+', metin) if p.strip()]:
+        ks = parca.split()
+        for wi, k in enumerate(ks):
+            harf = [h for h in k.lower() if h in HARF]; hece, biriken = [], ''
+            for h in harf:
+                biriken += h
+                if h in UNLU: hece.append(biriken); biriken = ''
+            if biriken:
+                if hece: hece[-1] += biriken
+                else: hece.append(biriken)
+            for hi, hc in enumerate(hece): out.append([hc, ki, False, k if hi == 0 else None])
+            ki += 1
+        if out: out[-1][2] = True
+    return out
+
+def hizala(x, sr, metin, adim=0.01):
+    """Heceleri sese oturtur (yarı-Markov dinamik programlama): hece = sesli kareler, durak = sessiz kareler; her hecenin
+    beklenen süresi harf ağırlığıyla orantılı. Döndürür: [(hece, bas sn, son sn, kelime sırası, kelime ya da None)]."""
+    pen = int(sr * adim); n = len(x) // pen
+    e = np.array([np.sqrt(np.mean(x[i * pen:(i + 1) * pen] ** 2)) for i in range(n)]); e = e / max(e.max(), 1e-9)
+    e = np.convolve(e, np.ones(3) / 3, 'same')
+    v = np.clip((e - 0.035) / 0.07, 0, 1)                      # 0 sessiz … 1 sesli
+    H = heceler(metin); N = len(H)
+    w = np.array([sum(AGIRLIK[HARF[h]] for h in hc[0]) for hc in H])
+    hiz = max(v.sum(), 1.0) / w.sum()                           # kare / ağırlık
+    mu = np.maximum(4, w * hiz); sg = np.maximum(3.0, 0.5 * mu)
+    kv = np.concatenate([[0], np.cumsum(v)]); ku = np.concatenate([[0], np.cumsum(1 - v)])
+    C_US, C_SV, C_ARA = 2.2, 3.0, 0.12                          # hecede sessiz kare, durakta sesli kare, parça içi boşluk cezaları
+    EKSI = -1e18
+    B = np.full((N + 1, n + 1), EKSI); A = np.full((N + 1, n + 1), EKSI); geri = np.zeros((N + 1, n + 1), np.int32)
+    B[0, 0] = 0.0
+    for t in range(1, n + 1): B[0, t] = B[0, t - 1] - C_SV * v[t - 1]                # baştaki durak
+    for i in range(1, N + 1):
+        dmax = int(min(n, mu[i - 1] + 4 * sg[i - 1])) ; dmin = 3
+        for t in range(dmin, n + 1):
+            en, eni = EKSI, 0
+            for d in range(dmin, min(dmax, t) + 1):
+                o = B[i - 1, t - d]
+                if o <= EKSI / 2: continue
+                sk = o - C_US * (ku[t] - ku[t - d]) - 0.5 * ((d - mu[i - 1]) / sg[i - 1]) ** 2 + 0.25 * (kv[t] - kv[t - d])
+                if sk > en: en, eni = sk, d
+            A[i, t] = en; geri[i, t] = eni
+        ara = 0.0 if H[i - 1][2] else C_ARA                      # parça sonunda durak serbest
+        B[i, 0] = EKSI
+        for t in range(1, n + 1):
+            B[i, t] = max(A[i, t], B[i, t - 1] - C_SV * v[t - 1] - ara)
+    # geri izleme
+    t = n; out = []
+    for i in range(N, 0, -1):
+        while t > 0 and B[i, t] > A[i, t] + 1e-9: t -= 1         # sondaki / aradaki durak
+        d = geri[i, t]; out.append((H[i - 1][0], (t - d) * adim, t * adim, H[i - 1][1], H[i - 1][3])); t -= d
+    return out[::-1]
+
+HIZA = {}
+def hiza(s):
+    if s['id'] not in HIZA: HIZA[s['id']] = hizala(sesler[s['id']], sr0, s['metin'])
+    return HIZA[s['id']]
+
 def dudak(kim):
     """Kare kare yüz birimi ve çene değerleri: metin parçaları (noktalama) ses bölümlerine (sessizlik) eşlenir, parça içinde
     harfler ağırlıklarıyla yayılır; komşu şekiller yumuşak geçişle karışır; çene sesin şiddetiyle ölçeklenir."""
@@ -123,18 +186,12 @@ def dudak(kim):
     olaylar = []
     for s in satirlar:
         if s['kim'] != kim: continue
-        x = sesler[s['id']]; bol = bolumler(x, sr0)
-        metin = veri[s['id']].get('soz') or s['metin']
-        parcalar = [p for p in re.split(r'[,.:;!?…]+', metin.lower()) if p.strip()]
-        if len(parcalar) != len(bol) or not bol:
-            bol = [(bol[0][0], bol[-1][1])] if bol else [(0.0, len(x) / sr0)]; parcalar = [' '.join(parcalar)]
-        for (a, b), p in zip(bol, parcalar):
-            dizi = [HARF[h] for h in p if h in HARF]
-            if not dizi: continue
+        for hece, a, b, _, _ in hiza(s):                                  # her hece kendi ses aralığında; harfler ağırlıkla yayılır
+            dizi = [HARF[h] for h in hece]
             w = np.array([AGIRLIK[v] for v in dizi]); kum = np.concatenate([[0], np.cumsum(w)]) / w.sum()
             for i, v in enumerate(dizi):
                 t0 = s['bas'] + a + (b - a) * kum[i]; t1 = s['bas'] + a + (b - a) * kum[i + 1]
-                olaylar.append(((t0 + t1) / 2, max(0.07, (t1 - t0)), v))
+                olaylar.append(((t0 + t1) / 2, max(0.06, (t1 - t0)), v))
     t = np.arange(N) / FPS
     toplam = np.full(N, 1e-6)
     for mrk, gen, v in olaylar:
@@ -157,20 +214,13 @@ def dudak(kim):
                 birim={k: [round(float(v), 3) for v in e] for k, e in egriler.items()})
 
 def kelimeler():
-    """Her cümlenin kelimeleri ve sesteki zamanları (dudak hizalamasıyla aynı: parça → ses bölümü, harf ağırlığıyla yayılır)."""
+    """Her cümlenin kelimeleri ve sesteki zamanları (hece hizasından)."""
     out = {}
     for s in satirlar:
-        x = sesler[s['id']]; bol = bolumler(x, sr0)
-        metin = s['metin']
-        parcalar = [p for p in re.split(r'[,.:;!?…]+', metin) if p.strip()]
-        if len(parcalar) != len(bol) or not bol:
-            bol = [(bol[0][0], bol[-1][1])] if bol else [(0.0, len(x) / sr0)]; parcalar = [' '.join(parcalar)]
         liste = []
-        for (a, b), p in zip(bol, parcalar):
-            ks = p.split(); w = [max(1, sum(AGIRLIK[HARF[h]] for h in k.lower() if h in HARF)) for k in ks]
-            kum = np.concatenate([[0], np.cumsum(w)]) / sum(w)
-            for i, k in enumerate(ks):
-                liste.append([k, round(s['bas'] + a + (b - a) * kum[i], 3), round(s['bas'] + a + (b - a) * kum[i + 1], 3)])
+        for hece, a, b, ki, kelime in hiza(s):
+            if kelime is not None: liste.append([kelime.strip('.,:;!?…'), round(s['bas'] + a, 3), round(s['bas'] + b, 3)])
+            else: liste[-1][2] = round(s['bas'] + b, 3)
         out[s['id']] = liste
     return out
 

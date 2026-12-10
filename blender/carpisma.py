@@ -57,6 +57,11 @@ def el_maskesi(et, yan, rig=None):
     m = np.array([(e.endswith('.' + yan) and e.startswith(('wrist', 'metacarpal', 'finger'))) for e in et])
     if rig is not None and rig.name in DERI and len(DERI[rig.name]) == len(m): m &= DERI[rig.name]
     return m
+def onkol_maskesi(et, yan, rig=None):
+    """Ön kol + el köşeleri; rig verilirse yalnız deri."""
+    m = np.array([(e.endswith('.' + yan) and e.startswith(('lowerarm', 'wrist', 'metacarpal', 'finger'))) for e in et])
+    if rig is not None and rig.name in DERI and len(DERI[rig.name]) == len(m): m &= DERI[rig.name]
+    return m
 def kol_maskesi(et):
     return np.array([e.startswith(('upperarm', 'lowerarm', 'wrist', 'metacarpal', 'finger')) for e in et])
 
@@ -147,13 +152,26 @@ def avuc(rig, yan):
     return (M @ pb[f'wrist.{yan}'].head).lerp(M @ pb[f'finger3-1.{yan}'].head, 0.55)
 
 def el_yon(rig, yan, f_t, a_t):
-    """Bileği döndürüp parmak yönünü f_t'ye, serçe→işaret eksenini a_t'ye getirir (dünya uzayı)."""
-    f, a, _ = el_cercevesi(rig, yan)
+    """Eli döndürüp parmak yönünü f_t'ye, serçe→işaret eksenini a_t'ye getirir (dünya uzayı). Ön kol ekseni çevresindeki
+    bükülmenin %60'ı ön kolun ikinci kemiğine (lowerarm02) verilir: avuç yukarı/aşağı dönerken bilek kırık görünmez."""
     f_t = Vector(f_t).normalized(); a_t = Vector(a_t); a_t = (a_t - f_t * a_t.dot(f_t)).normalized()
-    F0 = Matrix((f, a, f.cross(a))).transposed(); F1 = Matrix((f_t, a_t, f_t.cross(a_t))).transposed()
-    Rw = F1 @ F0.transposed()
-    R3 = rig.matrix_world.to_3x3().inverted() @ Rw @ rig.matrix_world.to_3x3()   # iskelet uzayına
-    _uygula(rig.pose.bones[f'wrist.{yan}'], R3.to_4x4())
+    F1 = Matrix((f_t, a_t, f_t.cross(a_t))).transposed(); W3 = rig.matrix_world.to_3x3()
+    def gereken():
+        f, a, _ = el_cercevesi(rig, yan)
+        F0 = Matrix((f, a, f.cross(a))).transposed()
+        return W3.inverted() @ (F1 @ F0.transposed()) @ W3                      # iskelet uzayında uygulanacak dönüş
+    R3 = gereken(); pb = rig.pose.bones; la = pb.get(f'lowerarm02.{yan}'); wr = pb[f'wrist.{yan}']
+    if la is not None:
+        d = (wr.head - la.head)
+        if d.length > 1e-5:
+            d.normalize(); q = R3.to_quaternion(); pr = d * Vector((q.x, q.y, q.z)).dot(d)
+            tw = Quaternion((q.w, pr.x, pr.y, pr.z))
+            if tw.magnitude > 1e-6:
+                tw.normalize(); aci = tw.angle
+                if aci > math.pi: aci -= 2 * math.pi
+                if abs(aci) > 0.02:
+                    _uygula(la, Quaternion(Vector(tw.axis), aci * 0.6).to_matrix().to_4x4()); R3 = gereken()
+    _uygula(wr, R3.to_4x4())
 
 def el_hedefle(rig, yan, avuc_hedef, f_t, a_t, dirsek_yonu, tekrar=4, egil=5):
     """Avucun ortasını dünyadaki bir noktaya, eli verilen yöne getirir (IK + bilek; birkaç turda yakınsar).

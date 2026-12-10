@@ -2,11 +2,13 @@
 # Kişiler MakeHuman (mh.py) + abartılı yüz oranları + yüz ifadesi birimleri + kemik pozu; mekân koddan; Cycles (bulut).
 # Bulutta: node araclar/bulut.mjs blender blender/ev.py "--kamera ikili,erkek,kadin --ornek 48 --yuzde 50" 5.2.5 evet 3
 # Sesli diyalog (blender/ev-diyalog.json, araclar/ev-diyalog-zaman.py): "--diyalog 0-379 --ornek 32 --yuzde 70" … 20
-# Duran kare diyalogun bir anında: "--kamera el,elyakin,bacak --an 14.5" (içe geçme ölçümü kayda ve sureler-N.json'a yazılır)
+# Oyunculuk: blender/oyun.py (motor) + blender/gerew_oyun.py (oyun planı). Hızlı bakış: "--diyalog 0-379 --adim 3 --onizleme" … 10
+#   (saçsız, düşük çözünürlük, kare başına birkaç sn). Poz denetimi: "--sahne test --kamera ikili --an 1.8,3.8,5.8,7.8,9.8,11.8 --onizleme"
+# Duran kare diyalogun bir anında: "--kamera oto --an 3.5,14.5" (oto = o andaki çekimin kamerası; içe geçme ölçümü sureler-N.json'a)
 import bpy, bmesh, sys, os, math, time, random, json
 from mathutils import Vector, Matrix
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-import mh, carpisma, heykel, sac2, oyun
+import mh, carpisma, heykel, sac2, oyun, gerew_oyun
 import numpy as np
 from mh import yaz, yonlendir, dondur, el_kapa, avuc, bak, dunya, boya, boya_duz, abart, sac_kur, kas_kur, ten_stilize, kirp, cene, kas_kaldir
 
@@ -17,7 +19,9 @@ ORNEK = int(sec('ornek', '128'))
 YUZDE = int(sec('yuzde', '100'))
 DIYALOG = sec('diyalog', '')                 # 'a-b': diyalog kareleri (24 kare/sn); boşsa duran kareler
 AN = [float(x) for x in sec('an', '').split(',') if x]   # duran kareler için diyalog zamanları (sn)
-OYUN = '--oyun' in arg                                     # poz poz oyunculuk + yay fiziği (ilk çekim: Ferzende'nin ilk cümlesi)
+ONIZLEME = '--onizleme' in arg                             # hızlı bakış: saç telleri yok, az örnek, küçük kare
+ADIM = int(sec('adim', '1'))                               # diyalogda her ADIM karede bir çiz (önizleme)
+SAHNE = sec('sahne', 'gerew')                              # oyun planı: gerew | test (poz denetimi)
 PARCA = sec('parca', '0/1'); PI, PN = map(int, PARCA.split('/'))
 CIKTI = os.path.abspath(sec('cikti', 'out/blender')); os.makedirs(CIKTI, exist_ok=True)
 t0 = time.time()
@@ -76,11 +80,11 @@ mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 # mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
 ten_stilize(g_e, (0.56, 0.31, 0.2), duzle=0.65, puruz=0.62, yanak=0.4)
 ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
-heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.85, (0.24, 0.22, 0.25)); heykel.sakal_tel(g_e, r_e, N_E, adet=22000)
+heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.85, (0.24, 0.22, 0.25)); heykel.sakal_tel(g_e, r_e, N_E, adet=22000 if not ONIZLEME else 1500)
 heykel.burun_topu(g_e, r_e, N_E, 0.0155); heykel.burun_topu(g_k, r_k, N_K, 0.0105)   # iri yuvarlak burun ucu
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
-sac2.tara(g_e, r_e, 'geri_dalgali', (0.92, 0.12), kilavuz=400, cocuk=115, tohum=4)       # örnekteki gibi kabarık, dalgalı, geriye
-sac2.tara(g_k, r_k, 'kut_dalgali', (0.82, 0.45), kilavuz=440, cocuk=120, tohum=5)        # çene hizasında hacimli küt
+sac2.tara(g_e, r_e, 'geri_dalgali', (0.92, 0.12), kilavuz=400 if not ONIZLEME else 60, cocuk=115 if not ONIZLEME else 12, tohum=4)   # kabarık, dalgalı, geriye
+sac2.tara(g_k, r_k, 'kut_dalgali', (0.82, 0.45), kilavuz=440 if not ONIZLEME else 70, cocuk=120 if not ONIZLEME else 12, tohum=5)    # çene hizasında hacimli küt
 kas_kur(g_e, r_e, (0.025, 0.017, 0.011), 1.25)
 kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.42)
 heykel.biyik_kur(g_e, r_e, N_E, (0.025, 0.017, 0.011))
@@ -271,8 +275,8 @@ def yerlestir(r, x, aci):
     r.rotation_euler = (0, 0, math.radians(aci)); mh.guncelle()
     kalca = (dunya(r, 'upperleg01.L') + dunya(r, 'upperleg01.R')) / 2
     r.location += Vector((x, 0.84, OTURAK + 0.09)) - kalca; mh.guncelle()
-yerlestir(r_e, -0.4, 26)
-yerlestir(r_k, 0.42, -28)
+yerlestir(r_e, -0.42, 33)      # birbirlerine dönük (yüzler profilden üç çeyreğe)
+yerlestir(r_k, 0.42, -35)
 MINDER, SEDIR = bpy.data.objects['minder'], bpy.data.objects['sedir']
 YASTIKLAR = [o for o in bpy.data.objects if o.name.startswith('yastik')]
 ZEMINLER = [bpy.data.objects['zemin'], bpy.data.objects['halı']]
@@ -292,31 +296,45 @@ for _ in range(5):
     for o in MASA: o.location.y -= d + 0.01
     mh.guncelle()
 RAPOR['masa_geri_mm'] = round((-0.05 - bpy.data.objects['sini'].location.y) * 1000, 1)
-# eller dizde (avuç dizin üstünde, bacağa ve kıyafete girmeden)
-ELLER_DIZDE = ((r_e, 'L'), (r_k, 'L'), (r_k, 'R')) + (((r_e, 'R'),) if OYUN else ())   # oyunda Ferzende'nin sağ eli de dinlenirken dizde
-for r, yan in ELLER_DIZDE: RAPOR['el'][f'{r.name}.{yan}'] = round(carpisma.el_dize(r, yan) * 1000, 2)
-# bakışlar: birbirlerinin yüzüne
-yuz_e = dunya(r_e, 'head') + Vector((0, 0, 0.12)); yuz_k = dunya(r_k, 'head') + Vector((0, 0, 0.1))
-bak(r_e, yuz_k, 0.75); bak(r_k, yuz_e, 0.7)
-dondur(r_k, 'head', (0, 1, 0), -7)     # kadın başını hafif yana eğmiş
+# eller uylukta (dört el de; oyunculukta "dinlen" duruşu budur; her karede buraya sabitlenir ya da jest yapar)
+ELLER = ((r_e, 'L'), (r_e, 'R'), (r_k, 'L'), (r_k, 'R'))
+for r, yan in ELLER: RAPOR['el'][f'{r.name}.{yan}'] = round(carpisma.el_dize(r, yan) * 1000, 2)
 mh.guncelle()
 TE, TK = mh.taban_kaydet(r_e), mh.taban_kaydet(r_k)
-# uyluktaki eller: her karede bu yerlerine sabitlenir (gövde nefes alıp gülerken el uyluğa girmesin, kaymasın)
-SABIT = {}
-for r, yan in ELLER_DIZDE:
+DINLEN = {r_e.name: {}, r_k.name: {}}
+for r, yan in ELLER:
     s_ = 1 if yan == 'L' else -1
-    SABIT[(r.name, yan)] = (r, yan, carpisma.avuc(r, yan), *carpisma.el_cercevesi(r, yan)[:2], r.matrix_world.to_3x3() @ Vector((s_ * 0.6, 0.4, -1)))
+    DINLEN[r.name][yan] = (carpisma.avuc(r, yan), *carpisma.el_cercevesi(r, yan)[:2], r.matrix_world.to_3x3() @ Vector((s_ * 0.6, 0.4, -1)))
 def gogus_noktasi(r):
+    """Göğüs kemiği üstündeki yüzey noktası (kıyafetin üstü), spine01 kemik uzayında: "el göğüste" jestinin hedefi."""
     co, tr = carpisma.kisi_ag(r); kol = carpisma.kol_maskesi(carpisma.etiketle(r, co))
-    bvh = carpisma.bvh_yap(co, tr, ~kol); pb = r.pose.bones['spine05']; Mw = r.matrix_world
-    ileri = (Mw.to_3x3() @ Vector((0, -1, 0))).normalized(); bas_ = Mw @ pb.head + Vector((0, 0, 0.05))
-    vur = bvh.ray_cast(bas_ + ileri * 0.4, -ileri, 0.6)[0] if bvh else None
+    bvh = carpisma.bvh_yap(co, tr, ~kol); pb = r.pose.bones['spine01']; Mw = r.matrix_world
+    ileri = (Mw.to_3x3() @ Vector((0, -1, 0))).normalized(); bas_ = Mw @ pb.head + Vector((0, 0, 0.085))
+    vur = bvh.ray_cast(bas_ + ileri * 0.45, -ileri, 0.7)[0] if bvh else None
     if vur is None: vur = bas_ + ileri * 0.12
     return (Mw @ pb.matrix).inverted() @ vur
-GOGUS_E = gogus_noktasi(r_e) if OYUN else None
+GOGUS = {r.name: gogus_noktasi(r) for r in (r_e, r_k)}
 def taban():
     mh.taban_yukle(r_e, TE); mh.taban_yukle(r_k, TK); mh.guncelle()
+# iki kişi arasındaki en küçük uzaklık (bacaklar, ayaklar birbirine girmesin)
+_ce, _ = carpisma.kisi_ag(r_e); _ck, _ = carpisma.kisi_ag(r_k)
+from mathutils.kdtree import KDTree as _KD
+_kd = _KD(len(_ck[::3]))
+for _i, _p in enumerate(_ck[::3]): _kd.insert(_p, _i)
+_kd.balance()
+RAPOR['kisiler_arasi_mm'] = round(min(_kd.find(_p)[2] for _p in _ce[::3]) * 1000, 1)
 yaz('yerleşim ve çarpışma', f'{time.time() - t0:.0f} sn', json.dumps(RAPOR, ensure_ascii=False))
+
+# ───────────────────────── diyalog verisi, oyun planı, çizilecek anlar ─────────────────────────
+D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ev-diyalog.json'), encoding='utf8'))
+FPS = D['fps']; EL = D['el']
+PLAN = gerew_oyun.test_plani() if SAHNE == 'test' else gerew_oyun.plan(D)
+if DIYALOG:
+    _a, _b = map(int, DIYALOG.split('-')); _sec = [int(x) for x in sec('kareler', '').split(',') if x]
+    KARELER = _sec or list(range(_a, _b + 1, ADIM))
+    ZAMANLAR = [f / FPS for f in KARELER]
+else: KARELER, ZAMANLAR = [], list(AN)
+SIKIS_GEREK = SAHNE != 'test' and any(t >= EL['uzan'] - 0.05 for t in ZAMANLAR)
 
 # ───────────────────────── el sıkışma: iki sağ el ortada buluşur, avuçlar birbirine bakar, içe geçmez ─────────────────────────
 Z = Vector((0, 0, 1))
@@ -324,11 +342,9 @@ U = Vector((1.0, -0.12, 0)).normalized()       # Ferzende'den Nesrîn'e
 S_ = Z.cross(U)                               # Ferzende'nin avucu bu yöne bakar, Nesrîn'inki tersine
 RE, RK = r_e.matrix_world.to_3x3(), r_k.matrix_world.to_3x3()
 KUTUP_E, KUTUP_K = RE @ Vector((-0.6, 0.2, -1)), RK @ Vector((-0.2, 0.5, -1))
-kalcaE = (dunya(r_e, 'upperleg01.L') + dunya(r_e, 'upperleg01.R')) / 2
-kalcaK = (dunya(r_k, 'upperleg01.L') + dunya(r_k, 'upperleg01.R')) / 2
 def sikis_govde(o):
-    dondur(r_e, 'spine03', (0, 0, 1), 20 * o); dondur(r_e, 'spine03', (1, 0, 0), 7 * o)
-    dondur(r_k, 'spine03', (0, 0, 1), -10 * o); dondur(r_k, 'spine03', (1, 0, 0), 3 * o)
+    dondur(r_e, 'spine03', (0, 0, 1), 14 * o); dondur(r_e, 'spine03', (1, 0, 0), 7 * o)
+    dondur(r_k, 'spine03', (0, 0, 1), -8 * o); dondur(r_k, 'spine03', (1, 0, 0), 3 * o)
 def ara(a, b, e):
     p = a[0].lerp(b[0], e) + Z * (0.05 * math.sin(math.pi * e))
     q0 = Matrix((a[1], a[2], a[1].cross(a[2]))).transposed().to_quaternion()
@@ -354,28 +370,30 @@ def el_el():
 taban(); sikis_govde(1)
 omE, omK = dunya(r_e, 'upperarm01.R'), dunya(r_k, 'upperarm01.R')   # sağ omuzlar (gövdeler dönükken)
 M = (omE + omK) / 2 + Vector((0, -0.24, -0.3))
-for _ in range(5):   # buluşma noktası: iki kolun da erişebileceği yer
-    taban(); sikis_govde(1); dE, dK = sikis_uygula(M, 0.014, 0)
-    if dE < 0.003 and dK < 0.003: break
-    M += -U * (dE * 0.9) + U * (dK * 0.9)
-SIKIS = None; denenen = []
-for kapa in (0.45, 0.35, 0.25, 0.15, 0.05):
-    def dene(h):
-        taban(); sikis_govde(1); sikis_uygula(M, h, kapa); return el_el()
-    lo, hi = 0.004, 0.05
-    d_hi, _ = dene(hi)
-    if d_hi > 0.0015: denenen.append((kapa, None)); continue
-    for _ in range(6):
-        orta_ = (lo + hi) / 2; d, _ = dene(orta_)
-        if d <= 0.0015: hi = orta_
-        else: lo = orta_
-    d, yak = dene(hi); denenen.append((kapa, round(hi, 4)))
-    aday = dict(kapa=kapa, h=hi, derinlik_mm=round(d * 1000, 2), bosluk_mm=round(yak * 1000, 2))
-    if SIKIS is None or hi < SIKIS['h'] - 0.004: SIKIS = aday
-    if hi <= 0.026: break
-if SIKIS is None: SIKIS = dict(kapa=0.0, h=0.05, derinlik_mm=-1, bosluk_mm=-1)
-RAPOR['sikis'] = dict(SIKIS, M=[round(v, 3) for v in M], denenen=denenen, erisim_mm=[round(dE * 1000, 1), round(dK * 1000, 1)])
-yaz('el sıkışma', json.dumps(RAPOR['sikis']))
+SIKIS = dict(kapa=0.2, h=0.03, derinlik_mm=-1, bosluk_mm=-1)
+if SIKIS_GEREK:
+    for _ in range(5):   # buluşma noktası: iki kolun da erişebileceği yer
+        taban(); sikis_govde(1); dE, dK = sikis_uygula(M, 0.014, 0)
+        if dE < 0.003 and dK < 0.003: break
+        M += -U * (dE * 0.9) + U * (dK * 0.9)
+    SIKIS = None; denenen = []
+    for kapa in (0.45, 0.35, 0.25, 0.15, 0.05):
+        def dene(h):
+            taban(); sikis_govde(1); sikis_uygula(M, h, kapa); return el_el()
+        lo, hi = 0.004, 0.05
+        d_hi, _ = dene(hi)
+        if d_hi > 0.0015: denenen.append((kapa, None)); continue
+        for _ in range(6):
+            orta_ = (lo + hi) / 2; d, _ = dene(orta_)
+            if d <= 0.0015: hi = orta_
+            else: lo = orta_
+        d, yak = dene(hi); denenen.append((kapa, round(hi, 4)))
+        aday = dict(kapa=kapa, h=hi, derinlik_mm=round(d * 1000, 2), bosluk_mm=round(yak * 1000, 2))
+        if SIKIS is None or hi < SIKIS['h'] - 0.004: SIKIS = aday
+        if hi <= 0.026: break
+    if SIKIS is None: SIKIS = dict(kapa=0.0, h=0.05, derinlik_mm=-1, bosluk_mm=-1)
+    RAPOR['sikis'] = dict(SIKIS, M=[round(v, 3) for v in M], denenen=denenen, erisim_mm=[round(dE * 1000, 1), round(dK * 1000, 1)])
+    yaz('el sıkışma', json.dumps(RAPOR['sikis']))
 taban()
 
 # ───────────────────────── ışık ─────────────────────────
@@ -392,8 +410,8 @@ try: portal.cycles.is_portal = True
 except Exception: pass
 po = bpy.data.objects.new('portal', portal); sc.collection.objects.link(po)
 po.location = (PX, -0.3, 1.5); po.rotation_euler = (0, math.radians(-90), 0)
-# film ışığı: yüzlere sıcak yumuşak ana ışık, siluetleri ayıran iki arka ışık, soğuk hafif dolgu
-yE = dunya(r_e, 'head') + Vector((0, 0, 0.08)); yK = dunya(r_k, 'head') + Vector((0, 0, 0.08)); yO = (yE + yK) / 2
+def goz_orta(r): return (dunya(r, 'eye.L') + dunya(r, 'eye.R')) / 2
+yuz_e, yuz_k = goz_orta(r_e), goz_orta(r_k); orta = (yuz_e + yuz_k) / 2
 def alan_isik(ad, konum, hedef, enerji, boyut, renk):
     d = bpy.data.lights.new(ad, 'AREA'); d.energy = enerji; d.size = boyut; d.color = renk
     o = bpy.data.objects.new(ad, d); sc.collection.objects.link(o); o.location = konum
@@ -403,236 +421,184 @@ KISILER = bpy.data.collections.new('kisiler')
 for o in bpy.data.objects:
     if o.type in ('MESH', 'CURVES') and (o in (g_e, g_k) or o.parent in (r_e, r_k, g_e, g_k)): KISILER.objects.link(o)
 yaz('ışık bağlanan nesne', len(KISILER.objects))
-for lo_ in (alan_isik('ana', (-1.3, -1.25, 2.15), yO + Vector((0, 0, -0.15)), 95, 0.9, (1.0, 0.84, 0.68)),
-            alan_isik('arkaE', (-1.15, 1.05, 1.95), yE, 35, 0.4, (1.0, 0.8, 0.6)),
-            alan_isik('arkaK', (1.45, 1.1, 1.85), yK, 30, 0.4, (0.78, 0.86, 1.0))):
+for lo_ in (alan_isik('ana', (-1.3, -1.25, 2.15), orta + Vector((0, 0, -0.2)), 95, 0.9, (1.0, 0.84, 0.68)),
+            alan_isik('arkaE', (-1.15, 1.05, 1.95), yuz_e, 35, 0.4, (1.0, 0.8, 0.6)),
+            alan_isik('arkaK', (1.45, 1.1, 1.85), yuz_k, 30, 0.4, (0.78, 0.86, 1.0))):
     try: lo_.light_linking.receiver_collection = KISILER
     except Exception as e: yaz('ışık bağlama olmadı', e)
-alan_isik('dolgu', (1.2, -2.2, 1.0), yO, 6, 2.0, (0.8, 0.87, 1.0))
+alan_isik('dolgu', (1.2, -2.2, 1.0), orta, 6, 2.0, (0.8, 0.87, 1.0))
 alan_isik('oda', (0.1, -1.2, 2.6), (0.1, -0.6, 0.0), 45, 2.5, (1.0, 0.8, 0.6))   # odaya yumuşak tavan ışığı
 
 # ───────────────────────── kameralar ─────────────────────────
 def kamera(ad, konum, hedef, mm, odak, f=2.2):
     cd = bpy.data.cameras.new(ad); cd.lens = mm; cd.sensor_fit = 'AUTO'
-    cd.dof.use_dof = True; cd.dof.focus_distance = (Vector(odak) - Vector(konum)).length; cd.dof.aperture_fstop = f
+    cd.dof.use_dof = not ONIZLEME; cd.dof.focus_distance = (Vector(odak) - Vector(konum)).length; cd.dof.aperture_fstop = f
     o = bpy.data.objects.new(ad, cd); sc.collection.objects.link(o); o.location = konum
     o.rotation_euler = (Vector(hedef) - Vector(konum)).to_track_quat('-Z', 'Y').to_euler()
     return o
-yuz_e = dunya(r_e, 'head') + Vector((0, -0.03, 0.1)); yuz_k = dunya(r_k, 'head') + Vector((0, -0.03, 0.09))
-orta = (yuz_e + yuz_k) / 2
 el_bak = M + Z * 0.2
 KAM = {
-    'ikili': kamera('ikili', (0.02, -1.8, 1.0), orta + Vector((0, 0, -0.26)), 33, orta, 2.8),
-    'erkek': kamera('erkek', yuz_k + Vector((0.2, -0.85, -0.04)), yuz_e + Vector((0, 0, -0.08)), 55, yuz_e, 2.0),
-    'kadin': kamera('kadin', yuz_e + Vector((-0.25, -0.85, -0.05)), yuz_k + Vector((0, 0, -0.08)), 55, yuz_k, 2.0),
+    # ikili: dizden başın üstüne, jestler kadrajda; yakın çekimler karşıdakinin yanından (yüz üç çeyrek), göğüs ve eller görünür
+    'ikili': kamera('ikili', (orta.x, orta.y - 1.95, orta.z - 0.1), orta + Vector((0, 0, -0.36)), 30, orta, 2.8),
+    'erkek': kamera('erkek', yuz_k + Vector((0.16, -0.98, -0.02)), yuz_e + Vector((0, 0, -0.17)), 52, yuz_e, 2.2),
+    'kadin': kamera('kadin', yuz_e + Vector((-0.2, -0.98, -0.02)), yuz_k + Vector((0, 0, -0.17)), 52, yuz_k, 2.2),
     'el': kamera('el', el_bak + Vector((0.03, -1.5, 0.05)), el_bak, 32, M + Z * 0.15, 3.5),
-    # denetim: el sıkışma yakın, bacaklar ve sedir yandan
     'elyakin': kamera('elyakin', M + Vector((0.1, -0.42, 0.14)), M, 50, M, 5.6),
-    'erkekyan': kamera('erkekyan', yuz_e + RE @ Vector((-0.72, -0.85, 0.02)), yuz_e + Vector((0, 0, -0.1)), 50, yuz_e, 2.8),
     'bacak': kamera('bacak', (1.55, -0.55, 0.55), (0.1, 0.55, 0.38), 30, (0.35, 0.55, 0.4), 8),
+    'erkekyan': kamera('erkekyan', yuz_e + RE @ Vector((-0.72, -0.85, 0.02)), yuz_e + Vector((0, 0, -0.1)), 50, yuz_e, 2.8),
 }
 
-# ───────────────────────── diyalog canlandırması ─────────────────────────
-D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ev-diyalog.json'), encoding='utf8'))
-FPS = D['fps']; AG_E, AG_K = D['agiz']['ferzende'], D['agiz']['nesrin']; EL = D['el']
-KIRP_E, KIRP_K = [2.1, 5.2, 7.4, 11.7, 14.4], [1.3, 3.2, 8.7, 10.2, 15.0]
+# ───────────────────────── oyunculuk (oyun.py) + yüz ─────────────────────────
+SURE = (12.5 if SAHNE == 'test' else D['sure']) + 0.6
+_masa = bpy.data.objects['sini'].matrix_world.translation + Vector((0, 0, 0.12))
+OY = {'ferzende': oyun.Oyuncu('ferzende', r_e, r_k, +1, PLAN['ferzende'], SURE, DINLEN[r_e.name], GOGUS[r_e.name],
+                              [float(x) for x in (N_E['dudak'] + np.array([0, 0.004, -0.008]))], _masa, tohum=3),
+      'nesrin': oyun.Oyuncu('nesrin', r_k, r_e, -1, PLAN['nesrin'], SURE, DINLEN[r_k.name], GOGUS[r_k.name],
+                            [float(x) for x in (N_K['dudak'] + np.array([0, 0.004, -0.008]))], _masa, tohum=9)}
+AGLAR = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVES') and (o in (g_e, g_k) or o.parent in (r_e, r_k, g_e, g_k))]
+def aglar(gorunur):
+    """Poz kurarken ağlar görünümde kapalı tutulur (her kemik adımında yeniden hesaplanmasınlar); ölçüm ve çizimden önce açılır."""
+    for o in AGLAR:
+        if o.hide_viewport == gorunur: o.hide_viewport = not gorunur
+    mh.guncelle()
+S = lambda f, t, faz=0.0: math.sin(2 * math.pi * f * t + faz)
 def yumusak(g): g = max(0.0, min(1.0, g)); return g * g * (3 - 2 * g)
 def tepe(t, t0, t1, y=0.18):
     if t <= t0 or t >= t1: return 0.0
     return yumusak(min((t - t0) / y, (t1 - t) / y))
-def kirpma(t, anlar, sure=0.17):
-    for an in anlar:
-        u = (t - an) / sure
-        if 0 <= u <= 1: return yumusak(u / 0.3) if u < 0.3 else (1.0 if u < 0.45 else yumusak(1 - (u - 0.45) / 0.55))
-    return 0.0
-S = lambda f, t, faz=0.0: math.sin(2 * math.pi * f * t + faz)
-def deger(l, t): return l[min(len(l) - 1, max(0, int(round(t * FPS))))]
-def etkin(l, t, p=0.5):
-    i0, i1 = max(0, int((t - p / 2) * FPS)), min(len(l), int((t + p / 2) * FPS) + 1)
-    seg = l[i0:i1]; return min(1.0, 2.5 * sum(seg) / max(1, len(seg)))
-import random as _rnd
-def sakkad(t, tohum):
-    """Göz kaçamakları: 0,6–1,6 sn'de bir küçük bakış kayması (derece)."""
-    rr = _rnd.Random(tohum); tt, o = 0.0, (0.0, 0.0)
-    while tt <= t: o = (rr.uniform(-3.5, 3.5), rr.uniform(-2.0, 2.0)); tt += rr.uniform(0.6, 1.6)
-    return o
-def yuz(kim, r, i, gulum, kahkaha=0.0, ek=None):
-    """Bu karenin yüzü: dudak şekilleri (sesten), gülümseme + yanak kalkması, kahkahada göz kısılması."""
-    du = D['dudak'][kim]; deg = {ad: 0.0 for ad in YB[kim]}
-    for ad, e in du['birim'].items():
-        if ad in deg: deg[ad] = e[min(i, len(e) - 1)]
-    for yan in ('Left', 'Right'):
-        g = min(1.0, gulum + 0.8 * kahkaha)
-        deg[f'mouthSmile{yan}'] = min(1.0, deg.get(f'mouthSmile{yan}', 0) + g)
-        deg[f'cheekSquint{yan}'] = 0.55 * g; deg[f'eyeSquint{yan}'] = 0.15 * g + 0.45 * kahkaha
-        deg[f'mouthDimple{yan}'] = 0.25 * g
-    for ad, v in (ek or {}).items(): deg[ad] = deg.get(ad, 0.0) + v
+def yuz(kim, oy, t, i, kah):
+    """Bu karenin yüzü: dudak şekilleri (sesten), gülümseme (sol/sağ ayrı) + yanak, göz açma/kısma, kaşlar, göz kırpma, çene."""
+    r = oy.rig; du = D['dudak'][kim] if SAHNE != 'test' else None
+    deg = {ad: 0.0 for ad in YB[kim]}
+    if du:
+        for ad, e in du['birim'].items():
+            if ad in deg: deg[ad] = e[min(i, len(e) - 1)]
+    g = oy.d('gul', t); ac = float(oy.d('gozac', t)[0]); e = kah[0]
+    for yan, gv in (('Left', float(g[0])), ('Right', float(g[1]))):
+        gv = max(0.0, min(1.0, gv + 0.8 * e))
+        deg[f'mouthSmile{yan}'] = deg.get(f'mouthSmile{yan}', 0.0) + gv
+        deg[f'cheekSquint{yan}'] = 0.55 * gv; deg[f'mouthDimple{yan}'] = 0.25 * gv
+        deg[f'eyeSquint{yan}'] = 0.15 * gv + 0.45 * e + 0.7 * max(0.0, -ac)
+        deg[f'eyeWide{yan}'] = 0.85 * max(0.0, ac)
     for ad, v in deg.items():
         for kb in YB[kim].get(ad, []): kb.value = max(0.0, min(1.0, v))
-    cene(r, du['cene'][min(i, len(du['cene']) - 1)] + 0.35 * kahkaha * (0.5 + 0.5 * S(4.5, i / FPS)), 16)
-    v = du['vurgu'][min(i, len(du['vurgu']) - 1)]
-    kas_kaldir(r, 0.8 * v, -7); dondur(r, 'head', (1, 0, 0), 2.5 * v)
-W1 = {k: (a, b) for k, a, b in D['kelime']['f1']}
-OYUN_SON = W1['e'][1] + 0.6
-EL_E = oyun.El(r_e, 'R', lambda: dunya(r_k, 'head') + Vector((0, -0.02, 0.1)), GOGUS_E,
-               SABIT.get((r_e.name, 'R'), (None, None, Vector(), Vector((0, -1, 0)), Vector((1, 0, 0))))[2:5]) if OYUN else None
-def tek(i, n=5): v = [0.0] * n; v[i] = 1.0; return v
-AN_E = dict(   # Ferzende: "Nesrîn, ez sond dixwim: çaya min ji ya te xweştir e."
-    govde=[(0, [0, 0, 0]), (0.12, [-4, 0, 0]), (W1['Nesrîn'][0] - 0.05, [4, 7, 0]), (W1['ez'][0], [2, 9, 3]), (W1['çaya'][0], [6, 10, 0]),
-           (W1['ji'][0] - 0.05, [8, 12, 0]), (W1['xweştir'][0], [-5, 6, -3]), (W1['e'][1] + 0.35, [0, 4, 0])],
-    bas=[(0, [0, 0, 0]), (0.12, [-5, 0, 0]), (W1['Nesrîn'][0], [3, 9, 0]), (W1['ez'][0], [2, 5, 7]), (W1['çaya'][0], [6, 9, 0]),
-         (W1['ji'][0], [4, 11, -3]), (W1['xweştir'][0], [-7, 5, 6]), (W1['e'][0] + 0.05, [3, 7, 0]), (W1['e'][1] + 0.4, [0, 5, 0])],
-    kas=[(0, 0.2), (0.12, 0.7), (W1['Nesrîn'][0], 0.4), (W1['ez'][0], 0.9), (W1['çaya'][0], 0.35), (W1['xweştir'][0], 1.0), (W1['e'][1] + 0.3, 0.45)],
-    gul=[(0, 0.22), (W1['ez'][0], 0.38), (W1['çaya'][0], 0.3), (W1['xweştir'][0], 0.85), (W1['e'][1] + 0.3, 0.55)],
-    el=[(0, tek(0)), (W1['Nesrîn'][0] - 0.25, tek(1)), (W1['ez'][0] - 0.12, tek(2)), (W1['ji'][0] - 0.2, tek(3)),
-        (W1['xweştir'][0] - 0.08, tek(4)), (W1['e'][1] + 0.35, tek(0))],
-    vurus=[W1['çaya'][0], W1['min'][0]])
-AN_K = dict(   # Nesrîn dinler: kuşkulu baş eğme, tek kaş, yan sırıtma, "xweştir"de göz devirme
-    bas=[(0, [0, 0, 0]), (0.7, [-2, -3, -4]), (W1['ez'][0], [-4, -5, -8]), (W1['ji'][0], [-2, -7, -9]), (W1['xweştir'][0], [2, -3, 5]),
-         (W1['e'][1], [-6, 0, 0])],
-    kas=[(0, 0.0), (W1['ez'][0], 0.9), (W1['ji'][0], 0.6), (W1['xweştir'][0], 1.0), (W1['e'][1] + 0.3, 0.3)],
-    sirit=[(0, 0.05), (W1['ez'][0], 0.45), (W1['xweştir'][0], 0.7), (W1['e'][1] + 0.2, 0.5)],
-    goz=[(0, 0.0), (W1['xweştir'][1] - 0.05, 1.0), (W1['e'][1] + 0.15, 0.0)])
-def baslik_don(r, b):
-    dondur(r, 'neck02', (1, 0, 0), b[0] * 0.4); dondur(r, 'head', (1, 0, 0), b[0] * 0.6)
-    dondur(r, 'neck02', (0, 0, 1), b[1] * 0.4); dondur(r, 'head', (0, 0, 1), b[1] * 0.6)
-    dondur(r, 'head', (0, 1, 0), b[2])
-def oyna(t, i):
-    """İlk çekimin oyunculuğu: gövde/baş/kaş/gülüş yaylı; el biçimleri yaylı karışır; Nesrîn tepki verir."""
-    g = oyun.kanal(AN_E['govde'], t, [0, 0, 0], 1.5, 0.6, -0.2)
-    dondur(r_e, 'spine03', (1, 0, 0), g[0]); dondur(r_e, 'spine03', (0, 0, 1), g[1]); dondur(r_e, 'spine03', (0, 1, 0), g[2])
-    baslik_don(r_e, oyun.kanal(AN_E['bas'], t, [0, 0, 0], 2.4, 0.45, -0.3))
-    kas_kaldir(r_e, float(oyun.kanal(AN_E['kas'], t, 0.2, 3.5, 0.4, 0.0)[0]), -9)
-    bk = oyun.kanal(AN_K['bas'], t, [0, 0, 0], 2.0, 0.5, -0.25); baslik_don(r_k, bk)
-    dondur(r_k, 'oculi01.L', (1, 0, 0), -8 * float(oyun.kanal(AN_K['kas'], t, 0.0, 3.0, 0.45, 0.0)[0]))
-    gz = float(oyun.kanal(AN_K['goz'], t, 0.0, 4.0, 0.6, 0.0)[0])
-    for yan in ('L', 'R'): dondur(r_k, f'eye.{yan}', (1, 0, 0), -14 * gz)
-    return (float(oyun.kanal(AN_E['gul'], t, 0.22, 2.0, 0.7, 0.0)[0]), float(oyun.kanal(AN_K['sirit'], t, 0.05, 2.2, 0.6, 0.0)[0]))
+    vurgu = du['vurgu'][min(i, len(du['vurgu']) - 1)] if du else 0.0
+    cene(r, (du['cene'][min(i, len(du['cene']) - 1)] if du else 0.0) + float(oy.d('agiz', t)[0]) + 0.35 * e * (0.5 + 0.5 * kah[1]), 16)
+    ka = oy.d('kas', t)
+    for yan, v in (('L', float(ka[0])), ('R', float(ka[1]))):
+        v += 0.4 * vurgu + 0.3 * e
+        dondur(r, f'oculi01.{yan}', (1, 0, 0), -8 * v if v > 0 else -5 * v)        # v>0 kaş kalkar, v<0 iner (çatık)
+    kv, tekgoz = oy.kirpma(t)
+    kirp(r, max(kv, 0.55 * max(0.0, -ac - 0.5)), 26)
+    for yan, v in tekgoz.items():
+        if v > 0.01: dondur(r, f'orbicularis03.{yan}', (1, 0, 0), 26 * v); dondur(r, f'orbicularis04.{yan}', (1, 0, 0), -6 * v)
+    return vurgu
 def poz(t):
-    taban()
-    i = int(round(t * FPS))
-    r_ = yumusak((t - EL['uzan']) / (EL['temas'] - EL['uzan'])) if t > EL['uzan'] else 0.0
-    # Ferzende: konuşur, sağ eliyle anlatır, kaşı kalkar, göz kırpar
-    oyunda = OYUN and t < OYUN_SON
-    kon = 0.0 if oyunda else etkin(AG_E, t) * (1 - r_)
-    if oyunda: gul_e, sirit_k = oyna(t, i)
-    dondur(r_e, 'spine03', (1, 0, 0), 1.0 * S(0.27, t) + 2.0 * kon)
-    dondur(r_e, 'upperarm01.R', (0, 1, 0), 6 * S(0.6, t) * kon)
-    dondur(r_e, 'lowerarm01.R', (1, 0, 0), -9 * S(0.6, t, 0.8) * kon)
-    dondur(r_e, 'wrist.R', (0, 0, 1), 14 * S(1.2, t) * kon)
-    dondur(r_e, 'neck02', (0, 0, 1), 3 * S(0.35, t, 0.5))
-    dondur(r_e, 'head', (1, 0, 0), 2.5 * S(1.7, t) * etkin(AG_E, t))
-    kas_kaldir(r_e, tepe(t, 0.8, 1.5) + tepe(t, 8.3, 9.0), -8)
-    kirp(r_e, kirpma(t, KIRP_E), 27)
-    # Nesrîn: dinler, güler (baş geriye, omuzlar sarsılır, gözler kısılır), sinsi soru
-    gul = tepe(t, D['kahkaha'][0], D['kahkaha'][1] + 0.3, 0.2)
-    dondur(r_k, 'spine03', (1, 0, 0), 0.8 * S(0.25, t, 1.0) + 1.8 * gul * S(4.5, t))
-    dondur(r_k, 'head', (1, 0, 0), 5 * tepe(t, 9.3, 9.9) + 4 * tepe(t, 10.4, 10.9) - 7 * gul)
-    dondur(r_k, 'neck02', (0, 0, 1), -2 * S(0.3, t))
-    kas_kaldir(r_k, 0.6 * gul + 0.7 * tepe(t, 6.0, 6.8) + 0.8 * tepe(t, 11.2, 12.8), -6)
-    kirp(r_k, gul, 6, -10)
-    kirp(r_k, kirpma(t, KIRP_K), 26)
-    gerew = tepe(t, EL['uzan'] - 0.3, D['sure'] + 1, 0.4)
-    if oyunda:
-        yuz('ferzende', r_e, i, gul_e)
-        yuz('nesrin', r_k, i, 0.1, gul, ek={'mouthSmileLeft': sirit_k, 'cheekSquintLeft': 0.5 * sirit_k, 'mouthDimpleLeft': 0.4 * sirit_k})
-    else:
-        yuz('ferzende', r_e, i, 0.22 + 0.18 * tepe(t, 4.3, 7.8, 0.4) + 0.3 * gerew)
-        yuz('nesrin', r_k, i, 0.25 + 0.15 * tepe(t, 11.2, 12.8) + 0.3 * gerew, gul)
-    for rr, th in ((r_e, 3), (r_k, 9)):
-        ox, oy = sakkad(t, th)
-        for yan in ('L', 'R'): dondur(rr, f'eye.{yan}', (0, 0, 1), ox); dondur(rr, f'eye.{yan}', (1, 0, 0), oy)
-    for (ad_, yan), (rr, _, p_, f_, a_, kt) in SABIT.items():
-        if rr == r_k and yan == 'R' and r_ > 0: continue          # el sıkışmaya giden el
-        if rr == r_e and yan == 'R' and (oyunda or r_ > 0): continue   # oyunculuktaki / el sıkışmadaki el
-        carpisma.el_hedefle(rr, yan, p_, f_, a_, kt, tekrar=3, egil=0)
-    if oyunda:
-        w = oyun.kanal(AN_E['el'], t, tek(0), 2.6, 0.5, -0.4)
-        EL_E.uygula(w, oyun.darbe(AN_E['vurus'], t), SABIT[(r_e.name, 'R')][5])
-    # el sıkışma: eller dizden/havadan ortaya gelir, tutuşur, iki kez sallanır
-    if r_ > 0:
+    """t anının tam pozu: gövde → (el sıkışma dönüşü) → baş/bakış → yüz → eller → el sıkışma tutuşu."""
+    aglar(False); taban()
+    i = int(round(t * FPS)); r_ = 0.0
+    if SAHNE != 'test' and t > EL['uzan']: r_ = yumusak((t - EL['uzan']) / (EL['temas'] - EL['uzan']))
+    kah = {kim: oy.govde_uygula(t) for kim, oy in OY.items()}
+    if r_ > 0: sikis_govde(r_)
+    vurgu = {}
+    for kim, oy in OY.items():
+        v0 = D['dudak'][kim]['vurgu'][min(i, len(D['dudak'][kim]['vurgu']) - 1)] if SAHNE != 'test' else 0.0
+        oy.bas_uygula(t, v0, kah[kim]); vurgu[kim] = yuz(kim, oy, t, i, kah[kim])
+    kalan = {}
+    for kim, oy in OY.items():
+        for yan in ('L', 'R'): kalan[f'{kim}.{yan}'] = round(oy.el_uygula(yan, t, vurgu[kim]) * 1000, 1)
+    if r_ > 0:   # el sıkışma: sağ eller o anki yerlerinden ortaya gelir, tutuşur, iki kez sallanır
         bas_e = (carpisma.avuc(r_e, 'R'), *carpisma.el_cercevesi(r_e, 'R')[:2])
         bas_k = (carpisma.avuc(r_k, 'R'), *carpisma.el_cercevesi(r_k, 'R')[:2])
-        sikis_govde(r_)
         pomp = 0.014 * S(2.0, t - EL['temas']) * tepe(t, EL['temas'], EL['temas'] + 1.5, 0.25)
         kap = yumusak((t - (EL['temas'] - 0.25)) / 0.35)
-        kayit = [(rr, carpisma.dondurmeler_kaydet(rr, carpisma.KOL('R') + ['spine03'])) for rr in (r_e, r_k)]
+        kayit = [(rr, carpisma.dondurmeler_kaydet(rr, carpisma.KOL('R'))) for rr in (r_e, r_k)]
         h_ = SIKIS['h']
         for _ in range(4):   # bu karede eller birbirine giriyorsa arayı açıp yeniden kur
             sikis_uygula(M + Z * pomp, h_, SIKIS['kapa'] * kap, e=r_, bas_e=bas_e, bas_k=bas_k)
             if r_ < 0.6: break
-            d_, _ = el_el()
+            aglar(True); d_, _ = el_el(); aglar(False)
             if d_ <= 0.0012: break
             h_ += d_ * 0.5 + 0.0005   # h her elin yarı uzaklığı: ara iki katı açılır
             for rr, kk in kayit: carpisma.dondurmeler_yukle(rr, kk)
-        bak(r_e, dunya(r_k, 'head') + Vector((0, 0, 0.1)), 0.5 * r_); bak(r_k, dunya(r_e, 'head') + Vector((0, 0, 0.12)), 0.5 * r_)
-    mh.guncelle()
-    return r_
+    aglar(True)
+    return r_, kalan
 TABAN_KAM = {ad: (o.location.copy(), (o.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized(), o.data.dof.focus_distance) for ad, o in KAM.items()}
 TABAN_DON = {ad: o.rotation_euler.copy() for ad, o in KAM.items()}
-ITME = {'ikili': 0.15, 'kadin': 0.05, 'erkek': 0.05, 'el': 0.08}
+_yakin = oyun.benzet([(0, [0.0]), (PLAN['vurgu_yakin'], [1.0])], SURE, 1.8, 0.65, 0.0)
 def kamera_ayar(t):
-    gec = [c for c in D['cekimler'] if c[0] <= t]; bas, ad = gec[-1]
-    son = next((c[0] for c in D['cekimler'] if c[0] > t), D['sure'])
-    u = (t - bas) / max(0.5, son - bas)
-    konum, yon, odak = TABAN_KAM[ad]; it = ITME.get(ad, 0) * u
-    if OYUN:
-        if ad == 'ikili': it += 0.12 * float(oyun.kanal([(0, 0.0), (W1['xweştir'][0], 1.0)], t, 0.0, 1.8, 0.65, 0.0)[0])
-        e = TABAN_DON[ad]
-        KAM[ad].rotation_euler = (e.x + math.radians(0.22 * S(0.37, t, 1.1) + 0.12 * S(1.13, t)),
-                                  e.y + math.radians(0.1 * S(0.53, t, 2.0)), e.z + math.radians(0.2 * S(0.29, t, 0.4) + 0.1 * S(0.91, t, 3.0)))
+    """O anın çekimi (oyun planından): yavaş ileri itme, vurguda hızlı yaklaşma, hafif elde çekim titreşimi."""
+    gec = [c for c in PLAN['cekim'] if c[0] <= t]; bas, ad, itme = gec[-1]
+    son = next((c[0] for c in PLAN['cekim'] if c[0] > t), SURE)
+    konum, yon, odak = TABAN_KAM[ad]; it = itme * (t - bas) / max(0.5, son - bas)
+    if ad == 'ikili': it += 0.14 * float(_yakin[min(len(_yakin) - 1, int(t * oyun.HZ))][0])
+    e = TABAN_DON[ad]
+    KAM[ad].rotation_euler = (e.x + math.radians(0.2 * S(0.37, t, 1.1) + 0.1 * S(1.13, t)), e.y + math.radians(0.08 * S(0.53, t, 2.0)),
+                              e.z + math.radians(0.18 * S(0.29, t, 0.4) + 0.09 * S(0.91, t, 3.0)))
     KAM[ad].location = konum + yon * it; KAM[ad].data.dof.focus_distance = odak - it
     sc.camera = KAM[ad]
+    return ad
+GOVDE_EKSEN = ('spine', 'neck', 'head', 'upperleg', 'lowerleg')
 def olcum(t, sikis):
-    """Bu karedeki içe geçmeler (mm): minder/sedir/yastık/zemin, eller (dizde ya da el sıkışmada)."""
-    o = {}
+    """Bu karedeki içe geçmeler (mm): mobilya/zemin; ön kol + elin kendi gövdesine/başına/bacağına ve karşıdakine girmesi; el sıkışma."""
+    o = {}; veri = {}
     for r in (r_e, r_k):
-        co, _ = carpisma.kisi_ag(r); en = {}
+        co, tr = carpisma.kisi_ag(r); et = carpisma.etiketle(r, co); en = {}
         for ad_, liste in (('minder', [MINDER]), ('sedir', [SEDIR]), ('yastik', YASTIKLAR), ('zemin', ZEMINLER)):
             for e in liste:
-                ic, yuz, der = carpisma.kutu_ic(co, e)
+                ic, yuz_, der = carpisma.kutu_ic(co, e)
                 if len(der): en[ad_] = max(en.get(ad_, 0), round(float(der.max()) * 1000, 1))
-        o[r.name] = en
+        bvh = carpisma.bvh_yap(co, tr, ~carpisma.kol_maskesi(et)); A, B = carpisma.kemik_parcalari(r, GOVDE_EKSEN)
+        kollar = {yan: co[carpisma.onkol_maskesi(et, yan, r)] for yan in ('L', 'R')}
+        veri[r.name] = (bvh, A, B, kollar); o[r.name] = en
+    for r, k_ in ((r_e, r_e), (r_k, r_k), (r_e, r_k), (r_k, r_e)):   # ön kol + el: kendi gövdesine (kol…) ve karşıdakine (karsi…)
+        bvh, A, B, _ = veri[k_.name]
+        for yan in ('L', 'R'):
+            d, _ = carpisma.ic_derinlik_eksen(veri[r.name][3][yan], bvh, A, B, 0.06)
+            if d > 0.0005: o[r.name][('kol' if r == k_ else 'karsi') + yan] = round(d * 1000, 1)
     if sikis > 0.5: d, yak = el_el(); o['el_el'] = round(d * 1000, 2); o['el_bosluk'] = round(yak * 1000, 2)
     return o
 
 # ───────────────────────── çizim ─────────────────────────
 r = sc.render
-r.engine = 'CYCLES'; r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, YUZDE
+r.engine = 'CYCLES'; r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, (30 if ONIZLEME and '--yuzde' not in arg else YUZDE)
 r.image_settings.file_format = 'PNG'
 cy = sc.cycles
-cy.device = 'CPU'; cy.samples = ORNEK; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.015
+cy.device = 'CPU'; cy.samples = 6 if ONIZLEME and '--ornek' not in arg else ORNEK
+cy.use_adaptive_sampling = not ONIZLEME; cy.adaptive_threshold = 0.015
 cy.use_denoising = True
 try: cy.denoiser = 'OPENIMAGEDENOISE'
 except Exception: pass
-cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 10, 4, 3, 8
-cy.transparent_max_bounces = 48; cy.caustics_reflective = cy.caustics_refractive = False; cy.blur_glossy = 1.0
+if ONIZLEME: cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 3, 1, 1, 2
+else: cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 10, 4, 3, 8
+cy.transparent_max_bounces = 16 if ONIZLEME else 48; cy.caustics_reflective = cy.caustics_refractive = False; cy.blur_glossy = 1.0
 sc.view_settings.view_transform = 'AgX'
 for gor in ('AgX - Medium High Contrast', 'Medium High Contrast', 'AgX - Punchy'):
     try: sc.view_settings.look = gor; break
     except Exception: pass
 sc.view_settings.exposure = 0.0
 r.use_persistent_data = True
-try: sc.cycles_curves.shape = 'THICK'; sc.cycles_curves.subdivisions = 2
+try: sc.cycles_curves.shape = 'RIBBONS' if ONIZLEME else 'THICK'; sc.cycles_curves.subdivisions = 2
 except Exception as e: yaz('saç eğrisi ayarı', e)
 yaz('sahne hazır', f'{time.time() - t0:.0f} sn')
 sureler, olcumler = {}, {}
+def ciz(t, dosya, kamera_adi=None):
+    t1 = time.time(); s_, kalan = poz(t); t2 = time.time()
+    ad = kamera_ayar(t) if kamera_adi in (None, 'oto') else kamera_adi
+    sc.camera = KAM[ad]
+    ol = olcum(t, s_) if (not ONIZLEME or '--olc' in arg) else {}
+    if any(v > 15 for v in kalan.values()): ol['erisim_mm'] = {k: v for k, v in kalan.items() if v > 15}
+    t3 = time.time(); r.filepath = os.path.join(CIKTI, dosya); bpy.ops.render.render(write_still=True)
+    return ol, (round(t2 - t1, 1), round(t3 - t2, 1), round(time.time() - t3, 1)), ad
 if not DIYALOG:
-    isler = [(t, ad) for t in (AN or [None]) for ad in KAMERALAR]
+    isler = [(t, ad) for t in (AN or [0.0]) for ad in KAMERALAR]
     for t, ad in isler[PI::PN]:
-        if t is not None: s_ = poz(t); olcumler[f'{t}'] = olcum(t, s_)
-        sc.camera = KAM[ad]; r.filepath = os.path.join(CIKTI, f'ev-{ad}' + (f'-{t:g}' if t is not None else '') + '.png')
-        t1 = time.time(); bpy.ops.render.render(write_still=True); sureler[f'{ad}-{t}'] = round(time.time() - t1)
-        yaz(f'{ad} {t}: {sureler[f"{ad}-{t}"]} sn', olcumler.get(f'{t}', ''))
+        ol, sn, kam = ciz(t, f'ev-{ad}-{t:g}.png', ad); olcumler[f'{t}'] = ol; sureler[f'{ad}-{t}'] = sn
+        yaz(f'{ad} {t}: poz/ölçüm/çizim {sn} sn', ol)
 else:
-    a, b = map(int, DIYALOG.split('-'))
-    secili = [int(x) for x in sec('kareler', '').split(',') if x]   # yalnız bu kareler (düzeltme)
-    for f in [f for f in (secili or range(a, b + 1)) if (secili.index(f) if secili else f - a) % PN == PI]:
-        t = f / FPS
-        s_ = poz(t); kamera_ayar(t); olcumler[f] = olcum(t, s_)
-        r.filepath = os.path.join(CIKTI, f'kare_{f - a:04d}.png')
-        t1 = time.time(); bpy.ops.render.render(write_still=True); sureler[f] = round(time.time() - t1)
-        yaz(f'kare {f}: {sureler[f]} sn', olcumler[f])
-json.dump({'sn': sureler, 'ornek': ORNEK, 'yuzde': YUZDE, 'olcum': olcumler, 'rapor': RAPOR},
+    for f in KARELER[PI::PN]:
+        ol, sn, kam = ciz(f / FPS, f'kare_{f:04d}.png'); olcumler[f] = ol; sureler[f] = sn
+        yaz(f'kare {f} ({kam}): poz/ölçüm/çizim {sn} sn', ol)
+json.dump({'sn': sureler, 'ornek': cy.samples, 'yuzde': r.resolution_percentage, 'olcum': olcumler, 'rapor': RAPOR},
           open(os.path.join(CIKTI, f'sureler-{PI}.json'), 'w'), ensure_ascii=False)
 yaz('bitti', f'{time.time() - t0:.0f} sn')

@@ -576,7 +576,8 @@ YUZ_ADLARI = ('jawOpen', 'mouthClose', 'mouthFunnel', 'mouthPucker', 'mouthSmile
               'mouthStretchRight', 'mouthPressLeft', 'mouthPressRight', 'mouthRollLower', 'mouthRollUpper', 'mouthUpperUpLeft',
               'mouthUpperUpRight', 'mouthLowerDownLeft', 'mouthLowerDownRight', 'mouthShrugUpper', 'mouthShrugLower', 'mouthDimpleLeft',
               'mouthDimpleRight', 'cheekSquintLeft', 'cheekSquintRight', 'eyeSquintLeft', 'eyeSquintRight', 'browInnerUp',
-              'mouthFrownLeft', 'mouthFrownRight', 'noseSneerLeft', 'noseSneerRight')
+              'mouthFrownLeft', 'mouthFrownRight', 'noseSneerLeft', 'noseSneerRight', 'eyeWideLeft', 'eyeWideRight',
+              'browDownLeft', 'browDownRight', 'browOuterUpLeft', 'browOuterUpRight')
 def yuz_birimleri(govde):
     """ARKit yüz birimlerini gövdeye şekil anahtarı olarak yükler ve kirpik/diş gibi alt ağlara aktarır. Döndürür: {ad: [anahtarlar]}."""
     fs = importlib.import_module(PAKET + '.services.faceservice').FaceService
