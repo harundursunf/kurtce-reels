@@ -330,7 +330,9 @@ def el_el():
     d1, _ = carpisma.ic_derinlik(coE[elE], bK, 0.08); d2, _ = carpisma.ic_derinlik(coK[elK], bE, 0.08)
     yak = min([(bK.find_nearest(Vector(p), 0.2)[3] or 1.0) for p in coE[elE][::5]] or [1.0]) if bK else 1.0
     return max(d1, d2), yak
-M = Vector(((kalcaE.x + kalcaK.x) / 2 - 0.05, min(kalcaE.y, kalcaK.y) - 0.34, (kalcaE.z + kalcaK.z) / 2 + 0.3))
+taban(); sikis_govde(1)
+omE, omK = dunya(r_e, 'upperarm01.R'), dunya(r_k, 'upperarm01.R')   # sağ omuzlar (gövdeler dönükken)
+M = (omE + omK) / 2 + Vector((0, -0.24, -0.3))
 for _ in range(5):   # buluşma noktası: iki kolun da erişebileceği yer
     taban(); sikis_govde(1); dE, dK = sikis_uygula(M, 0.014, 0)
     if dE < 0.003 and dK < 0.003: break

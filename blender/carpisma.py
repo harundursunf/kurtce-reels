@@ -124,14 +124,24 @@ def el_yon(rig, yan, f_t, a_t):
     R3 = rig.matrix_world.to_3x3().inverted() @ Rw @ rig.matrix_world.to_3x3()   # iskelet uzayına
     _uygula(rig.pose.bones[f'wrist.{yan}'], R3.to_4x4())
 
-def el_hedefle(rig, yan, avuc_hedef, f_t, a_t, dirsek_yonu, tekrar=4):
-    """Avucun ortasını dünyadaki bir noktaya, eli verilen yöne getirir (IK + bilek; birkaç turda yakınsar)."""
+def el_hedefle(rig, yan, avuc_hedef, f_t, a_t, dirsek_yonu, tekrar=4, egil=5):
+    """Avucun ortasını dünyadaki bir noktaya, eli verilen yöne getirir (IK + bilek; birkaç turda yakınsar).
+    Kol yetişmezse gövde (spine03) hedefe doğru adım adım eğilir: insan uzanırken öne eğilir."""
     hedef = Vector(avuc_hedef); w = hedef.copy()
-    for _ in range(tekrar):
-        kol_ik(rig, yan, w, dirsek_yonu); el_yon(rig, yan, f_t, a_t)
-        fark = hedef - avuc(rig, yan)
-        if fark.length < 0.0008: break
-        w = w + fark
+    for e in range(egil + 1):
+        for _ in range(tekrar):
+            kol_ik(rig, yan, w, dirsek_yonu); el_yon(rig, yan, f_t, a_t)
+            fark = hedef - avuc(rig, yan)
+            if fark.length < 0.0008: break
+            w = w + fark
+        hata = (hedef - avuc(rig, yan)).length
+        if hata < 0.004 or e == egil: break
+        guncelle(); M = rig.matrix_world; pb = rig.pose.bones['spine03']; kok = M @ pb.head
+        omuz = M @ rig.pose.bones[f'upperarm01.{yan}'].head
+        q = (omuz - kok).rotation_difference(omuz + (hedef - avuc(rig, yan)) * 1.2 - kok)
+        aci = min(q.angle, math.radians(7))
+        R3 = M.to_3x3().inverted() @ Quaternion(q.axis, aci).to_matrix() @ M.to_3x3()
+        _uygula(pb, R3.to_4x4())
     return (hedef - avuc(rig, yan)).length
 
 def parmak_kapa(rig, yan, oran, basparmak=0.5):
@@ -161,15 +171,18 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.3, tur=16):
     k = {'L': k0, 'R': k0}
     for y in k: bacak(rig, y, k[y])
     def olc():
-        co, _ = kisi_ag(rig); yx = _yerel_x(rig, co)
+        co, _ = kisi_ag(rig); yx = _yerel_x(rig, co); et = etiketle(rig, co)
+        kalca = np.array([e.startswith(('pelvis', 'root', 'spine', 'upperleg01')) for e in et])
+        alt = np.array([e.startswith(('lowerleg', 'foot', 'toe')) for e in et])
         kaldir, it, bac = 0.0, Vector(), {'L': 0.0, 'R': 0.0}
         for o in (minder, sedir):
             ic, yuz, der = kutu_ic(co, o)
             if not len(der): continue
-            x = yx[ic]
-            if (yuz == 5).any(): kaldir = max(kaldir, float(der[yuz == 5].max()))
-            for y, m in (('L', x > 0), ('R', x <= 0)):
-                mm = (yuz == 2) & m
+            x, k_, a_ = yx[ic], kalca[ic], alt[ic]
+            m = (yuz == 5) & k_
+            if m.any(): kaldir = max(kaldir, float(der[m].max()))
+            for y, ms in (('L', x > 0), ('R', x <= 0)):
+                mm = a_ & ms
                 if mm.any(): bac[y] = max(bac[y], float(der[mm].max()))
         for o in yastiklar:
             ic, yuz, der = kutu_ic(co, o)
@@ -187,7 +200,7 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.3, tur=16):
     for i in range(tur):
         kaldir, it, bac, co, yx = olc()
         if kaldir < 0.001 and it.length < 0.001 and max(bac.values()) < 0.001: break
-        if kaldir >= 0.001: rig.location.z += kaldir + 0.002
+        if kaldir >= 0.001: rig.location.z += min(kaldir, 0.05) + 0.002
         if it.length >= 0.001: rig.location += it + it.normalized() * 0.003
         for y in k:
             if bac[y] >= 0.001: k[y] += 0.08; bacak(rig, y, k[y])
@@ -219,7 +232,7 @@ def kendi_girisim(rig, yan):
 def el_dize(rig, yan, kapa=0.18):
     s = 1 if yan == 'L' else -1
     R = rig.matrix_world.to_3x3(); guncelle()
-    diz = rig.matrix_world @ rig.pose.bones[f'lowerleg01.{yan}'].head
+    diz = (rig.matrix_world @ rig.pose.bones[f'upperleg01.{yan}'].head).lerp(rig.matrix_world @ rig.pose.bones[f'lowerleg01.{yan}'].head, 0.68)
     co, _ = kisi_ag(rig)
     yakin = co[np.linalg.norm(co - np.array(diz), axis=1) < 0.07]
     ust_z = float(yakin[:, 2].max()) if len(yakin) else diz.z + 0.06
