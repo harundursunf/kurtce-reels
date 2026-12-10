@@ -105,8 +105,27 @@ def _kornea_saydam(gt):
     gt['kornea_saydam'] = True
     yaz('kornea saydam yapıldı', gt.name)
 
+def yanak_isaretle(govde, rig, yaricap=0.032):
+    """Gövdeye 'yanak' köşe niteliği yazar (göz bebeğinin altında ve biraz dışında yumuşak leke). Abartıdan sonra, pozdan önce."""
+    import numpy as np
+    subs = [m for m in govde.modifiers if m.type in ('SUBSURF', 'MASK') and m.show_viewport]   # köşe dizini bozulmasın
+    for m in subs: m.show_viewport = False
+    guncelle(); dg = bpy.context.evaluated_depsgraph_get(); ev = govde.evaluated_get(dg); me = ev.to_mesh()
+    n = len(me.vertices); co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+    ev.to_mesh_clear()
+    for m in subs: m.show_viewport = True
+    if n != len(govde.data.vertices): yaz('yanak: köşe sayısı tutmadı', n, len(govde.data.vertices)); return
+    w = np.zeros(n, np.float32)
+    for yan, sg in (('L', 1), ('R', -1)):
+        g = rig.data.bones[f'eye.{yan}'].head_local
+        c = np.array([g.x + sg * 0.014, g.y - 0.012, g.z - 0.04])
+        d = np.linalg.norm(co - c, axis=1); w = np.maximum(w, np.clip(1 - d / yaricap, 0, 1) ** 1.5)
+    at = govde.data.attributes.get('yanak') or govde.data.attributes.new('yanak', 'FLOAT', 'POINT')
+    at.data.foreach_set('value', w)
+    yaz('yanak', govde.name, int((w > 0.05).sum()), 'köşe')
+
 # ───────────── stilize ten: dokunun lekeleri bastırılır, sıcak düz bir tonla karışır, gözenek kabartısı kalkar ─────────────
-def ten_stilize(govde, ton, duzle=0.55, puruz=0.48, normal=0.2, sss=None):
+def ten_stilize(govde, ton, duzle=0.55, puruz=0.48, normal=0.2, sss=None, yanak=0.0):
     """ENHANCED_SSS ten grubunu kopyalayıp temel rengi `ton` ile `duzle` oranında karıştırır (dudak, yanak izleri kısmen kalır)."""
     for s in govde.material_slots:
         m = s.material
@@ -121,7 +140,17 @@ def ten_stilize(govde, ton, duzle=0.55, puruz=0.48, normal=0.2, sss=None):
         mx = gt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MIX'; mx.inputs['Factor'].default_value = duzle
         a = [x for x in mx.inputs if x.name == 'A' and x.type == 'RGBA'][0]; b = [x for x in mx.inputs if x.name == 'B' and x.type == 'RGBA'][0]
         gt.links.new(bc.outputs['Color'], a); b.default_value = (*ton, 1)
-        gt.links.new([x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0], p.inputs['Base Color'])
+        cikis = [x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0]
+        if yanak and 'yanak' in govde.data.attributes:   # yanaklarda sıcak kızarıklık (Pixar yüzlerindeki canlılık)
+            at = gt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'yanak'
+            ca = gt.nodes.new('ShaderNodeMath'); ca.operation = 'MULTIPLY'; ca.inputs[1].default_value = yanak
+            gt.links.new(at.outputs['Fac'], ca.inputs[0])
+            my = gt.nodes.new('ShaderNodeMix'); my.data_type = 'RGBA'; my.blend_type = 'MULTIPLY'
+            gt.links.new(ca.outputs[0], my.inputs['Factor'])
+            gt.links.new(cikis, [x for x in my.inputs if x.name == 'A' and x.type == 'RGBA'][0])
+            [x for x in my.inputs if x.name == 'B' and x.type == 'RGBA'][0].default_value = (1.0, 0.6, 0.52, 1)
+            cikis = [x for x in my.outputs if x.name == 'Result' and x.type == 'RGBA'][0]
+        gt.links.new(cikis, p.inputs['Base Color'])
         nm = gt.nodes.get('Normal Map')
         if nm: nm.inputs['Strength'].default_value = normal
         yaz('ten', govde.name, m.name, 'düzlendi')
@@ -152,18 +181,20 @@ def dondur(rig, ad, eksen, derece):
     if not pb: yaz('kemik yok:', ad); return
     _uygula(pb, Matrix.Rotation(math.radians(derece), 4, Vector(eksen)))
 
-def yerel(rig, ad, eksen, derece):
+def yerel(rig, ad, eksen, derece, yenile=True):
     """Kemiğin kendi yerel ekseninde ek dönüş (parmak bükme gibi)."""
     pb = rig.pose.bones.get(ad)
     if not pb: return
-    pb.rotation_mode = 'QUATERNION'
-    pb.rotation_quaternion = pb.rotation_quaternion @ Quaternion(Vector(eksen), math.radians(derece))
-    guncelle()
+    q = pb.matrix_basis.to_quaternion() @ Quaternion(Vector(eksen), math.radians(derece))
+    pb.matrix_basis = Matrix.LocRotScale(pb.matrix_basis.to_translation(), q, pb.matrix_basis.to_scale())
+    if yenile: guncelle()
 
 def el_kapa(rig, yan, oran, basparmak=0.5):
+    if not oran: return
     for n in (2, 3, 4, 5):
-        for j in (1, 2, 3): yerel(rig, f'finger{n}-{j}.{yan}', (1, 0, 0), oran * 60)
-    for j in (2, 3): yerel(rig, f'finger1-{j}.{yan}', (1, 0, 0), oran * 60 * basparmak)
+        for j in (1, 2, 3): yerel(rig, f'finger{n}-{j}.{yan}', (1, 0, 0), oran * 60, False)
+    for j in (2, 3): yerel(rig, f'finger1-{j}.{yan}', (1, 0, 0), oran * 60 * basparmak, False)
+    guncelle()
 
 def dunya(rig, ad, uc=False):
     pb = rig.pose.bones[ad]; guncelle()
@@ -252,7 +283,7 @@ import bmesh, random
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-def _sac_malz(ad, renk, parlak=0.38):
+def _sac_malz(ad, renk, parlak=0.46):
     m = bpy.data.materials.new(ad)
     try: m.use_nodes = True
     except Exception: pass
@@ -264,7 +295,7 @@ def _sac_malz(ad, renk, parlak=0.38):
     a.default_value = (*[c * 0.75 for c in renk], 1); b.default_value = (*[min(1, c * 1.45) for c in renk], 1)
     nt.links.new([x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0], p.inputs['Base Color'])
     p.inputs['Roughness'].default_value = parlak
-    try: p.inputs['Coat Weight'].default_value = 0.3; p.inputs['Coat Roughness'].default_value = 0.25
+    try: p.inputs['Coat Weight'].default_value = 0.12; p.inputs['Coat Roughness'].default_value = 0.3
     except Exception: pass
     return m
 

@@ -1,0 +1,240 @@
+# İçe geçme (çarpışma) denetimi ve çözümü + kol ters kinematiği (IK) + el yönlendirme. blender/ev.py kullanır.
+# Ölçüm: kişinin değerlendirilmiş ağları (gövde, kıyafet, ayakkabı) dünya uzayında; engeller kutu (minder, sedir, yastık, zemin),
+# silindir (sini) ya da BVH (başka bir kişinin eli, kişinin kendi bacağı). Derinlik metre; 0,0015'in altı "temas" sayılır.
+import bpy, math
+import numpy as np
+from mathutils import Vector, Matrix, Quaternion
+from mathutils.bvhtree import BVHTree
+import mh
+from mh import yaz, guncelle, _uygula
+
+GOVDE_KEMIK = ('spine', 'neck', 'head', 'pelvis', 'root', 'upperleg', 'lowerleg', 'foot', 'toe', 'clavicle', 'shoulder',
+               'upperarm', 'lowerarm', 'wrist', 'metacarpal', 'finger', 'breast')
+ATLA = ('high-poly', 'teeth', 'tongue', 'eyelash', 'kas_')     # çarpışmada sayılmayan küçük parçalar
+
+def nesneler(rig):
+    return [o for o in bpy.data.objects if o.type == 'MESH' and (o.parent == rig or (o.parent and o.parent.parent == rig))
+            and not any(a in o.name for a in ATLA)]
+
+def ag(o):
+    """Değerlendirilmiş ağ, dünya uzayında: köşeler (N×3), üçgenler (M×3)."""
+    dg = bpy.context.evaluated_depsgraph_get(); ev = o.evaluated_get(dg); me = ev.to_mesh()
+    n = len(me.vertices); co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co)
+    co = co.reshape(-1, 3).astype(np.float64)
+    me.calc_loop_triangles(); m = len(me.loop_triangles)
+    tr = np.empty(m * 3, np.int32); me.loop_triangles.foreach_get('vertices', tr); tr = tr.reshape(-1, 3)
+    M = np.array(o.matrix_world); co = co @ M[:3, :3].T + M[:3, 3]
+    ev.to_mesh_clear()
+    return co, tr
+
+def kisi_ag(rig):
+    """Kişinin bütün çarpışma ağları birleşik: köşeler, üçgenler (birleşik dizinle)."""
+    cos, trs, n = [], [], 0
+    for o in nesneler(rig):
+        c, t = ag(o); cos.append(c); trs.append(t + n); n += len(c)
+    return np.concatenate(cos), np.concatenate(trs)
+
+def etiketle(rig, co):
+    """Her köşeye en yakın gövde kemiğinin adı (kemik parçalarına uzaklık, dünya uzayında)."""
+    guncelle()
+    ad, a, b = [], [], []
+    for pb in rig.pose.bones:
+        if not pb.name.startswith(GOVDE_KEMIK): continue
+        ad.append(pb.name); a.append(rig.matrix_world @ pb.head); b.append(rig.matrix_world @ pb.tail)
+    A = np.array([list(v) for v in a]); B = np.array([list(v) for v in b]); AB = B - A
+    en = np.full(len(co), 1e9); idx = np.zeros(len(co), np.int32)
+    for i in range(len(ad)):
+        t = np.clip(((co - A[i]) @ AB[i]) / max(AB[i] @ AB[i], 1e-12), 0, 1)
+        d = np.linalg.norm(co - (A[i] + t[:, None] * AB[i]), axis=1)
+        k = d < en; en[k] = d[k]; idx[k] = i
+    return np.array(ad, dtype=object)[idx]
+
+def el_maskesi(et, yan):
+    return np.array([(e.endswith('.' + yan) and e.startswith(('wrist', 'metacarpal', 'finger', 'lowerarm02'))) for e in et])
+def kol_maskesi(et):
+    return np.array([e.startswith(('upperarm', 'lowerarm', 'wrist', 'metacarpal', 'finger')) for e in et])
+
+def bvh_yap(co, tr, mask_kose=None):
+    if mask_kose is not None: tr = tr[mask_kose[tr].all(1)]
+    return BVHTree.FromPolygons([Vector(v) for v in co], [tuple(t) for t in tr]) if len(tr) else None
+
+def ic_derinlik(noktalar, bvh, menzil=0.05):
+    """Noktaların bir kapalı ağın içine ne kadar girdiği (en yakın üçgenin normaline göre). (en büyük derinlik, ortalama dışa yön)"""
+    en, yon = 0.0, Vector()
+    if bvh is None: return en, yon
+    for p in noktalar:
+        p = Vector(p); loc, n, _, _ = bvh.find_nearest(p, menzil)
+        if loc is None: continue
+        s = (p - loc).dot(n)
+        if s < -0.0004:
+            en = max(en, -s); yon += n * (-s)
+    return en, (yon.normalized() if yon.length else yon)
+
+def kutu_ic(co, o):
+    """Kutu biçimli nesnenin (yerel sınır kutusu) içine giren köşeler: (maske, en yakın yüz 0..5 = -x +x -y +y -z +z, derinlik)."""
+    Mi = np.array(o.matrix_world.inverted())
+    l = co @ Mi[:3, :3].T + Mi[:3, 3]
+    bb = np.array([list(v) for v in o.bound_box]); lo, hi = bb.min(0), bb.max(0)
+    ic = np.all((l > lo) & (l < hi), axis=1)
+    if not ic.any(): return ic, np.zeros(0, int), np.zeros(0)
+    L = l[ic]
+    d = np.stack([L[:, 0] - lo[0], hi[0] - L[:, 0], L[:, 1] - lo[1], hi[1] - L[:, 1], L[:, 2] - lo[2], hi[2] - L[:, 2]], 1)
+    return ic, d.argmin(1), d.min(1)
+
+def silindir_ic(co, merkez, r, z0, z1):
+    d = np.linalg.norm(co[:, :2] - np.array(merkez[:2]), axis=1)
+    ic = (d < r) & (co[:, 2] > z0) & (co[:, 2] < z1)
+    return ic, (r - d)[ic]
+
+# ───────────── kol IK ve el yönü (iskelet uzayında hesaplanır, hedefler dünya uzayında verilir) ─────────────
+def kol_ik(rig, yan, bilek, dirsek_yonu):
+    guncelle()
+    Mi = rig.matrix_world.inverted(); W = Mi @ Vector(bilek); P = (Mi.to_3x3() @ Vector(dirsek_yonu)).normalized()
+    pb = rig.pose.bones
+    S = pb[f'upperarm01.{yan}'].head.copy(); E0 = pb[f'lowerarm01.{yan}'].head.copy(); W0 = pb[f'wrist.{yan}'].head.copy()
+    L1, L2 = (E0 - S).length, (W0 - E0).length
+    d = W - S; D = min(max(d.length, abs(L1 - L2) + 1e-4), (L1 + L2) * 0.999); dn = d.normalized()
+    a = (L1 * L1 - L2 * L2 + D * D) / (2 * D); h = math.sqrt(max(0.0, L1 * L1 - a * a))
+    kutup = P - dn * P.dot(dn)
+    kutup = kutup.normalized() if kutup.length > 1e-6 else Vector((0, 0, -1))
+    E = S + dn * a + kutup * h
+    _uygula(pb[f'upperarm01.{yan}'], (E0 - S).rotation_difference(E - S).to_matrix().to_4x4())
+    E1 = pb[f'lowerarm01.{yan}'].head.copy(); W1 = pb[f'wrist.{yan}'].head.copy()
+    _uygula(pb[f'lowerarm01.{yan}'], (W1 - E1).rotation_difference((S + dn * D) - E1).to_matrix().to_4x4())
+
+def el_cercevesi(rig, yan):
+    """Dünya uzayında el çerçevesi: f (bilekten orta parmağa), a (serçeden işaret parmağına), n (avuç içinin baktığı yön)."""
+    guncelle(); M = rig.matrix_world; pb = rig.pose.bones
+    w = M @ pb[f'wrist.{yan}'].head
+    f = (M @ pb[f'finger3-1.{yan}'].head - w).normalized()
+    a = M @ pb[f'finger2-1.{yan}'].head - M @ pb[f'finger5-1.{yan}'].head; a = (a - f * a.dot(f)).normalized()
+    n = a.cross(f) if yan == 'R' else f.cross(a)
+    return f, a, n
+
+def avuc(rig, yan):
+    guncelle(); M = rig.matrix_world; pb = rig.pose.bones
+    return (M @ pb[f'wrist.{yan}'].head).lerp(M @ pb[f'finger3-1.{yan}'].head, 0.55)
+
+def el_yon(rig, yan, f_t, a_t):
+    """Bileği döndürüp parmak yönünü f_t'ye, serçe→işaret eksenini a_t'ye getirir (dünya uzayı)."""
+    f, a, _ = el_cercevesi(rig, yan)
+    f_t = Vector(f_t).normalized(); a_t = Vector(a_t); a_t = (a_t - f_t * a_t.dot(f_t)).normalized()
+    F0 = Matrix((f, a, f.cross(a))).transposed(); F1 = Matrix((f_t, a_t, f_t.cross(a_t))).transposed()
+    Rw = F1 @ F0.transposed()
+    R3 = rig.matrix_world.to_3x3().inverted() @ Rw @ rig.matrix_world.to_3x3()   # iskelet uzayına
+    _uygula(rig.pose.bones[f'wrist.{yan}'], R3.to_4x4())
+
+def el_hedefle(rig, yan, avuc_hedef, f_t, a_t, dirsek_yonu, tekrar=4):
+    """Avucun ortasını dünyadaki bir noktaya, eli verilen yöne getirir (IK + bilek; birkaç turda yakınsar)."""
+    hedef = Vector(avuc_hedef); w = hedef.copy()
+    for _ in range(tekrar):
+        kol_ik(rig, yan, w, dirsek_yonu); el_yon(rig, yan, f_t, a_t)
+        fark = hedef - avuc(rig, yan)
+        if fark.length < 0.0008: break
+        w = w + fark
+    return (hedef - avuc(rig, yan)).length
+
+def parmak_kapa(rig, yan, oran, basparmak=0.5):
+    mh.el_kapa(rig, yan, oran, basparmak)
+
+def dondurmeler_kaydet(rig, adlar): return {a: rig.pose.bones[a].matrix_basis.copy() for a in adlar if a in rig.pose.bones}
+def dondurmeler_yukle(rig, d):
+    for a, m in d.items(): rig.pose.bones[a].matrix_basis = m
+    guncelle()
+
+PARMAKLAR = lambda yan: [f'finger{n}-{j}.{yan}' for n in range(1, 6) for j in (1, 2, 3)]
+KOL = lambda yan: [f'upperarm01.{yan}', f'upperarm02.{yan}', f'lowerarm01.{yan}', f'lowerarm02.{yan}', f'wrist.{yan}'] + PARMAKLAR(yan)
+
+# ───────────── oturma: kalça minderin üstünde, sırt yastıktan önde, baldır sedirin önünde, ayak yerde ─────────────
+def bacak(rig, yan, k, ayak=-0.2):
+    """Baldırı öne (k büyüdükçe öne uzanır) ve ayağı neredeyse yatay yönlendirir (iskelet uzayı)."""
+    s = 1 if yan == 'L' else -1
+    mh.yonlendir(rig, f'lowerleg01.{yan}', (s * 0.03, -k, -1))
+    mh.yonlendir(rig, f'foot.{yan}', (s * 0.05, -1, ayak))
+
+def _yerel_x(rig, co):
+    Mi = np.array(rig.matrix_world.inverted()); return co @ Mi[0, :3] + Mi[0, 3]
+
+def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.3, tur=16):
+    """Kişiyi engellerden ölçerek çıkarır: minder/sedir üst yüzüne giren → kaldır, yastık ön yüzüne giren → öne it,
+    sedir ön yüzüne ya da yere giren bacak → baldırı öne aç. Sonra yerden yüksekte kalan ayağı indirir (girmeden)."""
+    k = {'L': k0, 'R': k0}
+    for y in k: bacak(rig, y, k[y])
+    def olc():
+        co, _ = kisi_ag(rig); yx = _yerel_x(rig, co)
+        kaldir, it, bac = 0.0, Vector(), {'L': 0.0, 'R': 0.0}
+        for o in (minder, sedir):
+            ic, yuz, der = kutu_ic(co, o)
+            if not len(der): continue
+            x = yx[ic]
+            if (yuz == 5).any(): kaldir = max(kaldir, float(der[yuz == 5].max()))
+            for y, m in (('L', x > 0), ('R', x <= 0)):
+                mm = (yuz == 2) & m
+                if mm.any(): bac[y] = max(bac[y], float(der[mm].max()))
+        for o in yastiklar:
+            ic, yuz, der = kutu_ic(co, o)
+            if len(der) and (yuz == 2).any():
+                d = float(der[yuz == 2].max())
+                if d > it.length: it = (o.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized() * d
+        for o in zeminler:
+            ic, yuz, der = kutu_ic(co, o)
+            if not len(der): continue
+            x = yx[ic]
+            for y, m in (('L', x > 0), ('R', x <= 0)):
+                mm = (yuz == 5) & m
+                if mm.any(): bac[y] = max(bac[y], float(der[mm].max()))
+        return kaldir, it, bac, co, yx
+    for i in range(tur):
+        kaldir, it, bac, co, yx = olc()
+        if kaldir < 0.001 and it.length < 0.001 and max(bac.values()) < 0.001: break
+        if kaldir >= 0.001: rig.location.z += kaldir + 0.002
+        if it.length >= 0.001: rig.location += it + it.normalized() * 0.003
+        for y in k:
+            if bac[y] >= 0.001: k[y] += 0.08; bacak(rig, y, k[y])
+        guncelle()
+    # ayak havada kalmasın: baldırı dikleştir, girme olursa geri al
+    zemin_ust = max(float(np.array([list(v) for v in z.bound_box])[:, 2].max() + z.matrix_world.translation.z) for z in zeminler)
+    for y in ('L', 'R'):
+        for _ in range(8):
+            co, _ = kisi_ag(rig); yx = _yerel_x(rig, co)
+            m = (yx > 0) if y == 'L' else (yx <= 0)
+            alt = float(co[m][:, 2].min()); bosluk = alt - zemin_ust
+            if bosluk < 0.012 or k[y] <= -0.05: break
+            onceki = k[y]; k[y] -= min(0.12, bosluk * 1.5); bacak(rig, y, k[y])
+            kaldir, it, bac, _, _ = olc()
+            if bac[y] > 0.001 or kaldir > 0.001: k[y] = onceki; bacak(rig, y, k[y]); break
+    kaldir, it, bac, co, yx = olc()
+    rapor = dict(tur=i + 1, kaldir_mm=round(kaldir * 1000, 1), yastik_mm=round(it.length * 1000, 1),
+                 bacak_mm={y: round(v * 1000, 1) for y, v in bac.items()}, k={y: round(v, 3) for y, v in k.items()},
+                 ayak_alt={y: round(float(co[(yx > 0) if y == 'L' else (yx <= 0)][:, 2].min()), 4) for y in k})
+    yaz('oturma', rig.name, rapor)
+    return rapor
+
+# ───────────── el dizde: avuç dizin üstüne konur, kendi bacağına/kıyafetine girmez ─────────────
+def kendi_girisim(rig, yan):
+    co, tr = kisi_ag(rig); et = etiketle(rig, co)
+    el = el_maskesi(et, yan); kol = kol_maskesi(et)
+    return ic_derinlik(co[el], bvh_yap(co, tr, ~kol)), co, et
+
+def el_dize(rig, yan, kapa=0.18):
+    s = 1 if yan == 'L' else -1
+    R = rig.matrix_world.to_3x3(); guncelle()
+    diz = rig.matrix_world @ rig.pose.bones[f'lowerleg01.{yan}'].head
+    co, _ = kisi_ag(rig)
+    yakin = co[np.linalg.norm(co - np.array(diz), axis=1) < 0.07]
+    ust_z = float(yakin[:, 2].max()) if len(yakin) else diz.z + 0.06
+    ileri = (R @ Vector((0, -1, 0))); ileri.z = 0; ileri.normalize()
+    hedef = Vector((diz.x, diz.y, ust_z + 0.016)) - ileri * 0.015
+    f_t = (ileri + Vector((0, 0, -0.3))).normalized()
+    a_t = R @ Vector((-s, 0, 0))
+    kutup = R @ Vector((s * 0.6, 0.4, -1))
+    mh.el_kapa(rig, yan, kapa, 0.4)
+    kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
+    d = 0.0
+    for _ in range(8):
+        (d, yon), _, _ = kendi_girisim(rig, yan)
+        if d < 0.0015: break
+        hedef += Vector((0, 0, 1)) * (d + 0.002)
+        el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
+    yaz('el dizde', rig.name, yan, f'girme {d * 1000:.1f} mm', f'hedefe {kalan * 1000:.1f} mm')
+    return d
