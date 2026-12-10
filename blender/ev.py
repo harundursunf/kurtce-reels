@@ -469,7 +469,15 @@ def poz(t):
         sikis_govde(r_)
         pomp = 0.014 * S(2.0, t - EL['temas']) * tepe(t, EL['temas'], EL['temas'] + 1.5, 0.25)
         kap = yumusak((t - (EL['temas'] - 0.25)) / 0.35)
-        sikis_uygula(M + Z * pomp, SIKIS['h'], SIKIS['kapa'] * kap, e=r_, bas_e=bas_e, bas_k=bas_k)
+        kayit = [(rr, carpisma.dondurmeler_kaydet(rr, carpisma.KOL('R') + ['spine03'])) for rr in (r_e, r_k)]
+        h_ = SIKIS['h']
+        for _ in range(4):   # bu karede eller birbirine giriyorsa arayı açıp yeniden kur
+            sikis_uygula(M + Z * pomp, h_, SIKIS['kapa'] * kap, e=r_, bas_e=bas_e, bas_k=bas_k)
+            if r_ < 0.6: break
+            d_, _ = el_el()
+            if d_ <= 0.0012: break
+            h_ += d_ + 0.0008
+            for rr, kk in kayit: carpisma.dondurmeler_yukle(rr, kk)
         bak(r_e, dunya(r_k, 'head') + Vector((0, 0, 0.1)), 0.5 * r_); bak(r_k, dunya(r_e, 'head') + Vector((0, 0, 0.12)), 0.5 * r_)
     mh.guncelle()
     return r_
@@ -523,7 +531,8 @@ if not DIYALOG:
         yaz(f'{ad} {t}: {sureler[f"{ad}-{t}"]} sn', olcumler.get(f'{t}', ''))
 else:
     a, b = map(int, DIYALOG.split('-'))
-    for f in [f for f in range(a, b + 1) if (f - a) % PN == PI]:
+    secili = [int(x) for x in sec('kareler', '').split(',') if x]   # yalnız bu kareler (düzeltme)
+    for f in [f for f in (secili or range(a, b + 1)) if (secili.index(f) if secili else f - a) % PN == PI]:
         t = f / FPS
         s_ = poz(t); kamera_ayar(t); olcumler[f] = olcum(t, s_)
         r.filepath = os.path.join(CIKTI, f'kare_{f - a:04d}.png')
