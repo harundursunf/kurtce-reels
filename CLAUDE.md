@@ -187,6 +187,17 @@ tamamlanan çalıştırmayı indirir. Duran kareler 3 parçayla ~2 dk; yarım bo
 ~10 dk). Kareler `ciktilar/blender/klip1/`. **Ders:** sunucular farklı Ubuntu imajı alabiliyor (bir parçada `libegl1` yoktu) → paketler
 tek tek kurulur; GitHub imajında ffmpeg yok → birleştirmede kurulur. Düşen parça için yalnız o kareler: args'a `--parca i/N` eklenip
 parca=1 ile başlatılır (betik ilk `--parca`yı okur); `node araclar/bulut.mjs parcalar <no> <hedef>` parça eklerini indirir (yavaş, ~5 dk).
+**Sesli diyalog "Gerew" (2026-12-10, kullanıcı: "sesli Kürtçe diyalog; bacak oturduğu yere, eller birbirine girmesin"):** senaryo
+`src/senaryo/ev-diyalog.js` (Ferzende = **Sadachbia**, Nesrîn = **Laomedeia**; 2 istek `.gemini-key`; n2'nin başındaki 1,85 sn sessizlik
+kesildi, ham `_n2-ham.wav`), zaman + ağız (sesin RMS'inden kare kare) `python -I araclar/ev-diyalog-zaman.py` → `blender/ev-diyalog.json`
+(bulut okur, git'te) + `ciktilar/blender/klip/ev-diyalog.wav`. Çizim `--diyalog 0-379 --ornek 32 --yuzde 70` (20 parça), kontrol karesi
+`--kamera ikili,bacak,el,elyakin --an 1.0,14.8`. Birleştirme + altyazı (Segoe UI; Kürtçe, Türkçe, ad) `python -I araclar/ev-diyalog-birlestir.py
+<kare klasörü>` → `ciktilar/blender/klip/ev-diyalog.mp4` (+ `-yazisiz`). **İçe geçme çözücü `blender/carpisma.py`:** köşeler en yakın kemiğe
+etiketlenir; minder/sedir/yastık/zemin kutu testleri (en yakın yüz): kalça → kaldır, yastık → öne it, baldır/ayak → baldırı aç (≤0,5),
+yetmezse diz kalkar (uzun bacak), havadaki ayağın ucu iner; diz minder önünden ≥11 cm önde. Eller: kol IK (`kol_ik`, `el_yon`,
+`el_hedefle`; yetişmezse spine03 eğilir), uyluğa yukarıdan ışınla; içe geçme **kemik ekseninden yüzeye** ölçülür (üçgen normali
+güvenilmez: MakeHuman gövdesi kıyafet altında maskeli, kıyafet açık kabuk), el maskesi yalnız deri. El sıkışma: avuçlar karşılıklı,
+`h` (yarı ara) ve parmak kapama ikili aramayla 1,5 mm altına; uyluktaki eller her karede sabitlenir. Kare başına ölçüm `sureler-N.json`.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
