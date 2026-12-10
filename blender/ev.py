@@ -6,7 +6,7 @@
 import bpy, bmesh, sys, os, math, time, random, json
 from mathutils import Vector, Matrix
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-import mh, carpisma
+import mh, carpisma, heykel
 import numpy as np
 from mh import yaz, yonlendir, dondur, el_kapa, avuc, bak, dunya, boya, boya_duz, abart, sac_kur, kas_kur, ten_stilize, kirp, cene, kas_kaldir
 
@@ -32,18 +32,13 @@ ERKEK = dict(
     phenotype=dict(gender=1.0, age=0.5, muscle=0.45, weight=0.4, proportions=0.35, height=0.75, cupsize=0.5, firmness=0.5,
                    race=dict(caucasian=0.78, asian=0.08, african=0.14)),
     targets={
-        # stil: güçlü geniş çene, büyük yuvarlak burun, iri göz, dolgun yanak (sıcak, güven veren "baba" yüzü)
-        'head-round': 0.35, 'head-square': 0.25, 'head-scale-vert-incr': 0.2,
-        'l-eye-scale-incr': 1.0, 'r-eye-scale-incr': 1.0,
-        'nose-scale-vert-incr': 0.7, 'nose-scale-depth-incr': 0.6, 'nose-scale-horiz-incr': 0.5, 'nose-volume-incr': 0.9,
-        'nose-point-width-incr': 0.9, 'nose-flaring-incr': 0.3, 'nose-hump-incr': 0.2,
-        'l-ear-scale-incr': 0.7, 'r-ear-scale-incr': 0.7, 'l-ear-flap-incr': 0.4, 'r-ear-flap-incr': 0.4,
-        'chin-width-incr': 0.5, 'chin-prominent-incr': 0.35, 'chin-height-incr': 0.2,
-        'mouth-scale-horiz-incr': 0.3, 'mouth-lowerlip-volume-incr': 0.3, 'l-cheek-volume-incr': 0.3, 'r-cheek-volume-incr': 0.3,
-        'eyebrows-angle-up': 0.2,
-        # ifade: sıcak gülümseme, tek kaş biraz yukarıda (anlatıyor), göz açık
-        'mouth-corner-puller': 0.5, 'eye-left-opened-up': 0.3, 'eye-right-opened-up': 0.3, 'eyebrows-left-up': 0.45, 'eyebrows-right-up': 0.2,
-        'mouth-open': 0.12,
+        # karikatür (kodla yontulacak: burun, kulak, kaş kemeri, uzun alt yüz — heykel.heykel): burada yalnız kafa biçimi
+        'head-oval': 0.4, 'head-scale-vert-incr': 0.3, 'head-scale-horiz-decr': 0.1,
+        'l-eye-scale-incr': 0.6, 'r-eye-scale-incr': 0.6, 'nose-point-width-incr': 0.6, 'nose-flaring-incr': 0.4,
+        'l-ear-flap-incr': 0.5, 'r-ear-flap-incr': 0.5, 'chin-prominent-incr': 0.3,
+        'mouth-lowerlip-volume-incr': 0.3, 'eyebrows-trans-down': 0.25,
+        # ifade: hafif gülümseme, ağır göz kapakları, tek kaş hafif yukarıda
+        'mouth-corner-puller': 0.28, 'eye-left-slit': 0.1, 'eye-right-slit': 0.1, 'eyebrows-left-up': 0.3,
     },
     skin=('young_caucasian_male', 'middleage_caucasian_male'), eyes=('high-poly',), eyebrows=('eyebrow001',), eyelashes=('eyelashes01',),
     teeth=('teeth_base',), tongue=('tongue01',), hair=None, clothes=['male_casualsuit03', 'shoes01'], goz=GOZ_E,
@@ -66,20 +61,25 @@ g_e, r_e = mh.kur(ERKEK, 'Ferzende')
 g_k, r_k = mh.kur(KADIN, 'Nesrin')
 yaz('kişiler kuruldu', f'{time.time() - t0:.0f} sn')
 # karikatür abartısı (MakeHuman sınırı 1'in ötesi), kıyafet/saç/göz yeniden oturtulur
-abart(g_e, {'nose-volume-incr': 1.3, 'nose-point-width-incr': 1.4, 'nose-scale-vert-incr': 1.1, 'chin-width-incr': 0.9,
-            'l-eye-scale-incr': 1.65, 'r-eye-scale-incr': 1.65})
+abart(g_e, {'l-eye-scale-incr': 1.15, 'r-eye-scale-incr': 1.15})
 abart(g_k, {'l-eye-scale-incr': 1.8, 'r-eye-scale-incr': 1.8, 'head-round': 0.9, 'l-cheek-volume-incr': 0.9, 'r-cheek-volume-incr': 0.9,
             'nose-scale-vert-decr': 0.6, 'nose-scale-horiz-decr': 0.4})
 yaz('abartıldı', f'{time.time() - t0:.0f} sn')
+# kodla heykel: kaydırıcı sınırının ötesinde karikatür biçim (gönderilen örnekteki gibi uzun iri burun, büyük kulak, ağır kaş)
+N_E = heykel.heykel(g_e, r_e, burun=(2.1, 1.4, 1.35, 13), burun_ucu=0.006, kulak=1.45, kas_cikinti=0.006, yuz_uzun=1.1)
+N_K = heykel.heykel(g_k, r_k, burun=(1.4, 1.05, 1.1, 5), burun_ucu=0.003, kulak=1.12, dudak=0.0025)
 # ten: dokunun lekeleri bastırılır, sıcak düz ton (doğrusal renk), gözenek kabartısı yok
 mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
-ten_stilize(g_e, (0.6, 0.33, 0.2), duzle=0.55, puruz=0.5, yanak=0.35)
-ten_stilize(g_k, (0.78, 0.47, 0.33), duzle=0.55, puruz=0.45, yanak=0.5)
-# stilize saç ve kaş (MakeHuman saçı/kaş kartı yerine): dinlenme duruşunda kurulur
-sac_kur(g_e, r_e, 'daginik', (0.035, 0.021, 0.013), tohum=1, adet=210)
+# mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
+ten_stilize(g_e, (0.56, 0.31, 0.2), duzle=0.65, puruz=0.62, yanak=0.4)
+ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
+heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.6)
+# saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
+heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=460)
 sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)
-kas_kur(g_e, r_e, (0.03, 0.02, 0.012), 1.15)
-kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.7)
+kas_kur(g_e, r_e, (0.025, 0.017, 0.011), 1.9)
+kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.85)
+heykel.biyik_kur(g_e, r_e, N_E, (0.025, 0.017, 0.011))
 yaz('saç ve kaş', f'{time.time() - t0:.0f} sn')
 for o in mh.parcalar(r_e, g_e):
     if 'casualsuit' in o.name: boya_duz(o, (0.05, 0.055, 0.07), 0.12)   # koyu düz gömlek, çizgisiz
@@ -88,9 +88,9 @@ for o in mh.parcalar(r_k, g_k):
 
 
 # Pixar oranı: baş büyük (saç, kaş, göz kafa kemiğiyle birlikte büyür)
-for r in (r_e, r_k):
+for r, b in ((r_e, 1.1), (r_k, 1.18)):
     pb = r.pose.bones.get('head')
-    if pb: pb.scale = (1.24, 1.24, 1.24)
+    if pb: pb.scale = (b, b, b)
 
 # ───────────────────────── pozlar (iskelet uzayı: x sol, -y ön, z yukarı) ─────────────────────────
 def oturt(r, bacak_ac=0.08):
@@ -415,6 +415,7 @@ KAM = {
     'el': kamera('el', el_bak + Vector((0.03, -1.5, 0.05)), el_bak, 32, M + Z * 0.15, 3.5),
     # denetim: el sıkışma yakın, bacaklar ve sedir yandan
     'elyakin': kamera('elyakin', M + Vector((0.1, -0.42, 0.14)), M, 50, M, 5.6),
+    'erkekyan': kamera('erkekyan', yuz_e + RE @ Vector((-0.5, -0.62, 0.0)), yuz_e + Vector((0, 0, -0.06)), 60, yuz_e, 2.4),
     'bacak': kamera('bacak', (1.55, -0.55, 0.55), (0.1, 0.55, 0.38), 30, (0.35, 0.55, 0.4), 8),
 }
 

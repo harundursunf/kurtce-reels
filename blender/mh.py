@@ -133,7 +133,7 @@ def ten_stilize(govde, ton, duzle=0.55, puruz=0.48, normal=0.2, sss=None, yanak=
         g = next((n for n in m.node_tree.nodes if n.type == 'GROUP' and n.node_tree and 'colorMixIn' in n.inputs), None)
         if not g: yaz('ten grubu yok:', m.name); continue
         g.node_tree = g.node_tree.copy(); gt = g.node_tree
-        for ad, v in (('Pore strength', 0.0), ('Roughness', puruz), ('Clearcoat', 0.06), ('colorMixInStrength', 0.0)):
+        for ad, v in (('Pore strength', 0.0), ('Roughness', puruz), ('Clearcoat', 0.0), ('colorMixInStrength', 0.0)):
             if ad in g.inputs: g.inputs[ad].default_value = v
         if sss is not None and 'SSS strength' in g.inputs: g.inputs['SSS strength'].default_value = sss
         bc = gt.nodes.get('Bright/Contrast'); p = next(n for n in gt.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -283,7 +283,7 @@ import bmesh, random
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-def _sac_malz(ad, renk, parlak=0.46):
+def _sac_malz(ad, renk, parlak=0.72, cila=0.0):
     m = bpy.data.materials.new(ad)
     try: m.use_nodes = True
     except Exception: pass
@@ -295,7 +295,7 @@ def _sac_malz(ad, renk, parlak=0.46):
     a.default_value = (*[c * 0.75 for c in renk], 1); b.default_value = (*[min(1, c * 1.45) for c in renk], 1)
     nt.links.new([x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0], p.inputs['Base Color'])
     p.inputs['Roughness'].default_value = parlak
-    try: p.inputs['Coat Weight'].default_value = 0.12; p.inputs['Coat Roughness'].default_value = 0.3
+    try: p.inputs['Coat Weight'].default_value = cila; p.inputs['Coat Roughness'].default_value = 0.4; p.inputs['Sheen Weight'].default_value = 0.25
     except Exception: pass
     return m
 
@@ -515,7 +515,7 @@ def kas_kur(govde, rig, renk, kalin=1.0, tohum=3):
             seritler.append((nok, nor, gen, [kalin * 0.0016] * k))
     if not seritler: yaz('kaş çizgisi çıkmadı', govde.name); return None
     km = _serit_mesh(f'kas_{govde.name}', seritler)
-    km.materials.append(_sac_malz(f'kas_{govde.name}', renk, 0.55))
+    km.materials.append(_sac_malz(f'kas_{govde.name}', renk, 0.82))
     o = bpy.data.objects.new(f'kas_{govde.name}', km); _bagla_yakin(o, govde, rig, haric=('orbicularis',))
     sub = o.modifiers.new('yum', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1
     kart.hide_render = True; kart.hide_viewport = True

@@ -1,0 +1,242 @@
+# Kodla heykel: MakeHuman yüzünü kaydırıcı sınırının ötesinde, heykeltıraş gibi yumuşak geçişli biçimlendirir (karikatür burun,
+# kulak, kaş çıkıntısı), bıyık ve sakal gölgesi ekler, kıvırcık mat saç kurar. Kullanan: blender/ev.py.
+# Bütün hesaplar iskelet uzayında (x kişinin solu, -y ön, z yukarı), dinlenme duruşunda, abartıdan sonra yapılır.
+import bpy, math, random
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+import mh
+from mh import yaz, guncelle
+
+def dinlenme_co(govde):
+    """Gövdenin şekil anahtarları uygulanmış dinlenme köşeleri (dizinler taban ağla aynı: inceltme ve maske kapalı)."""
+    kapat = [m for m in govde.modifiers if m.type in ('SUBSURF', 'MASK') and m.show_viewport]
+    for m in kapat: m.show_viewport = False
+    guncelle(); dg = bpy.context.evaluated_depsgraph_get(); ev = govde.evaluated_get(dg); me = ev.to_mesh()
+    n = len(me.vertices); co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co)
+    ev.to_mesh_clear()
+    for m in kapat: m.show_viewport = True
+    guncelle()
+    if n != len(govde.data.vertices): raise RuntimeError(f'dinlenme köşe sayısı tutmadı {n} {len(govde.data.vertices)}')
+    return co.reshape(-1, 3).astype(np.float64)
+
+def noktalar(govde, rig):
+    """Yüz işaretleri: göz, burun kökü, burun ucu, burun altı, ağız, kulaklar (ağın kendisinden)."""
+    co = dinlenme_co(govde)
+    eL = np.array(rig.data.bones['eye.L'].head_local); eR = np.array(rig.data.bones['eye.R'].head_local)
+    goz = (eL + eR) / 2; gz = goz[2]
+    hb = rig.data.bones['head']; c = np.array((hb.head_local + hb.tail_local) / 2)
+    orta = np.abs(co[:, 0] - goz[0]) < 0.012
+    on = co[:, 1] < goz[1]
+    m = orta & on & (co[:, 2] < gz - 0.012) & (co[:, 2] > gz - 0.065)
+    uc = co[m][co[m][:, 1].argmin()]                       # burun ucu: yüz ortasında en öndeki nokta
+    m2 = orta & on & (np.abs(co[:, 2] - (gz + 0.002)) < 0.008)
+    kok = co[m2][co[m2][:, 1].argmin()]                    # burun kökü (iki göz arası)
+    # burun altı: uçtan aşağı inerken yüzün en geride kaldığı yer
+    m3 = (np.abs(co[:, 0] - goz[0]) < 0.004) & on & (co[:, 2] < uc[2] - 0.006) & (co[:, 2] > uc[2] - 0.03)
+    alt = co[m3][co[m3][:, 1].argmax()] if m3.any() else uc + np.array([0, 0.02, -0.018])
+    # ağız: burun altından aşağı ilk öne çıkan (üst dudak) bölgesi
+    m4 = (np.abs(co[:, 0] - goz[0]) < 0.004) & on & (co[:, 2] < alt[2] - 0.004) & (co[:, 2] > alt[2] - 0.03)
+    dudak = co[m4][co[m4][:, 1].argmin()] if m4.any() else alt + np.array([0, -0.008, -0.012])
+    kulak = {}
+    bant = (co[:, 2] > gz - 0.045) & (co[:, 2] < gz + 0.02) & (co[:, 1] > goz[1] + 0.015) & (co[:, 1] < c[1] + 0.06)
+    for yan, s in (('L', 1), ('R', -1)):
+        b = bant & ((co[:, 0] - c[0]) * s > 0.04)
+        if not b.any(): continue
+        dx = np.abs(co[b][:, 0] - c[0]); esik = np.percentile(dx, 93)
+        dis = co[b][dx >= esik]
+        kulak[yan] = dict(merkez=dis.mean(0), kok=dis.mean(0) - np.array([s * 0.014, 0, 0]))
+    n = dict(co=co, goz=goz, eL=eL, eR=eR, c=c, uc=uc, kok=kok, alt=alt, dudak=dudak, kulak=kulak)
+    yaz('yüz noktaları', govde.name, {k: [round(float(x), 3) for x in v] for k, v in n.items() if isinstance(v, np.ndarray) and v.shape == (3,)})
+    return n
+
+def _yumusak(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+
+def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas_cikinti=0.0, yuz_uzun=1.0, dudak=0.0):
+    """Yüzü yontar (yeni şekil anahtarı 'heykel', sonra kıyafet/kaş/kirpik yeniden oturtulur).
+    burun = (ileri, en, boy, sarkma derecesi) ölçekleri burun kökü çevresinde; burun_ucu: uçta yuvarlak şişkinlik (m);
+    kulak: kulak ölçeği; kas_cikinti: kaş kemerini öne-aşağı (m); yuz_uzun: burun altından çeneye dikey ölçek; dudak: dudak dolgunluğu (m)."""
+    n = noktalar(govde, rig); co = n['co']; yeni = co.copy()
+    # burun: kökten uca uzanan elipsoid etki alanı, kök çevresinde ölçek + aşağı sarkma
+    kok = n['kok'] + np.array([0, 0.008, 0]); uc = n['uc']
+    orta = (kok + uc) / 2 + np.array([0, 0, -0.004])
+    yar = np.array([0.021, max(0.02, abs(uc[1] - kok[1]) * 0.75), max(0.026, abs(uc[2] - kok[2]) * 0.8)])
+    q = np.sqrt((((co - orta) / yar) ** 2).sum(1))
+    w = _yumusak((1.25 - q) / 0.6)
+    sy, sx, sz, sark = burun
+    d = co - kok
+    olc = d * np.array([sx, sy, sz])
+    a = math.radians(sark); ca, sa = math.cos(a), math.sin(a)
+    # x ekseni çevresinde döndürme: öne (-y) bakan uç aşağı (-z) iner
+    oy = olc[:, 1] * ca - olc[:, 2] * sa; oz = olc[:, 1] * sa + olc[:, 2] * ca
+    olc = np.stack([olc[:, 0], oy, oz], 1)
+    yeni += w[:, None] * (olc - d)
+    if burun_ucu:
+        uc2 = kok + ((uc - kok) * np.array([sx, sy, sz]))
+        dy, dz = uc2[1] - kok[1], uc2[2] - kok[2]
+        uc2 = kok + np.array([uc2[0] - kok[0], dy * ca - dz * sa, dy * sa + dz * ca])
+        merkez = uc2 + np.array([0, 0.012, 0.002])
+        r = np.linalg.norm(yeni - merkez, axis=1)
+        w2 = _yumusak((0.03 - r) / 0.02) * w
+        yon = (yeni - merkez) / np.maximum(r[:, None], 1e-6)
+        yeni += yon * (burun_ucu * w2)[:, None]
+    # kulaklar: kök çevresinde büyüt, biraz dışa aç
+    for yan, k in n['kulak'].items():
+        s = 1 if yan == 'L' else -1
+        r = np.linalg.norm(co - k['merkez'], axis=1)
+        w3 = _yumusak((0.034 - r) / 0.014) * ((co[:, 0] - n['c'][0]) * s > 0.045)
+        yeni += w3[:, None] * ((co - k['kok']) * (kulak - 1) + np.array([s * 0.004 * (kulak - 1), 0, 0]))
+    # kaş kemeri: göz üstünde öne ve aşağı (ağır, gölgeli bakış)
+    if kas_cikinti:
+        for e in (n['eL'], n['eR']):
+            m = e + np.array([0, -0.014, 0.02])
+            q = np.sqrt((((co - m) / np.array([0.03, 0.02, 0.013])) ** 2).sum(1))
+            w4 = _yumusak((1.2 - q) / 0.6) * (co[:, 1] < e[1])
+            yeni += w4[:, None] * np.array([0, -kas_cikinti, -kas_cikinti * 0.6])
+    # yüzün alt yarısı uzar (burun altından çeneye), boyun etkilenmez
+    if yuz_uzun != 1.0:
+        z0 = n['alt'][2]; alt_s = z0 - 0.09
+        m = (co[:, 2] < z0) & (co[:, 1] < n['c'][1] + 0.04) & (np.abs(co[:, 0] - n['c'][0]) < 0.09)
+        w5 = _yumusak((co[:, 2] - alt_s) / 0.03) * m
+        yeni[:, 2] += w5 * (co[:, 2] - z0) * (yuz_uzun - 1)
+    if dudak:
+        mrk = n['dudak'] + np.array([0, 0.002, -0.006])
+        q = np.sqrt((((co - mrk) / np.array([0.03, 0.012, 0.014])) ** 2).sum(1))
+        w6 = _yumusak((1.1 - q) / 0.5)
+        yeni[:, 1] -= w6 * dudak
+    kb = govde.shape_key_add(name='heykel', from_mix=False)
+    temel = np.empty(len(co) * 3, np.float32); govde.data.shape_keys.reference_key.data.foreach_get('co', temel)
+    temel = temel.reshape(-1, 3)
+    kb.data.foreach_set('co', (temel + (yeni - co)).astype(np.float32).ravel())
+    kb.value = 1.0
+    guncelle(); mh.HS.refit(govde); guncelle()
+    yaz('heykel', govde.name, f'burun {burun} kulak {kulak} en çok kayma {float(np.linalg.norm(yeni - co, axis=1).max()) * 1000:.0f} mm')
+    return noktalar(govde, rig)
+
+def sakal_isaretle(govde, rig, n):
+    """'sakal' köşe niteliği: burun altı, çene, yanak altı (dudaklar hariç). Tende sakal gölgesi için."""
+    co = dinlenme_co(govde); c, goz = n['c'], n['goz']
+    on = co[:, 1] < c[1] + 0.035
+    ust = _yumusak((n['alt'][2] + 0.004 - co[:, 2]) / 0.012)                     # burun altından aşağısı
+    yanak = _yumusak((goz[2] - 0.045 - co[:, 2]) / 0.02)                        # yanakta elmacık altı
+    xm = np.abs(co[:, 0] - c[0])
+    alan = np.where(xm < 0.03, ust, np.minimum(ust, yanak)) * on
+    alan *= _yumusak((co[:, 2] - (n['dudak'][2] - 0.085)) / 0.02)              # çene altında biter
+    alan *= _yumusak((0.072 - xm) / 0.012)                                      # kulağa varmadan
+    dud = np.sqrt((((co - (n['dudak'] + np.array([0, 0.004, -0.008]))) / np.array([0.027, 0.02, 0.011])) ** 2).sum(1))
+    alan *= _yumusak((dud - 0.8) / 0.3)                                         # dudaklar temiz
+    at = govde.data.attributes.get('sakal') or govde.data.attributes.new('sakal', 'FLOAT', 'POINT')
+    at.data.foreach_set('value', alan.astype(np.float32))
+    yaz('sakal alanı', govde.name, int((alan > 0.1).sum()), 'köşe')
+
+def sakal_golgesi(govde, guc=0.55, renk=(0.32, 0.27, 0.27)):
+    """Ten grubunda temel rengi 'sakal' alanında ince noktalı koyu gölgeyle karartır (traş olmuş sakal)."""
+    for s in govde.material_slots:
+        m = s.material
+        if not m or not m.node_tree: continue
+        g = next((x for x in m.node_tree.nodes if x.type == 'GROUP' and x.node_tree and 'colorMixIn' in x.inputs), None)
+        if not g: continue
+        gt = g.node_tree; p = next(x for x in gt.nodes if x.type == 'BSDF_PRINCIPLED')
+        kaynak = p.inputs['Base Color'].links[0].from_socket
+        at = gt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'sakal'
+        tc = gt.nodes.new('ShaderNodeTexCoord'); nz = gt.nodes.new('ShaderNodeTexNoise')
+        nz.inputs['Scale'].default_value = 1400; nz.inputs['Detail'].default_value = 2
+        gt.links.new(tc.outputs['UV'], nz.inputs['Vector'])
+        mr = gt.nodes.new('ShaderNodeMapRange'); gt.links.new(nz.outputs['Fac'], mr.inputs['Value'])
+        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = 0.35, 0.65
+        mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = 0.55, 1.0
+        c1 = gt.nodes.new('ShaderNodeMath'); c1.operation = 'MULTIPLY'; gt.links.new(at.outputs['Fac'], c1.inputs[0]); gt.links.new(mr.outputs[0], c1.inputs[1])
+        c2 = gt.nodes.new('ShaderNodeMath'); c2.operation = 'MULTIPLY'; gt.links.new(c1.outputs[0], c2.inputs[0]); c2.inputs[1].default_value = guc
+        mx = gt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+        gt.links.new(c2.outputs[0], mx.inputs['Factor'])
+        gt.links.new(kaynak, [x for x in mx.inputs if x.name == 'A' and x.type == 'RGBA'][0])
+        [x for x in mx.inputs if x.name == 'B' and x.type == 'RGBA'][0].default_value = (*renk, 1)
+        gt.links.new([x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0], p.inputs['Base Color'])
+        yaz('sakal gölgesi', govde.name)
+
+def _yuz_bvh(govde):
+    dg = bpy.context.evaluated_depsgraph_get(); ev = govde.evaluated_get(dg); me = ev.to_mesh()
+    vs = [v.co.copy() for v in me.vertices]; ps = [tuple(p.vertices) for p in me.polygons]; ev.to_mesh_clear()
+    return BVHTree.FromPolygons(vs, ps)
+
+def biyik_kur(govde, rig, n, renk, gur=1.0, tohum=5):
+    """Üst dudakta gür bıyık: burun altıyla dudak arasında, köşelere doğru sarkan kalın tutamlar (ağırlıklar gövdeden)."""
+    guncelle(); bvh = _yuz_bvh(govde); rnd = random.Random(tohum)
+    zm = (n['alt'][2] + n['dudak'][2]) / 2 + 0.003; x0 = n['goz'][0]
+    kokler = []
+    for i in range(17):
+        u = -1 + 2 * i / 16; x = x0 + u * 0.033; z = zm - 0.013 * u * u
+        hit, nor, _, _ = bvh.ray_cast(Vector((x, n['uc'][1] - 0.2, z)), Vector((0, 1, 0)), 0.5)
+        if hit is not None: kokler.append((u, hit, nor if nor.y < 0 else -nor))
+    seritler = []
+    for u, p, nr in kokler:
+        for j in range(int(5 * gur)):
+            yan = 1 if u >= 0 else -1
+            d = Vector((yan * (0.25 + 0.6 * abs(u)) + rnd.uniform(-0.15, 0.15), -0.25, -1.0)).normalized()
+            d = (d - nr * d.dot(nr)).normalized()
+            bas = p + nr * 0.0015 + Vector((0, 0, rnd.uniform(-0.002, 0.006)))
+            uz = (0.013 + 0.01 * abs(u)) * rnd.uniform(0.85, 1.2)
+            nok, nor = [], []
+            for k in range(7):
+                t = k / 6
+                q = bas + d * (uz * t) + nr * (0.004 * math.sin(math.pi * t) + 0.0015)
+                hit, nn, _, dist = bvh.find_nearest(q)
+                if hit is not None and (q - hit).dot(nr) < 0.0015: q = hit + nr * 0.0015
+                nok.append(q); nor.append(nr.copy())
+            gen = [0.0032 * (1 - 0.75 * (k / 6) ** 1.4) + 0.0006 for k in range(7)]
+            seritler.append((nok, nor, gen, [0.0022] * 7))
+    me = mh._serit_mesh(f'biyik_{govde.name}', seritler)
+    me.materials.append(mh._sac_malz(f'biyik_{govde.name}', renk, 0.8, 0.0))
+    o = bpy.data.objects.new(f'biyik_{govde.name}', me); mh._bagla_yakin(o, govde, rig)
+    sub = o.modifiers.new('yum', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1
+    yaz('bıyık', govde.name, len(seritler), 'tutam')
+    return o
+
+def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
+    """Kıvırcık mat saç: kafa derisinden kalın kütle + üstünde yuvarlanan sarmal bukleler (yüzeye yatık, iç içe)."""
+    rnd = random.Random(tohum)
+    me, c, goz, cizgi = mh._deri_kes(govde, rig, 0.07, 0.025, -0.05, 0.002)
+    def sinirla(x): return max(0.0, min(1.0, x))
+    def kalinlik(q):
+        kenar = 0.35 + 0.65 * sinirla((q.z - cizgi(q)) / 0.025)
+        ust = sinirla((q.z - (goz + 0.04)) / 0.08)
+        return kenar * (0.008 + 0.016 * ust)
+    malz = mh._sac_malz(f'sac_{govde.name}', renk, 0.78, 0.0)
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(p.vertices) for p in me.polygons])
+    taban = bpy.data.objects.new(f'sacKutle_{govde.name}', me); me.materials.append(malz); mh._bagla(taban, rig)
+    enb = max(kalinlik(v.co) for v in me.vertices)
+    vg = taban.vertex_groups.new(name='kalinlik')
+    for v in me.vertices: vg.add([v.index], kalinlik(v.co) / enb, 'REPLACE')
+    so = taban.modifiers.new('kalin', 'SOLIDIFY'); so.thickness = enb; so.offset = 1.0; so.vertex_group = 'kalinlik'
+    so.use_rim = True; so.use_even_offset = True; so.thickness_vertex_group = 0.0
+    sub = taban.modifiers.new('yum', 'SUBSURF'); sub.levels = 1; sub.render_levels = 2
+    yuzler = [(p.area, p) for p in me.polygons]; toplam = sum(a for a, _ in yuzler)
+    def kok_sec():
+        x = rnd.random() * toplam
+        for a, p in yuzler:
+            x -= a
+            if x <= 0: break
+        vs = [me.vertices[i].co for i in p.vertices]; w = [rnd.random() for _ in vs]; s_ = sum(w)
+        return sum((v * (wi / s_) for v, wi in zip(vs, w)), Vector()), p.normal.copy()
+    seritler = []
+    for _ in range(adet):
+        p, nr = kok_sec()
+        yer, nn, _, _ = bvh.find_nearest(p); nn = nn if nn is not None else nr
+        t1 = nn.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))).normalized()   # bukle yüzeyde yuvarlanır
+        t2 = nn.cross(t1)
+        rr = rnd.uniform(0.0045, 0.0075); tur = rnd.uniform(1.2, 1.9); boy = rnd.uniform(0.012, 0.022)
+        merkez = p + nn * (kalinlik(p) + rr * 0.9)
+        nok, nor = [], []
+        adim = 16
+        for k in range(adim + 1):
+            a = 2 * math.pi * tur * k / adim + rnd.random() * 0.2
+            yon = nn * math.cos(a) + t2 * math.sin(a)
+            nok.append(merkez + yon * rr + t1 * (boy * (k / adim - 0.5))); nor.append(yon.copy())
+        m = len(nok)
+        seritler.append((nok, nor, [0.0036 * (1 - 0.6 * (k / (m - 1)) ** 2) + 0.0008 for k in range(m)],
+                         [0.0026 * (1 - 0.4 * (k / (m - 1)) ** 2) + 0.0006 for k in range(m)]))
+    tm = mh._serit_mesh(f'sacBukle_{govde.name}', seritler); tm.materials.append(malz)
+    to = bpy.data.objects.new(f'sacBukle_{govde.name}', tm); mh._bagla(to, rig)
+    s2 = to.modifiers.new('yum', 'SUBSURF'); s2.levels = 0; s2.render_levels = 1
+    yaz('kıvırcık saç', govde.name, len(seritler), 'bukle', f'kütle {enb * 1000:.0f} mm')
+    return taban, to
