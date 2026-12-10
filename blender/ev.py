@@ -38,7 +38,7 @@ ERKEK = dict(
         'mouth-scale-horiz-incr': 0.3, 'mouth-lowerlip-volume-incr': 0.3, 'l-cheek-volume-incr': 0.3, 'r-cheek-volume-incr': 0.3,
         'eyebrows-angle-up': 0.2,
         # ifade: sıcak gülümseme, tek kaş biraz yukarıda (anlatıyor), göz açık
-        'mouth-corner-puller': 0.5, 'eye-left-slit': 0.1, 'eye-right-slit': 0.12, 'eyebrows-left-up': 0.45, 'eyebrows-right-up': 0.2,
+        'mouth-corner-puller': 0.5, 'eye-left-opened-up': 0.3, 'eye-right-opened-up': 0.3, 'eyebrows-left-up': 0.45, 'eyebrows-right-up': 0.2,
         'mouth-open': 0.12,
     },
     skin=('young_caucasian_male', 'middleage_caucasian_male'), eyes=('high-poly',), eyebrows=('eyebrow001',), eyelashes=('eyelashes01',),
@@ -53,7 +53,7 @@ KADIN = dict(
         'nose-scale-vert-decr': 0.3, 'nose-scale-horiz-decr': 0.2, 'nose-point-up': 0.4,
         'l-cheek-volume-incr': 0.5, 'r-cheek-volume-incr': 0.5, 'chin-width-decr': 0.2,
         'mouth-upperlip-volume-incr': 0.3, 'mouth-lowerlip-volume-incr': 0.4,
-        'mouth-corner-puller': 0.7, 'eye-left-slit': 0.1, 'eye-right-slit': 0.1, 'eyebrows-left-inner-up': 0.3, 'eyebrows-right-inner-up': 0.3,
+        'mouth-corner-puller': 0.7, 'eye-left-opened-up': 0.25, 'eye-right-opened-up': 0.25, 'eyebrows-left-inner-up': 0.3, 'eyebrows-right-inner-up': 0.3,
     },
     skin=('young_caucasian_female',), eyes=('high-poly',), eyebrows=('eyebrow009', 'eyebrow006'), eyelashes=('eyelashes02',),
     teeth=('teeth_base',), tongue=('tongue01',), hair=None, clothes=['female_elegantsuit01', 'shoes02'], goz=GOZ_K,
@@ -71,8 +71,8 @@ yaz('abartıldı', f'{time.time() - t0:.0f} sn')
 ten_stilize(g_e, (0.6, 0.33, 0.2), duzle=0.55, puruz=0.5)
 ten_stilize(g_k, (0.78, 0.47, 0.33), duzle=0.55, puruz=0.45)
 # stilize saç ve kaş (MakeHuman saçı/kaş kartı yerine): dinlenme duruşunda kurulur
-sac_kur(g_e, r_e, 'daginik', (0.035, 0.021, 0.013), tohum=1, adet=150)
-sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=190)
+sac_kur(g_e, r_e, 'daginik', (0.035, 0.021, 0.013), tohum=1, adet=210)
+sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)
 kas_kur(g_e, r_e, (0.03, 0.02, 0.012), 1.15)
 kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.7)
 yaz('saç ve kaş', f'{time.time() - t0:.0f} sn')
@@ -302,15 +302,22 @@ po = bpy.data.objects.new('portal', portal); sc.collection.objects.link(po)
 po.location = (PX, -0.3, 1.5); po.rotation_euler = (0, math.radians(-90), 0)
 # film ışığı: yüzlere sıcak yumuşak ana ışık, siluetleri ayıran iki arka ışık, soğuk hafif dolgu
 yE = dunya(r_e, 'head') + Vector((0, 0, 0.08)); yK = dunya(r_k, 'head') + Vector((0, 0, 0.08)); yO = (yE + yK) / 2
-def alan_isik(ad, konum, hedef, enerji, boyut, renk, yayilma=None):
+def alan_isik(ad, konum, hedef, enerji, boyut, renk):
     d = bpy.data.lights.new(ad, 'AREA'); d.energy = enerji; d.size = boyut; d.color = renk
-    if yayilma: d.spread = math.radians(yayilma)
     o = bpy.data.objects.new(ad, d); sc.collection.objects.link(o); o.location = konum
     o.rotation_euler = (Vector(hedef) - Vector(konum)).to_track_quat('-Z', 'Y').to_euler(); return o
-alan_isik('ana', (-1.3, -1.25, 2.15), yO + Vector((0, 0, -0.15)), 110, 0.9, (1.0, 0.84, 0.68), 48)
-alan_isik('arkaE', (-1.15, 1.05, 1.95), yE, 35, 0.4, (1.0, 0.8, 0.6))
-alan_isik('arkaK', (1.45, 1.1, 1.85), yK, 30, 0.4, (0.78, 0.86, 1.0))
+# film ışığı bağlama: ana ve arka ışıklar YALNIZ kişileri aydınlatır (duvarda leke yok, arka plan yüzlerden koyu kalır)
+KISILER = bpy.data.collections.new('kisiler')
+for o in bpy.data.objects:
+    if o.type == 'MESH' and (o in (g_e, g_k) or o.parent in (r_e, r_k, g_e, g_k)): KISILER.objects.link(o)
+yaz('ışık bağlanan nesne', len(KISILER.objects))
+for lo_ in (alan_isik('ana', (-1.3, -1.25, 2.15), yO + Vector((0, 0, -0.15)), 95, 0.9, (1.0, 0.84, 0.68)),
+            alan_isik('arkaE', (-1.15, 1.05, 1.95), yE, 35, 0.4, (1.0, 0.8, 0.6)),
+            alan_isik('arkaK', (1.45, 1.1, 1.85), yK, 30, 0.4, (0.78, 0.86, 1.0))):
+    try: lo_.light_linking.receiver_collection = KISILER
+    except Exception as e: yaz('ışık bağlama olmadı', e)
 alan_isik('dolgu', (1.2, -2.2, 1.0), yO, 6, 2.0, (0.8, 0.87, 1.0))
+alan_isik('oda', (0.1, -1.2, 2.6), (0.1, -0.6, 0.0), 45, 2.5, (1.0, 0.8, 0.6))   # odaya yumuşak tavan ışığı
 
 # ───────────────────────── kameralar ─────────────────────────
 def kamera(ad, konum, hedef, mm, odak, f=2.2):
