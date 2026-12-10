@@ -66,16 +66,16 @@ abart(g_k, {'l-eye-scale-incr': 1.8, 'r-eye-scale-incr': 1.8, 'head-round': 0.9,
             'nose-scale-vert-decr': 0.6, 'nose-scale-horiz-decr': 0.4})
 yaz('abartıldı', f'{time.time() - t0:.0f} sn')
 # kodla heykel: kaydırıcı sınırının ötesinde karikatür biçim (gönderilen örnekteki gibi uzun iri burun, büyük kulak, ağır kaş)
-N_E = heykel.heykel(g_e, r_e, burun=(2.1, 1.4, 1.35, 13), burun_ucu=0.006, kulak=1.45, kas_cikinti=0.006, yuz_uzun=1.1)
-N_K = heykel.heykel(g_k, r_k, burun=(1.4, 1.05, 1.1, 5), burun_ucu=0.003, kulak=1.12, dudak=0.0025)
+N_E = heykel.heykel(g_e, r_e, burun=(3.2, 1.5, 1.4, 7), burun_ucu=0.01, kulak=1.5, kas_cikinti=0.006, yuz_uzun=1.1)
+N_K = heykel.heykel(g_k, r_k, burun=(1.8, 1.12, 1.15, 4), burun_ucu=0.005, kulak=1.15, dudak=0.003)
 # ten: dokunun lekeleri bastırılır, sıcak düz ton (doğrusal renk), gözenek kabartısı yok
 mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 # mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
 ten_stilize(g_e, (0.56, 0.31, 0.2), duzle=0.65, puruz=0.62, yanak=0.4)
 ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
-heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.6)
+heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.85, (0.22, 0.19, 0.2))
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
-heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=460)
+heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=650)
 sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)
 kas_kur(g_e, r_e, (0.025, 0.017, 0.011), 1.9)
 kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.85)
@@ -415,7 +415,7 @@ KAM = {
     'el': kamera('el', el_bak + Vector((0.03, -1.5, 0.05)), el_bak, 32, M + Z * 0.15, 3.5),
     # denetim: el sıkışma yakın, bacaklar ve sedir yandan
     'elyakin': kamera('elyakin', M + Vector((0.1, -0.42, 0.14)), M, 50, M, 5.6),
-    'erkekyan': kamera('erkekyan', yuz_e + RE @ Vector((-0.5, -0.62, 0.0)), yuz_e + Vector((0, 0, -0.06)), 60, yuz_e, 2.4),
+    'erkekyan': kamera('erkekyan', yuz_e + RE @ Vector((-0.72, -0.85, 0.02)), yuz_e + Vector((0, 0, -0.1)), 50, yuz_e, 2.8),
     'bacak': kamera('bacak', (1.55, -0.55, 0.55), (0.1, 0.55, 0.38), 30, (0.35, 0.55, 0.4), 8),
 }
 

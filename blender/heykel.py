@@ -63,6 +63,7 @@ def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas
     yar = np.array([0.021, max(0.02, abs(uc[1] - kok[1]) * 0.75), max(0.026, abs(uc[2] - kok[2]) * 0.8)])
     q = np.sqrt((((co - orta) / yar) ** 2).sum(1))
     w = _yumusak((1.25 - q) / 0.6)
+    w *= _yumusak((co[:, 2] - (n['alt'][2] - 0.003)) / 0.007)     # burun altından aşağısı (üst dudak, bıyık yeri) kıpırdamaz
     sy, sx, sz, sark = burun
     d = co - kok
     olc = d * np.array([sx, sy, sz])
@@ -200,7 +201,7 @@ def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
     def kalinlik(q):
         kenar = 0.35 + 0.65 * sinirla((q.z - cizgi(q)) / 0.025)
         ust = sinirla((q.z - (goz + 0.04)) / 0.08)
-        return kenar * (0.008 + 0.016 * ust)
+        return kenar * (0.01 + 0.022 * ust)
     malz = mh._sac_malz(f'sac_{govde.name}', renk, 0.78, 0.0)
     bvh = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(p.vertices) for p in me.polygons])
     taban = bpy.data.objects.new(f'sacKutle_{govde.name}', me); me.materials.append(malz); mh._bagla(taban, rig)
@@ -224,8 +225,8 @@ def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
         yer, nn, _, _ = bvh.find_nearest(p); nn = nn if nn is not None else nr
         t1 = nn.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))).normalized()   # bukle yüzeyde yuvarlanır
         t2 = nn.cross(t1)
-        rr = rnd.uniform(0.0045, 0.0075); tur = rnd.uniform(1.2, 1.9); boy = rnd.uniform(0.012, 0.022)
-        merkez = p + nn * (kalinlik(p) + rr * 0.9)
+        rr = rnd.uniform(0.0065, 0.0105); tur = rnd.uniform(0.75, 1.25); boy = rnd.uniform(0.008, 0.016)
+        merkez = p + nn * (kalinlik(p) + rr * 0.35)
         nok, nor = [], []
         adim = 16
         for k in range(adim + 1):
@@ -233,8 +234,8 @@ def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
             yon = nn * math.cos(a) + t2 * math.sin(a)
             nok.append(merkez + yon * rr + t1 * (boy * (k / adim - 0.5))); nor.append(yon.copy())
         m = len(nok)
-        seritler.append((nok, nor, [0.0036 * (1 - 0.6 * (k / (m - 1)) ** 2) + 0.0008 for k in range(m)],
-                         [0.0026 * (1 - 0.4 * (k / (m - 1)) ** 2) + 0.0006 for k in range(m)]))
+        seritler.append((nok, nor, [0.0058 * (1 - 0.55 * (k / (m - 1)) ** 2) + 0.001 for k in range(m)],
+                         [0.0036 * (1 - 0.35 * (k / (m - 1)) ** 2) + 0.0008 for k in range(m)]))
     tm = mh._serit_mesh(f'sacBukle_{govde.name}', seritler); tm.materials.append(malz)
     to = bpy.data.objects.new(f'sacBukle_{govde.name}', tm); mh._bagla(to, rig)
     s2 = to.modifiers.new('yum', 'SUBSURF'); s2.levels = 0; s2.render_levels = 1
