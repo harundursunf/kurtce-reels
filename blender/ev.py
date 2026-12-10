@@ -385,7 +385,7 @@ else:
         dondur(r_e, 'neck02', (0, 0, 1), 3 * S(0.35, t, 0.5))
         dondur(r_e, 'head', (1, 0, 0), 2.5 * S(1.7, t) * konus - 3 * tepe(t, 4.4, 6.2))
         kas_kaldir(r_e, tepe(t, 0.9, 1.6) + tepe(t, 2.5, 3.2), -8)
-        kirp(r_e, kirpma(t, [1.75, 3.45, 5.3]), 22)
+        kirp(r_e, kirpma(t, [1.75, 3.45, 5.3]), 27)
     def poz_k(t):
         gul = tepe(t, 4.25, 6.6, 0.25)
         zip_ = 0.5 + 0.5 * S(4.5, t)
@@ -395,7 +395,7 @@ else:
         cene(r_k, gul * (0.45 + 0.4 * zip_), 14)
         kas_kaldir(r_k, 0.6 * gul, -6)
         kirp(r_k, gul, 6, -10)                        # gülerken gözler kısılır (alt kapak yukarı)
-        kirp(r_k, kirpma(t, [0.9, 3.1]), 24)
+        kirp(r_k, kirpma(t, [0.9, 3.1]), 26)
     CEKIM = [(0.0, 'ikili', 0.12), (2.0, 'erkek', 0.05), (4.0, 'kadin', 0.05)]   # (başlangıç, kamera, ileri itme m)
     TABAN_KAM = {ad: (KAM[ad].location.copy(), (KAM[ad].matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized(), KAM[ad].data.dof.focus_distance)
                  for _, ad, _ in CEKIM}
