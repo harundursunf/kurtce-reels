@@ -164,3 +164,37 @@ def boya(o, renk, oran=1.0):
         nt.links.new(kaynak, [s for s in mx.inputs if s.name == 'A' and s.type == 'RGBA'][0])
         [s for s in mx.inputs if s.name == 'B' and s.type == 'RGBA'][0].default_value = (*renk, 1)
         nt.links.new([s for s in mx.outputs if s.name == 'Result' and s.type == 'RGBA'][0], giris)
+
+def abart(govde, degerler):
+    """MakeHuman hedeflerini 1'in ötesine taşır (karikatür abartısı); sonra kıyafet, saç, göz ve iskelet yeni şekle yeniden oturtulur."""
+    kb = govde.data.shape_keys.key_blocks if govde.data.shape_keys else {}
+    for ad, v in degerler.items():
+        k = kb.get(ad) if kb else None
+        if not k: yaz('abartılacak hedef yok:', ad); continue
+        k.slider_max = max(k.slider_max, v + 0.1); k.value = v
+    guncelle()
+    HS.refit(govde)
+    guncelle()
+
+def boya_duz(o, renk, doku=0.3):
+    """Kıyafeti düz renge boyar; özgün dokunun parlaklığı yalnızca `doku` oranında kalır (çizgi, desen silinir, kıvrım gölgesi kalır)."""
+    for s in o.material_slots:
+        m = s.material
+        if not m or not m.node_tree: continue
+        nt = m.node_tree
+        p = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if not p: continue
+        giris = p.inputs['Base Color']
+        if not giris.links: giris.default_value = (*renk, 1); continue
+        kaynak = giris.links[0].from_socket
+        bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(kaynak, bw.inputs[0])
+        mr = nt.nodes.new('ShaderNodeMapRange'); nt.links.new(bw.outputs[0], mr.inputs['Value'])
+        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = 0.0, 0.6
+        mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = 1.0 - doku, 1.0
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+        mx.inputs['Factor'].default_value = 1.0
+        a = [x for x in mx.inputs if x.name == 'A' and x.type == 'RGBA'][0]; b = [x for x in mx.inputs if x.name == 'B' and x.type == 'RGBA'][0]
+        a.default_value = (*renk, 1)
+        cr = nt.nodes.new('ShaderNodeCombineColor'); [nt.links.new(mr.outputs['Result'], cr.inputs[i]) for i in range(3)]
+        nt.links.new(cr.outputs[0], b)
+        nt.links.new([x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0], giris)

@@ -5,7 +5,7 @@ import bpy, bmesh, sys, os, math, time, random, json
 from mathutils import Vector, Matrix
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import mh
-from mh import yaz, yonlendir, dondur, el_kapa, avuc, bak, dunya, boya
+from mh import yaz, yonlendir, dondur, el_kapa, avuc, bak, dunya, boya, boya_duz, abart
 
 arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def sec(ad, v): return arg[arg.index(f'--{ad}') + 1] if f'--{ad}' in arg else v
@@ -51,11 +51,18 @@ KADIN = dict(
 g_e, r_e = mh.kur(ERKEK, 'Ferzende')
 g_k, r_k = mh.kur(KADIN, 'Nesrin')
 yaz('kişiler kuruldu', f'{time.time() - t0:.0f} sn')
+# karikatür abartısı (MakeHuman sınırı 1'in ötesi), kıyafet/saç/göz yeniden oturtulur
+abart(g_e, {'nose-scale-vert-incr': 1.7, 'nose-scale-depth-incr': 1.5, 'nose-volume-incr': 1.0, 'nose-scale-horiz-incr': 0.6,
+            'l-ear-scale-incr': 1.4, 'r-ear-scale-incr': 1.4, 'head-oval': 1.0, 'head-scale-vert-incr': 0.9,
+            'l-eye-scale-incr': 1.3, 'r-eye-scale-incr': 1.3, 'eye-left-slit': 0.5, 'eye-right-slit': 0.55})
+abart(g_k, {'l-eye-scale-incr': 1.5, 'r-eye-scale-incr': 1.5, 'head-round': 0.9, 'l-cheek-volume-incr': 0.9, 'r-cheek-volume-incr': 0.9,
+            'nose-scale-vert-decr': 0.6, 'nose-scale-horiz-decr': 0.4})
+yaz('abartıldı', f'{time.time() - t0:.0f} sn')
 for o in mh.parcalar(r_e, g_e):
-    if 'casualsuit' in o.name: boya(o, (0.32, 0.36, 0.42), 0.85)      # gömlek: soluk mavi-gri
+    if 'casualsuit' in o.name: boya_duz(o, (0.05, 0.055, 0.07), 0.35)   # koyu düz gömlek (referanstaki gibi), kot kalır
     if 'short' in o.name or 'eyebrow' in o.name: boya(o, (0.22, 0.15, 0.1), 1.0)   # koyu kahve saç ve kaş
 for o in mh.parcalar(r_k, g_k):
-    if 'elegantsuit' in o.name: boya(o, (0.75, 0.32, 0.3), 0.6)        # kadının giysisi: sıcak nar rengi
+    if 'elegantsuit' in o.name: boya_duz(o, (0.42, 0.07, 0.09), 0.35)  # kadının bluz ve eteği: düz nar kırmızısı
 
 # Pixar oranı: baş biraz büyük
 for r in (r_e, r_k):
@@ -236,8 +243,8 @@ def yerlestir(r, x, aci):
     kalca = (dunya(r, 'upperleg01.L') + dunya(r, 'upperleg01.R')) / 2
     hedef = Vector((x, 0.86, OTURAK + 0.1))
     r.location += hedef - kalca; mh.guncelle()
-yerlestir(r_e, -0.48, 22)
-yerlestir(r_k, 0.5, -24)
+yerlestir(r_e, -0.4, 26)
+yerlestir(r_k, 0.42, -28)
 # bakışlar: birbirlerinin yüzüne
 yuz_e = dunya(r_e, 'head') + Vector((0, 0, 0.12)); yuz_k = dunya(r_k, 'head') + Vector((0, 0, 0.1))
 bak(r_e, yuz_k, 0.75); bak(r_k, yuz_e, 0.7)
@@ -278,7 +285,7 @@ def kamera(ad, konum, hedef, mm, odak, f=2.2):
 yuz_e = dunya(r_e, 'head') + Vector((0, -0.03, 0.1)); yuz_k = dunya(r_k, 'head') + Vector((0, -0.03, 0.09))
 orta = (yuz_e + yuz_k) / 2
 KAM = {
-    'ikili': kamera('ikili', (0.05, -2.3, 1.0), orta + Vector((0, 0, -0.32)), 35, yuz_e, 2.8),
+    'ikili': kamera('ikili', (0.02, -1.95, 0.98), orta + Vector((0, 0, -0.28)), 32, orta, 2.8),
     'erkek': kamera('erkek', yuz_k + Vector((0.2, -0.85, -0.04)), yuz_e + Vector((0, 0, -0.08)), 55, yuz_e, 2.0),
     'kadin': kamera('kadin', yuz_e + Vector((-0.25, -0.85, -0.05)), yuz_k + Vector((0, 0, -0.08)), 55, yuz_k, 2.0),
 }
