@@ -476,7 +476,7 @@ def poz(t):
             if r_ < 0.6: break
             d_, _ = el_el()
             if d_ <= 0.0012: break
-            h_ += d_ + 0.0008
+            h_ += d_ * 0.5 + 0.0005   # h her elin yarı uzaklığı: ara iki katı açılır
             for rr, kk in kayit: carpisma.dondurmeler_yukle(rr, kk)
         bak(r_e, dunya(r_k, 'head') + Vector((0, 0, 0.1)), 0.5 * r_); bak(r_k, dunya(r_e, 'head') + Vector((0, 0, 0.12)), 0.5 * r_)
     mh.guncelle()
