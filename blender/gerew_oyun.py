@@ -15,12 +15,12 @@ def plan(D):
     # ── 1 · Ferzende: "Nesrîn, ez sond dixwim: çaya min ji ya te xweştir e." ──
     f(0.00, goz='masa', govde=(2, 0, 0), gul=0.2)
     f(0.10, goz='karsi', kas=(0.5, 0.5), gogus=0.5, govde=(-3, 5, 0))                         # nefes alır, ona döner (hazırlık)
-    f(k('f1', 0) - ON, govde=(5, 12, 2), bas=(2, 4, -3), elL='sun', gul=0.35, gogus=0.0)       # "Nesrîn," yakın eli ona açılır
+    f(k('f1', 0) - ON, govde=(7, 14, 3), bas=(2, 4, -3), elL='sun', gul=0.35, gogus=0.0)       # "Nesrîn," yakın eli ona açılır
     f(k('f1', 1) - ON, elR='gogus', elL='dinlen', bas=(3, 2, 6), kas=(0.9, 0.9), gozac=0.3, govde=(3, 10, 0), gogus=0.3)   # "ez sond dixwim"
     f(k('f1', 2), vurR=1); f(k('f1', 3) + 0.06, vurR=1)
-    f(k('f1', 4) - ON, elR='parmak', govde=(7, 13, 0), bas=(5, 5, 0), kas=(0.3, 0.6), gozac=0.0, gogus=0.0)                # "çaya min"
-    f(k('f1', 8) - ON - 0.04, elL='isaret', elR='dinlen', bas=(4, 8, -2), govde=(9, 14, 0), kas=(0.5, 0.5))                 # "…ya TE"
-    f(k('f1', 9) - ON, elR='ac', elL='ac', govde=(-5, 8, 0), gogus=1.0, bas=(-6, 3, 5), kas=(1, 1), gul=0.8, gozac=-0.45, omuz=(0.5, 0.5))   # "xweştir e."
+    f(k('f1', 4) - ON, elR='parmak', govde=(10, 15, 0), bas=(5, 5, 0), kas=(0.3, 0.6), gozac=0.0, gogus=0.0)                # "çaya min"
+    f(k('f1', 8) - ON - 0.04, elL='isaret', elR='dinlen', bas=(4, 8, -2), govde=(12, 16, 0), kas=(0.5, 0.5))                 # "…ya TE"
+    f(k('f1', 9) - ON, elR='ac', elL='ac', govde=(-8, 8, 0), gogus=1.0, bas=(-7, 3, 5), kas=(1, 1), gul=0.8, gozac=-0.45, omuz=(0.7, 0.7))   # "xweştir e."
     f(ks('f1', 10) + 0.1, omuz=(0, 0), gul=0.55, gozac=0.0, gogus=0.3)
     # Nesrîn gülerken: mahcup sırıtma → "ben mi?!"
     f(4.40, elR='dinlen', bas=(0, 6, 3), kas=(0.4, 0.4), gul=0.5, govde=(-2, 8, 0))
@@ -50,11 +50,12 @@ def plan(D):
     n(0.00, goz='masa', gul=0.1, govde=(0, 3, 0))
     n(k('f1', 0) + 0.06, goz='karsi', kas=(0.4, 0.4))                                                                         # adını duyar
     n(k('f1', 2) - 0.03, bas=(-3, -2, -6), kas=(0.9, 0.1), gul=(0.35, 0.05), govde=(-3, 4, 0))                                # "sond": kuşkulu
-    n(k('f1', 4) + 0.05, bas=(-4, -4, -8), gul=(0.5, 0.1), kas=(0.7, 0.2))
+    n(k('f1', 4) + 0.05, bas=(-4, -4, -8), gul=(0.5, 0.1), kas=(0.7, 0.2), govde=(-6, 5, -2), omuz=(0.25, 0.25))            # geri çekilir, "hadi canım"
+    n(k('f1', 6) - 0.05, salla=(0.6, 3.5))
     n(k('f1', 9) + 0.0, goz='yukari', kas=(0.8, 0.8)); n(k('f1', 9) + 0.5, goz='karsi', gul=0.7, gogus=0.6)                   # göz devirir
     # 2 · "Ha ha ha… Ya te? Tu avê jî dişewitînî!"
-    n(k('n2', 0) - 0.08, kahkaha=(ks('n2', 2) - k('n2', 0) + 0.1, 1.0), elL='gogus', govde=(-6, 2, 0), bas=(-9, 0, 4), gul=1.0, gozac=-0.8, gogus=0.0)
-    n(k('n2', 3) - 0.14, govde=(5, 8, 0), bas=(2, 5, -4), gozac=0.3, kas=(0.9, 0.9), gul=0.6)                                  # "Ya te?"
+    n(k('n2', 0) - 0.08, kahkaha=(ks('n2', 2) - k('n2', 0) + 0.1, 1.0), elL='gogus', govde=(-9, 2, 0), bas=(-10, 0, 4), gul=1.0, gozac=-0.8, gogus=0.0, omuz=(0, 0))
+    n(k('n2', 3) - 0.14, govde=(8, 10, 0), bas=(2, 5, -4), gozac=0.3, kas=(0.9, 0.9), gul=0.6)                                  # "Ya te?"
     n(k('n2', 4) - ON, elR='isaret'); n(k('n2', 4) + 0.15, elL='dinlen')
     n(k('n2', 5) - ON, elR='savur', govde=(3, 6, 0), bas=(0, 4, 5), gul=0.75, kas=(0.6, 0.6), gozac=0.0)                       # "Tu avê jî…"
     n(k('n2', 6) - 0.02, savurR=0.5)

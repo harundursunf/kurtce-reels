@@ -309,7 +309,7 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.22, tur=14):
     return rapor
 
 # ───────────── el uylukta: avuç uyluğun üst yüzüne konur (yukarıdan ışınla bulunur), bacağa/kıyafete girmez ─────────────
-BACAK = ('upperleg', 'lowerleg')
+BACAK = ('upperleg02', 'lowerleg')        # uyluğun dize yakın yarısı + baldır (kalça tarafında gömlek/ceket eteği kabuk gibi durur, onu sayma)
 def bacak_bvh(rig, yan):
     co, tr = kisi_ag(rig); et = etiketle(rig, co)
     m = np.array([e.startswith(BACAK) and e.endswith('.' + yan) for e in et])
@@ -318,10 +318,18 @@ def bacak_bvh(rig, yan):
 def el_girisim(rig, yan, bacak_yan):
     """Elin (yan) kendi bacağına (bacak_yan) girme derinliği, eksen tabanlı."""
     bvh, co, et = bacak_bvh(rig, bacak_yan)
-    A, B = kemik_parcalari(rig, BACAK, bacak_yan)
+    A, B = kemik_parcalari(rig, ('upperleg', 'lowerleg'), bacak_yan)
     return ic_derinlik_eksen(co[el_maskesi(et, yan, rig)], bvh, A, B)
 
-def el_dize(rig, yan, kapa=0.08, oran=0.6):
+def basparmak_duzle(rig, yan, acik=0.66, kalk=0.12):
+    """Başparmağı avuç düzlemine yatırır (işaret parmağının yanında, hafif açık). MakeHuman'ın dinlenme elinde başparmak avucun
+    3–4 cm altına sarkar: el bir yüzeye (uyluk, göğüs) konunca yüzeye girer, çözücü de bütün eli havaya kaldırır."""
+    f, a, n = el_cercevesi(rig, yan)
+    yon = (f * 0.75 + a * acik - n * kalk).normalized()                 # öne ve işaret tarafına, yüzeyden hafif uzak
+    ya = (rig.matrix_world.to_3x3().inverted() @ yon).normalized()
+    for j in (1, 2, 3): mh.yonlendir(rig, f'finger1-{j}.{yan}', ya)
+
+def el_dize(rig, yan, kapa=0.08, oran=0.68):
     """El uyluğun üstünde, uyluğun eğimine yatık: parmaklar dize doğru (hafif içe), avuç yüzeye paralel ve yüzeyden ~1,3 cm
     (elin yarı kalınlığı). Girme ölçülür (eksen tabanlı), varsa el yüzey normali boyunca kaldırılır."""
     s = 1 if yan == 'L' else -1
@@ -344,8 +352,9 @@ def el_dize(rig, yan, kapa=0.08, oran=0.6):
     a_t = (n_avuc.cross(f_t) if yan == 'L' else f_t.cross(n_avuc)).normalized()
     hedef = ust + nrm * 0.013
     kutup = R @ Vector((s * 0.6, 0.4, -1))
-    mh.el_kapa(rig, yan, kapa, 0.4)
+    mh.el_kapa(rig, yan, kapa, 0.0)
     kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
+    basparmak_duzle(rig, yan)
     d = 0.0; ilk = None
     for _ in range(10):
         d, _ = el_girisim(rig, yan, yan)

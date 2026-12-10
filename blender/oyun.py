@@ -245,10 +245,10 @@ class Oyuncu:
         raise KeyError(ad)
     def el_uygula(self, yan, t, vurgu):
         w = self.d('el' + yan, t); wp = self.d('parmak' + yan, t)
-        if abs(w[0] - 1) < 0.004 and np.abs(w[1:]).max() < 0.004:        # dinlenmede: uyluktaki yerine sabitle
-            P, F, A, KT = self.dinlen[yan]
+        if abs(w[0] - 1) < 0.004 and np.abs(w[1:]).max() < 0.004:        # dinlenmede: uyluktaki yerinde
+            P, F, A, KT = self.dinlen_hedef(yan, t)
             return carpisma.el_hedefle(self.rig, yan, P, F, A, KT, tekrar=3, egil=0)
-        c = self.cerceve(); b = self.jest('dinlen', yan, c)
+        c = self.cerceve(); b = (*self.dinlen_hedef(yan, t)[:3], {}, self.dinlen_hedef(yan, t)[3])
         P, F, A, KT = b[0].copy(), b[1].copy(), b[2].copy(), b[4].copy(); K = {n: 0.0 for n in range(1, 6)}
         sh = c['sL'] if yan == 'L' else c['sR']; uzak = (b[0] - sh).length * max(0.0, float(w[0])); wt = max(0.0, float(w[0]))
         for i, ad in enumerate(JEST):
@@ -261,6 +261,8 @@ class Oyuncu:
         if wt > 0.5 and etkin > 0.2:                                      # yay boyunca: omuz çevresinde kavis (düz çizgi değil)
             yon = (P - sh); kav = uzak / wt
             if yon.length > 1e-4: P = sh + yon.normalized() * (yon.length * 0.5 + kav * 0.5)
+        wk = np.clip(w, 0, 1); karisim = 1 - float((wk ** 2).sum()) / max(float(wk.sum()) ** 2, 1e-6)   # 0 tek jest … 0,5 iki jest yarı yarıya
+        P += (c['f'] * 0.17 + c['u'] * 0.03) * (2 * karisim)                                    # geçişte el öne kavis çizer (gövdenin içinden geçmez)
         P += (c['f'] * 0.5 - c['u'] * 0.85).normalized() * (0.016 * vurgu * etkin)             # vurgulu hecede küçük el vuruşu
         if w[JEST.index('gogus')] > 0.5: P += c['f'] * 0.024 * darbe(self.olay['vur' + yan], t)   # göğse vurma: kalkıp iner
         for t0, sure in self.olay['savur' + yan]:
@@ -272,6 +274,14 @@ class Oyuncu:
         parmaklar(self.rig, yan, {n: max(-0.2, min(1.0, v)) for n, v in K.items()})
         return kalan
 
+    def dinlen_hedef(self, yan, t):
+        """Uyluktaki el: gövde öne eğilince el uyluk boyunca dize doğru kayar, dirsek dışa açılır (ön kol karna girmesin)."""
+        P, F, A, KT = self.dinlen[yan]; r = self.rig; M = r.matrix_world
+        egim = float(self.d('govde', t)[0]) + max(0.0, self.kahkaha(t)[0]) * 0.0
+        uyl = (M @ r.pose.bones[f'lowerleg01.{yan}'].head - M @ r.pose.bones[f'upperleg01.{yan}'].head).normalized()
+        o = (M.to_3x3() @ Vector((1.0 if yan == 'L' else -1.0, 0, 0))).normalized()
+        kay = max(-0.02, min(0.06, egim * 0.004))
+        return P + uyl * kay, F.copy(), A.copy(), KT + o * (0.06 * max(0.0, egim))
     def jest_kur(self, ad, yan):
         """Tek jesti tam ağırlıkla kurar (ayar ve poz denetimi için)."""
         c = self.cerceve(); P, F, A, K, KT = self.jest(ad, yan, c)

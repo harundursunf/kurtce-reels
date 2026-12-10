@@ -343,8 +343,8 @@ S_ = Z.cross(U)                               # Ferzende'nin avucu bu yöne baka
 RE, RK = r_e.matrix_world.to_3x3(), r_k.matrix_world.to_3x3()
 KUTUP_E, KUTUP_K = RE @ Vector((-0.6, 0.2, -1)), RK @ Vector((-0.2, 0.5, -1))
 def sikis_govde(o):
-    dondur(r_e, 'spine03', (0, 0, 1), 14 * o); dondur(r_e, 'spine03', (1, 0, 0), 7 * o)
-    dondur(r_k, 'spine03', (0, 0, 1), -8 * o); dondur(r_k, 'spine03', (1, 0, 0), 3 * o)
+    dondur(r_e, 'spine03', (0, 0, 1), 24 * o); dondur(r_e, 'spine03', (1, 0, 0), 8 * o)     # Ferzende'nin sağ omzu uzakta: belden ona döner
+    dondur(r_k, 'spine03', (0, 0, 1), -10 * o); dondur(r_k, 'spine03', (1, 0, 0), 4 * o)
 def ara(a, b, e):
     p = a[0].lerp(b[0], e) + Z * (0.05 * math.sin(math.pi * e))
     q0 = Matrix((a[1], a[2], a[1].cross(a[2]))).transposed().to_quaternion()
@@ -368,8 +368,8 @@ def el_el():
     yak = min([(bK.find_nearest(Vector(p), 0.2)[3] or 1.0) for p in coE[elE][::5]] or [1.0]) if bK else 1.0
     return max(d1, d2), yak
 taban(); sikis_govde(1)
-omE, omK = dunya(r_e, 'upperarm01.R'), dunya(r_k, 'upperarm01.R')   # sağ omuzlar (gövdeler dönükken)
-M = (omE + omK) / 2 + Vector((0, -0.24, -0.3))
+gE, gK = dunya(r_e, 'spine01'), dunya(r_k, 'spine01')              # göğüsler: eller ikisinin ORTASINDA, önde, göğüs altı hizasında buluşur
+M = (gE + gK) / 2 + Vector((-0.05, -0.33, -0.06))
 SIKIS = dict(kapa=0.2, h=0.03, derinlik_mm=-1, bosluk_mm=-1)
 if SIKIS_GEREK:
     for _ in range(5):   # buluşma noktası: iki kolun da erişebileceği yer
@@ -442,7 +442,7 @@ KAM = {
     'ikili': kamera('ikili', (orta.x, orta.y - 1.95, orta.z - 0.1), orta + Vector((0, 0, -0.36)), 30, orta, 2.8),
     'erkek': kamera('erkek', yuz_k + Vector((0.16, -0.98, -0.02)), yuz_e + Vector((0, 0, -0.17)), 52, yuz_e, 2.2),
     'kadin': kamera('kadin', yuz_e + Vector((-0.2, -0.98, -0.02)), yuz_k + Vector((0, 0, -0.17)), 52, yuz_k, 2.2),
-    'el': kamera('el', el_bak + Vector((0.03, -1.5, 0.05)), el_bak, 32, M + Z * 0.15, 3.5),
+    'el': kamera('el', (orta.x, orta.y - 1.72, orta.z - 0.14), orta + Vector((0, 0, -0.3)), 30, M, 3.2),   # el sıkışma: ikisi de kadrajda, eller ortada
     'elyakin': kamera('elyakin', M + Vector((0.1, -0.42, 0.14)), M, 50, M, 5.6),
     'bacak': kamera('bacak', (1.55, -0.55, 0.55), (0.1, 0.55, 0.38), 30, (0.35, 0.55, 0.4), 8),
     'erkekyan': kamera('erkekyan', yuz_e + RE @ Vector((-0.72, -0.85, 0.02)), yuz_e + Vector((0, 0, -0.1)), 50, yuz_e, 2.8),
