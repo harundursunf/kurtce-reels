@@ -527,7 +527,7 @@ def kas_kur(govde, rig, renk, kalin=1.0, tohum=3):
         ana = [sr for sr in seritler[::3] if (sr[0][0].x - c.x) * s > 0]
         if not ana: continue
         nok, nor, gen, _ = ana[0]
-        P = np_.array([list(v) for v in nok]); NN = np_.array([list(v) for v in nor]); G = np_.array(gen) * 1.15
+        P = np_.array([list(v) for v in nok]); NN = np_.array([list(v) for v in nor]); G = np_.array(gen) * 1.15 * min(1.0, 0.4 + 0.45 * kalin)   # ince kaşta bant dar
         k = len(P); teller = []
         for _ in range(int(950 * kalin)):
             u = rng.random() ** 0.85 * (k - 1); i = int(min(k - 2, u)); f = u - i
@@ -538,7 +538,7 @@ def kas_kur(govde, rig, renk, kalin=1.0, tohum=3):
             v = rng.uniform(-1, 1); kok = m + dik * v * (G[i] * (1 - f) + G[i + 1] * f) - n_ * 0.0003
             ic = 1 - u / (k - 1)                                                   # iç uçta teller yukarı bakar
             yon = tg * (0.85 - 0.6 * ic) + dik * (0.25 + 0.6 * ic) + rng.normal(0, 0.12, 3); yon /= np_.linalg.norm(yon)
-            uz = rng.uniform(0.006, 0.011) * kalin ** 0.3
+            uz = rng.uniform(0.005, 0.0095) * min(1.0, kalin) ** 0.4
             teller.append(np_.array([kok + yon * uz * t + n_ * (0.0011 * math.sin(math.pi * t * 0.8) + 0.0003) for t in (0, 0.35, 0.7, 1.0)]))
         nesneler.append(tel.nesne(f'kasTel_{govde.name}_{yan}', teller, 0.00016 * kalin ** 0.5, 0.00005,
                                   tel.malzeme(f'kas_{govde.name}', 0.92, 0.35, 0.45), rig, f'oculi01.{yan}'))

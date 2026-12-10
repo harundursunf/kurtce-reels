@@ -249,7 +249,7 @@ def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
                          [0.0036 * (1 - 0.35 * (k / (m - 1)) ** 2) + 0.0008 for k in range(m)]))
     kil = [(np.array([list(v) for v in nok]), np.array([list(v) for v in nor])) for nok, nor, gen, kal in seritler]
     teller = tel.cocuklar(kil, 19, 0.0026, toplama=0.25, kabarma=0.9, kisalma=0.1, tohum=tohum)
-    to = tel.nesne(f'sacTel_{govde.name}', teller, 0.00026, 0.0001, tel.malzeme(f'sacTel_{govde.name}', 0.9, 0.35, 0.45), rig, 'head')
+    to = tel.nesne(f'sacTel_{govde.name}', teller, 0.00026, 0.0001, tel.malzeme(f'sacTel_{govde.name}', 0.95, 0.18, 0.48), rig, 'head')
     yaz('kıvırcık saç', govde.name, len(seritler), 'bukle', len(teller), 'tel', f'kütle {enb * 1000:.0f} mm')
     return taban, to
 

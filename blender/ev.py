@@ -78,8 +78,8 @@ heykel.burun_topu(g_e, r_e, N_E, 0.0155); heykel.burun_topu(g_k, r_k, N_K, 0.010
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
 heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=650)
 sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)
-kas_kur(g_e, r_e, (0.025, 0.017, 0.011), 1.9)
-kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.85)
+kas_kur(g_e, r_e, (0.025, 0.017, 0.011), 1.25)
+kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.42)
 heykel.biyik_kur(g_e, r_e, N_E, (0.025, 0.017, 0.011))
 yaz('saç ve kaş', f'{time.time() - t0:.0f} sn')
 for o in mh.parcalar(r_e, g_e):
