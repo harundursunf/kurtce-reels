@@ -198,3 +198,141 @@ def boya_duz(o, renk, doku=0.3):
         cr = nt.nodes.new('ShaderNodeCombineColor'); [nt.links.new(mr.outputs['Result'], cr.inputs[i]) for i in range(3)]
         nt.links.new(cr.outputs[0], b)
         nt.links.new([x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0], giris)
+
+# ───────────── stilize saç: kafa derisinden kesilen taban + yüzeye sarılan konik tutamlar ─────────────
+import bmesh, random
+from mathutils.bvhtree import BVHTree
+
+def _sac_malz(ad, renk, parlak=0.35):
+    m = bpy.data.materials.new(ad)
+    try: m.use_nodes = True
+    except Exception: pass
+    nt = m.node_tree; p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+    nt.links.new(geo.outputs['Random Per Island'], mx.inputs['Factor'])
+    a = [x for x in mx.inputs if x.name == 'A' and x.type == 'RGBA'][0]; b = [x for x in mx.inputs if x.name == 'B' and x.type == 'RGBA'][0]
+    a.default_value = (*[c * 0.7 for c in renk], 1); b.default_value = (*[min(1, c * 1.5) for c in renk], 1)
+    nt.links.new([x for x in mx.outputs if x.name == 'Result' and x.type == 'RGBA'][0], p.inputs['Base Color'])
+    p.inputs['Roughness'].default_value = parlak
+    try: p.inputs['Coat Weight'].default_value = 0.25; p.inputs['Coat Roughness'].default_value = 0.3
+    except Exception: pass
+    return m
+
+def _deri_kes(govde, rig, on, yan, arka, ofset, buyuk=1.0):
+    """Kafa derisinin saç bölgesini (saç çizgisinin üstü) ayrı bir yüzey olarak çıkarır (dinlenme duruşunda, iskelet uzayında)."""
+    guncelle()
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = govde.evaluated_get(dg); me = ev.to_mesh()
+    gi = govde.vertex_groups['head'].index
+    hb = rig.data.bones['head']; c = (hb.head_local + hb.tail_local) / 2
+    goz = rig.data.bones['eye.L'].head_local.z
+    bm = bmesh.new(); bm.from_mesh(me); ev.to_mesh_clear()
+    bm.verts.ensure_lookup_table()
+    dw = bm.verts.layers.deform.active
+    adaylar = [v for v in bm.verts if dw and v[dw].get(gi, 0) > 0.5 and v.co.z > goz + 0.03]
+    yaricap = sorted(abs((v.co - c).x) for v in adaylar)[int(len(adaylar) * 0.9)] * 1.08 if adaylar else 0.1
+    sec = set()
+    for v in bm.verts:
+        if not dw or v[dw].get(gi, 0) < 0.5: continue
+        r = v.co - c
+        az = math.atan2(r.x, -r.y)
+        f_on, f_arka, f_yan = max(0, math.cos(az)) ** 2, max(0, -math.cos(az)) ** 2, math.sin(az) ** 2
+        cizgi = goz + on * f_on + yan * f_yan + arka * f_arka
+        if v.co.z > cizgi and abs(r.x) < yaricap: sec.add(v)
+    sil = [f for f in bm.faces if not all(v in sec for v in f.verts)]
+    bmesh.ops.delete(bm, geom=sil, context='FACES')
+    bm.normal_update()
+    for v in bm.verts: v.co += v.normal * ofset
+    yeni = bpy.data.meshes.new('sacTaban'); bm.to_mesh(yeni); bm.free()
+    return yeni, c, goz
+
+def _bagla(o, rig):
+    """Nesneyi kafa kemiğiyle birlikte hareket ettirir (tüm köşeler 'head' grubunda, iskelet değiştiricisi)."""
+    bpy.context.scene.collection.objects.link(o)
+    o.parent = rig
+    g = o.vertex_groups.new(name='head'); g.add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
+    m = o.modifiers.new('iskelet', 'ARMATURE'); m.object = rig
+    try: o.data.shade_smooth()
+    except Exception: pass
+
+def sac_kur(govde, rig, bicim, renk, tohum=1, adet=260):
+    """bicim: 'daginik' (erkek: üstte dağınık uzun, yanlarda kısa) | 'topuz' (kadın: geriye taranmış, ensede topuz, iki perçem).
+    Kişi dinlenme duruşundayken çağrılır (poz vermeden önce)."""
+    rnd = random.Random(tohum)
+    if bicim == 'daginik': me, c, goz = _deri_kes(govde, rig, 0.075, 0.03, -0.045, 0.003)
+    else: me, c, goz = _deri_kes(govde, rig, 0.065, 0.015, -0.06, 0.003)
+    malz = _sac_malz(f'sac_{govde.name}', renk)
+    taban = bpy.data.objects.new(f'sacTaban_{govde.name}', me); me.materials.append(malz); _bagla(taban, rig)
+    sub = taban.modifiers.new('yum', 'SUBSURF'); sub.levels = sub.render_levels = 1
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(p.vertices) for p in me.polygons])
+    # kök noktaları: yüzeyde alan ağırlıklı rastgele
+    yuzler = [(p.area, p) for p in me.polygons]; toplam = sum(a for a, _ in yuzler)
+    def kok_sec():
+        x = rnd.random() * toplam
+        for a, p in yuzler:
+            x -= a
+            if x <= 0: break
+        vs = [me.vertices[i].co for i in p.vertices]
+        w = [rnd.random() for _ in vs]; s = sum(w)
+        return sum((v * (wi / s) for v, wi in zip(vs, w)), Vector()), p.normal.copy()
+    topuz = c + Vector((0, 0.115, -0.035))
+    egri = bpy.data.curves.new(f'tutam_{govde.name}', 'CURVE'); egri.dimensions = '3D'
+    egri.bevel_depth = 1.0; egri.bevel_resolution = 2; egri.resolution_u = 5; egri.use_fill_caps = True
+    def tutam(p, n, uzun, kalin, alan_fn, adim=10, dalga=0.004):
+        nok = [p.copy()]; d = (n * 0.55 + alan_fn(p, n) * 0.45).normalized(); faz = rnd.random() * 6.28
+        for i in range(1, adim + 1):
+            u = i / adim
+            _, nn, _, _ = bvh.find_nearest(nok[-1])
+            hedef = alan_fn(nok[-1], nn if nn is not None else n)
+            d = (d * 0.65 + hedef * 0.35).normalized()
+            q = nok[-1] + d * (uzun / adim)
+            yer, nor, _, _ = bvh.find_nearest(q)
+            if yer is not None:
+                en_az = 0.004 + 0.012 * u * (1.4 if bicim == 'topuz' else 1.0)
+                if (q - yer).dot(nor) < en_az: q = yer + nor * en_az
+                yan = nor.cross(d).normalized()
+                q += yan * math.sin(faz + i * 0.9) * dalga
+            nok.append(q)
+        sp = egri.splines.new('BEZIER'); sp.bezier_points.add(len(nok) - 1)
+        for i, (bp, q) in enumerate(zip(sp.bezier_points, nok)):
+            bp.co = q; bp.handle_left_type = bp.handle_right_type = 'AUTO'
+            u = i / (len(nok) - 1); bp.radius = kalin * (1 - u ** 1.6) + 0.0012
+    def yuzeyde(v, n): return (v - n * v.dot(n)).normalized() if (v - n * v.dot(n)).length > 1e-6 else n
+    for _ in range(adet):
+        p, n = kok_sec(); r = p - c
+        if bicim == 'daginik':
+            ust = max(0.0, min(1.0, (p.z - (goz + 0.06)) / 0.07))
+            yon_ust = Vector((rnd.uniform(-0.5, 0.5), -1.0, 0.35 + rnd.uniform(-0.2, 0.3)))
+            yon_yan = Vector((r.x * 0.3, 0.45, -1.0))
+            alan = lambda q, nn, a=yon_ust, b=yon_yan, w=ust: yuzeyde((a * w + b * (1 - w)).normalized(), nn)
+            uzun = (0.06 + 0.06 * ust) * rnd.uniform(0.8, 1.2)
+            tutam(p, n, uzun, 0.011 * rnd.uniform(0.8, 1.25), alan, dalga=0.005 * ust + 0.001)
+        else:
+            alan = lambda q, nn: yuzeyde((topuz - q).normalized(), nn)
+            uzun = min(0.26, (topuz - p).length * 1.05)
+            tutam(p, n, uzun, 0.012 * rnd.uniform(0.8, 1.2), alan, adim=12, dalga=0.0015)
+    if bicim == 'topuz':
+        eksen = Vector((0, 1, -0.25)).normalized(); u1 = eksen.cross(Vector((1, 0, 0))).normalized(); u2 = eksen.cross(u1)
+        for k in range(26):   # topuz: eksen çevresinde sarmal tutamlar
+            a0 = rnd.random() * 6.28; rr = rnd.uniform(0.028, 0.045)
+            nok = [topuz + (u1 * math.cos(a0 + t * 0.5) + u2 * math.sin(a0 + t * 0.5)) * rr * (1 - t * 0.04) + eksen * (t * 0.004 - 0.01) for t in range(12)]
+            sp = egri.splines.new('BEZIER'); sp.bezier_points.add(len(nok) - 1)
+            for i, (bp, q) in enumerate(zip(sp.bezier_points, nok)):
+                bp.co = q; bp.handle_left_type = bp.handle_right_type = 'AUTO'; bp.radius = 0.014 * (1 - (i / 11) ** 2) + 0.002
+        for s in (1, -1):    # yüzü çerçeveleyen iki perçem
+            for j in range(3):
+                p0 = c + Vector((s * (0.058 + j * 0.006), -0.045 + j * 0.008, goz + 0.065 - c.z))
+                yer, nor, _, _ = bvh.find_nearest(p0)
+                if yer is None: continue
+                nok = [yer + nor * 0.006 + Vector((s * 0.012 * math.sin(t * 0.5), -0.004 * t, -0.016 * t)) for t in range(10)]
+                sp = egri.splines.new('BEZIER'); sp.bezier_points.add(len(nok) - 1)
+                for i, (bp, q) in enumerate(zip(sp.bezier_points, nok)):
+                    bp.co = q; bp.handle_left_type = bp.handle_right_type = 'AUTO'; bp.radius = 0.008 * (1 - (i / 9) ** 1.5) + 0.0012
+    eo = bpy.data.objects.new('tmp', egri); bpy.context.scene.collection.objects.link(eo); guncelle()
+    tm = bpy.data.meshes.new_from_object(eo.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(eo, do_unlink=True)
+    tm.materials.append(malz)
+    to = bpy.data.objects.new(f'sacTutam_{govde.name}', tm); _bagla(to, rig)
+    yaz('saç', govde.name, bicim, len(egri.splines), 'tutam', len(tm.vertices), 'köşe')
+    return taban, to

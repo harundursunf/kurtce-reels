@@ -5,7 +5,7 @@ import bpy, bmesh, sys, os, math, time, random, json
 from mathutils import Vector, Matrix
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import mh
-from mh import yaz, yonlendir, dondur, el_kapa, avuc, bak, dunya, boya, boya_duz, abart
+from mh import yaz, yonlendir, dondur, el_kapa, avuc, bak, dunya, boya, boya_duz, abart, sac_kur
 
 arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def sec(ad, v): return arg[arg.index(f'--{ad}') + 1] if f'--{ad}' in arg else v
@@ -33,7 +33,7 @@ ERKEK = dict(
         'mouth-open': 0.18,
     },
     skin=('young_caucasian_male', 'middleage_caucasian_male'), eyes=('high-poly',), eyebrows=('eyebrow001',), eyelashes=('eyelashes01',),
-    teeth=('teeth_base',), tongue=('tongue01',), hair=('short02',), clothes=['male_casualsuit03', 'shoes01'],
+    teeth=('teeth_base',), tongue=('tongue01',), hair=None, clothes=['male_casualsuit03', 'shoes01'],
 )
 KADIN = dict(
     phenotype=dict(gender=0.0, age=0.45, muscle=0.4, weight=0.5, proportions=0.6, height=0.4, cupsize=0.45, firmness=0.5,
@@ -46,7 +46,7 @@ KADIN = dict(
         'mouth-corner-puller': 0.7, 'eye-left-slit': 0.12, 'eye-right-slit': 0.12, 'eyebrows-left-inner-up': 0.3, 'eyebrows-right-inner-up': 0.3,
     },
     skin=('young_caucasian_female',), eyes=('high-poly',), eyebrows=('eyebrow009', 'eyebrow006'), eyelashes=('eyelashes02',),
-    teeth=('teeth_base',), tongue=('tongue01',), hair=('braid01', 'ponytail01'), clothes=['female_elegantsuit01', 'shoes02'],
+    teeth=('teeth_base',), tongue=('tongue01',), hair=None, clothes=['female_elegantsuit01', 'shoes02'],
 )
 g_e, r_e = mh.kur(ERKEK, 'Ferzende')
 g_k, r_k = mh.kur(KADIN, 'Nesrin')
@@ -58,9 +58,13 @@ abart(g_e, {'nose-scale-vert-incr': 1.7, 'nose-scale-depth-incr': 1.5, 'nose-vol
 abart(g_k, {'l-eye-scale-incr': 1.5, 'r-eye-scale-incr': 1.5, 'head-round': 0.9, 'l-cheek-volume-incr': 0.9, 'r-cheek-volume-incr': 0.9,
             'nose-scale-vert-decr': 0.6, 'nose-scale-horiz-decr': 0.4})
 yaz('abartıldı', f'{time.time() - t0:.0f} sn')
+# stilize saç (MakeHuman saçı yerine): dinlenme duruşunda kurulur, kafa kemiğiyle döner
+sac_kur(g_e, r_e, 'daginik', (0.05, 0.03, 0.019), tohum=1, adet=280)
+sac_kur(g_k, r_k, 'topuz', (0.032, 0.019, 0.012), tohum=2, adet=330)
+yaz('saçlar', f'{time.time() - t0:.0f} sn')
 for o in mh.parcalar(r_e, g_e):
     if 'casualsuit' in o.name: boya_duz(o, (0.05, 0.055, 0.07), 0.35)   # koyu düz gömlek (referanstaki gibi), kot kalır
-    if 'short' in o.name or 'eyebrow' in o.name: boya(o, (0.22, 0.15, 0.1), 1.0)   # koyu kahve saç ve kaş
+    if 'eyebrow' in o.name: boya(o, (0.22, 0.15, 0.1), 1.0)   # koyu kahve kaş
 for o in mh.parcalar(r_k, g_k):
     if 'elegantsuit' in o.name: boya_duz(o, (0.42, 0.07, 0.09), 0.35)  # kadının bluz ve eteği: düz nar kırmızısı
 
@@ -166,7 +170,7 @@ def kilim_malz(ad, tohum=1, olcek=(1, 1)):
     nt.links.new(n.outputs['Fac'], b.inputs['Height']); nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
     return m
 
-SIVA = gurultulu('siva', (0.78, 0.7, 0.6), (0.9, 0.84, 0.74), 2.5, 0.9, 0.12)
+SIVA = gurultulu('siva', (0.6, 0.5, 0.4), (0.74, 0.64, 0.52), 2.5, 0.9, 0.12)
 TAHTA = tahta('tahta', (0.22, 0.12, 0.06), (0.42, 0.26, 0.13), 1.5)
 KIRIS = tahta('kiris', (0.12, 0.07, 0.04), (0.26, 0.16, 0.09), 0.8)
 KILIM1, KILIM2, KILIM3 = kilim_malz('kilim1', 1), kilim_malz('kilim2', 2), kilim_malz('kilim3', 3, (1, 2))
@@ -259,8 +263,8 @@ dunya_ = bpy.data.worlds.new('gok'); sc.world = dunya_
 try: dunya_.use_nodes = True
 except Exception: pass
 bg = next(n for n in dunya_.node_tree.nodes if n.type == 'BACKGROUND')
-bg.inputs[0].default_value = (0.55, 0.72, 1.0, 1); bg.inputs[1].default_value = 2.5
-gunes = bpy.data.lights.new('gunes', 'SUN'); gunes.energy = 6.0; gunes.color = (1.0, 0.82, 0.6); gunes.angle = math.radians(1.5)
+bg.inputs[0].default_value = (0.55, 0.72, 1.0, 1); bg.inputs[1].default_value = 1.2
+gunes = bpy.data.lights.new('gunes', 'SUN'); gunes.energy = 5.0; gunes.color = (1.0, 0.82, 0.6); gunes.angle = math.radians(1.5)
 go = bpy.data.objects.new('gunes', gunes); sc.collection.objects.link(go)
 go.rotation_euler = (Vector((0.9, -0.15, -0.55))).to_track_quat('-Z', 'Y').to_euler()   # pencereden içeri, aşağı doğru
 portal = bpy.data.lights.new('portal', 'AREA'); portal.size = 1.2; portal.size_y = 1.2; portal.shape = 'RECTANGLE'
@@ -268,12 +272,16 @@ try: portal.cycles.is_portal = True
 except Exception: pass
 po = bpy.data.objects.new('portal', portal); sc.collection.objects.link(po)
 po.location = (PX, -0.3, 1.5); po.rotation_euler = (0, math.radians(-90), 0)
-dolgu = bpy.data.lights.new('dolgu', 'AREA'); dolgu.energy = 80; dolgu.size = 1.6; dolgu.color = (1.0, 0.9, 0.8)
-do = bpy.data.objects.new('dolgu', dolgu); sc.collection.objects.link(do); do.location = (0.6, -2.4, 1.6)
-do.rotation_euler = (Vector((0, 0.85, 0.85)) - do.location).to_track_quat('-Z', 'Y').to_euler()
-kenar = bpy.data.lights.new('kenar', 'AREA'); kenar.energy = 60; kenar.size = 0.8; kenar.color = (1.0, 0.85, 0.7)
-ko = bpy.data.objects.new('kenar', kenar); sc.collection.objects.link(ko); ko.location = (1.9, 0.6, 2.0)
-ko.rotation_euler = (Vector((-0.3, 0.85, 1.0)) - ko.location).to_track_quat('-Z', 'Y').to_euler()
+# film ışığı: yüzlere sıcak yumuşak ana ışık, siluetleri ayıran iki arka ışık, soğuk hafif dolgu
+yE = dunya(r_e, 'head') + Vector((0, 0, 0.08)); yK = dunya(r_k, 'head') + Vector((0, 0, 0.08)); yO = (yE + yK) / 2
+def alan_isik(ad, konum, hedef, enerji, boyut, renk):
+    d = bpy.data.lights.new(ad, 'AREA'); d.energy = enerji; d.size = boyut; d.color = renk
+    o = bpy.data.objects.new(ad, d); sc.collection.objects.link(o); o.location = konum
+    o.rotation_euler = (Vector(hedef) - Vector(konum)).to_track_quat('-Z', 'Y').to_euler(); return o
+alan_isik('ana', (-1.3, -1.25, 2.15), yO + Vector((0, 0, -0.15)), 230, 1.2, (1.0, 0.86, 0.72))
+alan_isik('arkaE', (-1.15, 1.05, 1.95), yE, 95, 0.5, (1.0, 0.8, 0.6))
+alan_isik('arkaK', (1.45, 1.1, 1.85), yK, 80, 0.5, (0.78, 0.86, 1.0))
+alan_isik('dolgu', (1.2, -2.2, 1.0), yO, 25, 2.0, (0.8, 0.87, 1.0))
 
 # ───────────────────────── kameralar ─────────────────────────
 def kamera(ad, konum, hedef, mm, odak, f=2.2):
@@ -302,7 +310,7 @@ except Exception: pass
 cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 10, 4, 3, 8
 cy.transparent_max_bounces = 48; cy.caustics_reflective = cy.caustics_refractive = False; cy.blur_glossy = 1.0
 sc.view_settings.view_transform = 'AgX'
-for gor in ('AgX - Punchy', 'Punchy', 'AgX - Medium High Contrast'):
+for gor in ('AgX - Medium High Contrast', 'Medium High Contrast', 'AgX - Punchy'):
     try: sc.view_settings.look = gor; break
     except Exception: pass
 sc.view_settings.exposure = 0.0
