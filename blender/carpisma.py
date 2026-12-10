@@ -329,23 +329,29 @@ def el_dize(rig, yan, kapa=0.08, oran=0.6):
     kalca = M @ rig.pose.bones[f'upperleg01.{yan}'].head; diz = M @ rig.pose.bones[f'lowerleg01.{yan}'].head
     P = kalca.lerp(diz, oran); uyl = (diz - kalca).normalized()
     bvh, _, _ = bacak_bvh(rig, yan)
-    vur = bvh.ray_cast(P + Vector((0, 0, 0.3)), Vector((0, 0, -1)), 0.6) if bvh else (None, None)
-    if vur and vur[0] is not None: ust, nrm = vur[0], vur[1].normalized()
-    else: ust, nrm = P + Vector((0, 0, 0.07)), Vector((0, 0, 1))
-    if nrm.dot(ust - P) < 0: nrm = -nrm                                # dışa (uyluk ekseninden uzağa)
+    def yuzey(q):                                                      # uyluğun (kumaşın) üst yüzü: yukarıdan ışın
+        v = bvh.ray_cast(q + Vector((0, 0, 0.3)), Vector((0, 0, -1)), 0.6) if bvh else (None,)
+        return v[0] if v and v[0] is not None else q + Vector((0, 0, 0.07))
+    arka, on = yuzey(P - uyl * 0.07), yuzey(P + uyl * 0.09)            # avuç topuğunun ve parmak uçlarının altı
     ic = (R @ Vector((-s, 0, 0))).normalized()
-    f_t = (uyl + ic * 0.22); f_t = (f_t - nrm * f_t.dot(nrm)).normalized()   # yüzeye teğet, dize doğru, hafif içe
+    f_t = (on - arka).normalized()                                     # yüzeyin o bölgedeki eğimi (kumaş kıvrımına göre değil, iki noktaya göre)
+    nrm = Vector((0, 0, 1)) - f_t * f_t.z; nrm.normalize()             # uyluğun üstü: eğime dik, yukarı
+    f_t = (f_t + ic * 0.2); f_t = (f_t - nrm * f_t.dot(nrm)).normalized()
+    ust = arka.lerp(on, 0.44)
+    orta_y = yuzey(P + uyl * 0.01)
+    if (orta_y - ust).dot(nrm) > 0: ust = ust + nrm * (orta_y - ust).dot(nrm)   # arada tümsek varsa onun üstüne
     n_avuc = -nrm
     a_t = (n_avuc.cross(f_t) if yan == 'L' else f_t.cross(n_avuc)).normalized()
     hedef = ust + nrm * 0.013
     kutup = R @ Vector((s * 0.6, 0.4, -1))
     mh.el_kapa(rig, yan, kapa, 0.4)
     kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
-    d = 0.0
+    d = 0.0; ilk = None
     for _ in range(10):
         d, _ = el_girisim(rig, yan, yan)
+        if ilk is None: ilk = d
         if d < 0.0012: break
         hedef += nrm * (d + 0.0012)
         kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
-    yaz('el uylukta', rig.name, yan, f'girme {d * 1000:.1f} mm', f'hedefe {kalan * 1000:.1f} mm', f'yüzeyden {(hedef - ust).length * 1000:.0f} mm')
+    yaz('el uylukta', rig.name, yan, f'girme {d * 1000:.1f} mm', f'hedefe {kalan * 1000:.1f} mm', f'yüzeyden {(hedef - ust).length * 1000:.0f} mm', f'ilk girme {ilk * 1000:.0f} mm')
     return d

@@ -113,7 +113,7 @@ def oturt(r, ac_L, ac_R):
     dondur(r, 'spine03', (1, 0, 0), 4)
 oturt(r_e, -0.1, 0.14)      # sol (Nesrîn'e yakın) bacak içe, sağ dışa
 # eller yerleştirmeden sonra uyluklara konur (ölçerek); jestler oyunculuk motorundan gelir
-oturt(r_k, 0.1, -0.1)       # sağ (Ferzende'ye yakın) bacak içe
+oturt(r_k, 0.05, -0.01)     # bacaklar neredeyse paralel (etek ağı gerilip açılmasın), hafifçe Ferzende'den uzağa
 
 # ───────────────────────── mekân ─────────────────────────
 def malz(ad):
