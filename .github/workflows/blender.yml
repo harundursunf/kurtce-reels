@@ -62,7 +62,7 @@ jobs:
         id: mh
         with:
           path: ~/mh
-          key: mpfb-2.0.18-sistem-1
+          key: mpfb-2.0.18-sistem-2
       - name: MakeHuman indir
         if: inputs.mpfb == 'evet' && steps.mh.outputs.cache-hit != 'true'
         run: |
@@ -70,6 +70,9 @@ jobs:
           curl -sfL -o ~/mh/mpfb.zip "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip"
           curl -sfL -o ~/mh/sistem.zip "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" \
             || curl -sfL -o ~/mh/sistem.zip "https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+          # yüz ifadesi birimleri (ARKit 52, CC0): dudak senkronu ve canlı yüz
+          curl -sfL -o ~/mh/faceunits01.zip "https://files.makehumancommunity.org/functional/faceunits01.zip" \
+            || curl -sfL -o ~/mh/faceunits01.zip "https://files2.makehumancommunity.org/functional/faceunits01.zip"
           ls -la ~/mh
       - name: MPFB kur
         if: inputs.mpfb == 'evet'

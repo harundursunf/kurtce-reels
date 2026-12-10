@@ -68,6 +68,8 @@ yaz('abartıldı', f'{time.time() - t0:.0f} sn')
 # kodla heykel: kaydırıcı sınırının ötesinde karikatür biçim (gönderilen örnekteki gibi uzun iri burun, büyük kulak, ağır kaş)
 N_E = heykel.heykel(g_e, r_e, burun=(2.2, 1.2, 1.0, 10), burun_ucu=0.0, yumru=0.7, kulak=1.4, kas_cikinti=0.005, yuz_uzun=1.08)
 N_K = heykel.heykel(g_k, r_k, burun=(1.5, 1.05, 1.0, 3), burun_ucu=0.0, yumru=0.35, kulak=1.15, dudak=0.003)
+# yüz ifadesi birimleri (ARKit 52, CC0 faceunits01): dudak şekilleri, yanak, göz kısma; kirpik/diş gibi alt ağlara da aktarılır
+YB = {'ferzende': mh.yuz_birimleri(g_e), 'nesrin': mh.yuz_birimleri(g_k)}
 # ten: dokunun lekeleri bastırılır, sıcak düz ton (doğrusal renk), gözenek kabartısı yok
 mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 # mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
@@ -76,7 +78,7 @@ ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
 heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.85, (0.24, 0.22, 0.25)); heykel.sakal_tel(g_e, r_e, N_E, adet=22000)
 heykel.burun_topu(g_e, r_e, N_E, 0.0155); heykel.burun_topu(g_k, r_k, N_K, 0.0105)   # iri yuvarlak burun ucu
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
-sac2.tara(g_e, r_e, 'geri_dalgali', (0.92, 0.25), kilavuz=400, cocuk=115, tohum=4)       # örnekteki gibi kabarık, dalgalı, geriye
+sac2.tara(g_e, r_e, 'geri_dalgali', (0.92, 0.12), kilavuz=400, cocuk=115, tohum=4)       # örnekteki gibi kabarık, dalgalı, geriye
 sac2.tara(g_k, r_k, 'kut_dalgali', (0.82, 0.45), kilavuz=440, cocuk=120, tohum=5)        # çene hizasında hacimli küt
 kas_kur(g_e, r_e, (0.025, 0.017, 0.011), 1.25)
 kas_kur(g_k, r_k, (0.05, 0.025, 0.015), 0.42)
@@ -438,12 +440,33 @@ def deger(l, t): return l[min(len(l) - 1, max(0, int(round(t * FPS))))]
 def etkin(l, t, p=0.5):
     i0, i1 = max(0, int((t - p / 2) * FPS)), min(len(l), int((t + p / 2) * FPS) + 1)
     seg = l[i0:i1]; return min(1.0, 2.5 * sum(seg) / max(1, len(seg)))
+import random as _rnd
+def sakkad(t, tohum):
+    """Göz kaçamakları: 0,6–1,6 sn'de bir küçük bakış kayması (derece)."""
+    rr = _rnd.Random(tohum); tt, o = 0.0, (0.0, 0.0)
+    while tt <= t: o = (rr.uniform(-3.5, 3.5), rr.uniform(-2.0, 2.0)); tt += rr.uniform(0.6, 1.6)
+    return o
+def yuz(kim, r, i, gulum, kahkaha=0.0):
+    """Bu karenin yüzü: dudak şekilleri (sesten), gülümseme + yanak kalkması, kahkahada göz kısılması."""
+    du = D['dudak'][kim]; deg = {ad: 0.0 for ad in YB[kim]}
+    for ad, e in du['birim'].items():
+        if ad in deg: deg[ad] = e[min(i, len(e) - 1)]
+    for yan in ('Left', 'Right'):
+        g = min(1.0, gulum + 0.8 * kahkaha)
+        deg[f'mouthSmile{yan}'] = min(1.0, deg.get(f'mouthSmile{yan}', 0) + g)
+        deg[f'cheekSquint{yan}'] = 0.55 * g; deg[f'eyeSquint{yan}'] = 0.15 * g + 0.45 * kahkaha
+        deg[f'mouthDimple{yan}'] = 0.25 * g
+    for ad, v in deg.items():
+        for kb in YB[kim].get(ad, []): kb.value = max(0.0, min(1.0, v))
+    cene(r, du['cene'][min(i, len(du['cene']) - 1)] + 0.35 * kahkaha * (0.5 + 0.5 * S(4.5, i / FPS)), 16)
+    v = du['vurgu'][min(i, len(du['vurgu']) - 1)]
+    kas_kaldir(r, 0.8 * v, -7); dondur(r, 'head', (1, 0, 0), 2.5 * v)
 def poz(t):
     taban()
+    i = int(round(t * FPS))
     r_ = yumusak((t - EL['uzan']) / (EL['temas'] - EL['uzan'])) if t > EL['uzan'] else 0.0
     # Ferzende: konuşur, sağ eliyle anlatır, kaşı kalkar, göz kırpar
     kon = etkin(AG_E, t) * (1 - r_)
-    cene(r_e, deger(AG_E, t), 14)
     dondur(r_e, 'spine03', (1, 0, 0), 1.0 * S(0.27, t) + 2.0 * kon)
     dondur(r_e, 'upperarm01.R', (0, 1, 0), 6 * S(0.6, t) * kon)
     dondur(r_e, 'lowerarm01.R', (1, 0, 0), -9 * S(0.6, t, 0.8) * kon)
@@ -454,13 +477,18 @@ def poz(t):
     kirp(r_e, kirpma(t, KIRP_E), 27)
     # Nesrîn: dinler, güler (baş geriye, omuzlar sarsılır, gözler kısılır), sinsi soru
     gul = tepe(t, D['kahkaha'][0], D['kahkaha'][1] + 0.3, 0.2)
-    cene(r_k, deger(AG_K, t), 14)
     dondur(r_k, 'spine03', (1, 0, 0), 0.8 * S(0.25, t, 1.0) + 1.8 * gul * S(4.5, t))
     dondur(r_k, 'head', (1, 0, 0), 5 * tepe(t, 9.3, 9.9) + 4 * tepe(t, 10.4, 10.9) - 7 * gul)
     dondur(r_k, 'neck02', (0, 0, 1), -2 * S(0.3, t))
     kas_kaldir(r_k, 0.6 * gul + 0.7 * tepe(t, 6.0, 6.8) + 0.8 * tepe(t, 11.2, 12.8), -6)
     kirp(r_k, gul, 6, -10)
     kirp(r_k, kirpma(t, KIRP_K), 26)
+    gerew = tepe(t, EL['uzan'] - 0.3, D['sure'] + 1, 0.4)
+    yuz('ferzende', r_e, i, 0.22 + 0.18 * tepe(t, 4.3, 7.8, 0.4) + 0.3 * gerew)
+    yuz('nesrin', r_k, i, 0.25 + 0.15 * tepe(t, 11.2, 12.8) + 0.3 * gerew, gul)
+    for rr, th in ((r_e, 3), (r_k, 9)):
+        ox, oy = sakkad(t, th)
+        for yan in ('L', 'R'): dondur(rr, f'eye.{yan}', (0, 0, 1), ox); dondur(rr, f'eye.{yan}', (1, 0, 0), oy)
     for (ad_, yan), (rr, _, p_, f_, a_, kt) in SABIT.items():
         if rr == r_k and yan == 'R' and r_ > 0: continue          # el sıkışmaya giden el
         carpisma.el_hedefle(rr, yan, p_, f_, a_, kt, tekrar=3, egil=0)

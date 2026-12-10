@@ -23,6 +23,11 @@ def hazirla(varlik_zip=''):
             k, h = os.path.join(kok, ad), os.path.join(veri, ad)
             if os.path.isdir(k): shutil.copytree(k, h, dirs_exist_ok=True)
             else: shutil.copy2(k, h)
+    # yüz ifadesi birimleri paketi (faceunits01, CC0) sistem varlıklarının yanındaysa aynı veri klasörüne açılır
+    yuz_zip = os.path.join(os.path.dirname(varlik_zip), 'faceunits01.zip') if varlik_zip else ''
+    if yuz_zip and os.path.exists(yuz_zip) and not os.path.isdir(os.path.join(veri, 'targets', 'faceunits')):
+        with zipfile.ZipFile(yuz_zip) as z: z.extractall(veri)
+        yaz('yüz birimleri paketi açıldı')
     bpy.ops.preferences.addon_enable(module=PAKET)
     HS = importlib.import_module(PAKET + '.services.humanservice').HumanService
     mpfb_veri = os.path.join(os.path.dirname(importlib.import_module(PAKET).__file__), 'data')
@@ -564,3 +569,28 @@ def kas_kaldir(rig, oran, derece=-7.0):
 def taban_kaydet(rig): return {pb.name: pb.matrix_basis.copy() for pb in rig.pose.bones}
 def taban_yukle(rig, t):
     for pb in rig.pose.bones: pb.matrix_basis = t[pb.name]
+
+
+# ───────────── yüz ifadesi birimleri (ARKit 52): dudak şekilleri, yanak, göz kapağı ─────────────
+YUZ_ADLARI = ('jawOpen', 'mouthClose', 'mouthFunnel', 'mouthPucker', 'mouthSmileLeft', 'mouthSmileRight', 'mouthStretchLeft',
+              'mouthStretchRight', 'mouthPressLeft', 'mouthPressRight', 'mouthRollLower', 'mouthRollUpper', 'mouthUpperUpLeft',
+              'mouthUpperUpRight', 'mouthLowerDownLeft', 'mouthLowerDownRight', 'mouthShrugUpper', 'mouthShrugLower', 'mouthDimpleLeft',
+              'mouthDimpleRight', 'cheekSquintLeft', 'cheekSquintRight', 'eyeSquintLeft', 'eyeSquintRight', 'browInnerUp',
+              'mouthFrownLeft', 'mouthFrownRight', 'noseSneerLeft', 'noseSneerRight')
+def yuz_birimleri(govde):
+    """ARKit yüz birimlerini gövdeye şekil anahtarı olarak yükler ve kirpik/diş gibi alt ağlara aktarır. Döndürür: {ad: [anahtarlar]}."""
+    fs = importlib.import_module(PAKET + '.services.faceservice').FaceService
+    try:
+        if not fs.is_faceunits01_installed(force_recheck=True): yaz('yüz birimleri paketi yok'); return {}
+    except Exception as e: yaz('yüz birimi denetimi', e)
+    fs.load_targets(govde, load_microsoft_visemes=False, load_meta_visemes=False, load_arkit_faceunits=True)
+    try: fs.interpolate_targets(govde)
+    except Exception as e: yaz('yüz birimleri alt ağlara aktarılamadı', e)
+    guncelle()
+    out = {}
+    for o in [govde] + [c for c in bpy.data.objects if c.type == 'MESH' and c.parent in (govde, govde.parent) and c != govde]:
+        if not o.data.shape_keys: continue
+        for kb in o.data.shape_keys.key_blocks:
+            if kb.name in YUZ_ADLARI: out.setdefault(kb.name, []).append(kb)
+    yaz('yüz birimleri', govde.name, len(out), 'birim', sum(len(v) for v in out.values()), 'anahtar')
+    return out
