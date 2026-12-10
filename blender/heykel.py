@@ -67,22 +67,22 @@ def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas
     sy, sx, sz, sark = burun
     d = co - kok
     eks = uc - kok; t_ = np.clip((d @ eks) / max(eks @ eks, 1e-9), 0, 1.3)   # kökten uca konum
-    gen = 1 + yumru * t_ ** 1.5                                              # uca doğru kalınlaşır (yumru burun)
-    olc = d * np.stack([sx * gen, np.full(len(d), sy), sz * gen], 1)
+    gen = 1 + yumru * t_ ** 1.5                                              # uca doğru yalnız yanlara kalınlaşır
+    olc = d * np.stack([sx * gen, np.full(len(d), sy), np.full(len(d), sz)], 1)
     a = math.radians(sark); ca, sa = math.cos(a), math.sin(a)
     # x ekseni çevresinde döndürme: öne (-y) bakan uç aşağı (-z) iner
     oy = olc[:, 1] * ca - olc[:, 2] * sa; oz = olc[:, 1] * sa + olc[:, 2] * ca
     olc = np.stack([olc[:, 0], oy, oz], 1)
     yeni += w[:, None] * (olc - d)
-    if burun_ucu:
-        uc2 = kok + ((uc - kok) * np.array([sx, sy, sz]))
-        dy, dz = uc2[1] - kok[1], uc2[2] - kok[2]
-        uc2 = kok + np.array([uc2[0] - kok[0], dy * ca - dz * sa, dy * sa + dz * ca])
-        merkez = uc2 + (kok - uc2) / max(np.linalg.norm(kok - uc2), 1e-6) * 0.016 + np.array([0, 0, -0.004])
+    if burun_ucu:   # burun_ucu = uç topunun yarıçapı (m): uçtaki noktalar içerideki bir kürenin yüzeyine çekilir, sivri uç yuvarlanır
+        sec = w > 0.3
+        uc2 = yeni[sec][yeni[sec][:, 1].argmin()]                          # yeni burnun en öndeki noktası
+        merkez = uc2 + np.array([0, burun_ucu * 1.05, -burun_ucu * 0.25])
         r = np.linalg.norm(yeni - merkez, axis=1)
-        w2 = _yumusak((0.042 - r) / 0.03) * w
-        yon = (yeni - merkez) / np.maximum(r[:, None], 1e-6)
-        yeni += yon * (burun_ucu * w2)[:, None]
+        etki = _yumusak((burun_ucu * 2.3 - r) / (burun_ucu * 1.3)) * w * (yeni[:, 2] > n['alt'][2] - 0.002)
+        hedef = merkez + (yeni - merkez) / np.maximum(r[:, None], 1e-6) * burun_ucu
+        disari = (r < burun_ucu) | (yeni[:, 1] < merkez[1])                 # topun içi dışa, öndeki sivrilik içe
+        yeni += ((hedef - yeni) * (etki * disari)[:, None])
     # kulaklar: kök çevresinde büyüt, biraz dışa aç
     for yan, k in n['kulak'].items():
         s = 1 if yan == 'L' else -1
@@ -128,6 +128,7 @@ def sakal_isaretle(govde, rig, n):
     alan *= _yumusak((0.072 - xm) / 0.012)                                      # kulağa varmadan
     dud = np.sqrt((((co - (n['dudak'] + np.array([0, 0.004, -0.008]))) / np.array([0.027, 0.02, 0.011])) ** 2).sum(1))
     alan *= _yumusak((dud - 0.8) / 0.3)                                         # dudaklar temiz
+    alan *= _yumusak((co[:, 1] - (n['dudak'][1] - 0.012)) / 0.006)              # burun (dudaktan önde) temiz
     at = govde.data.attributes.get('sakal') or govde.data.attributes.new('sakal', 'FLOAT', 'POINT')
     at.data.foreach_set('value', alan.astype(np.float32))
     yaz('sakal alanı', govde.name, int((alan > 0.1).sum()), 'köşe')
@@ -169,7 +170,11 @@ def biyik_kur(govde, rig, n, renk, gur=1.0, tohum=5):
     kokler = []
     for i in range(17):
         u = -1 + 2 * i / 16; x = x0 + u * 0.033; z = zm - 0.013 * u * u
-        hit, nor, _, _ = bvh.ray_cast(Vector((x, n['uc'][1] - 0.2, z)), Vector((0, 1, 0)), 0.5)
+        bas = Vector((x, n['uc'][1] - 0.3, z)); hit = None
+        for _ in range(4):
+            hit, nor, _, _ = bvh.ray_cast(bas, Vector((0, 1, 0)), 0.6)
+            if hit is None or hit.y > n['dudak'][1] - 0.012: break
+            bas = hit + Vector((0, 0.002, 0))                              # burna çarptı: arkasından devam
         if hit is not None: kokler.append((u, hit, nor if nor.y < 0 else -nor))
     seritler = []
     for u, p, nr in kokler:

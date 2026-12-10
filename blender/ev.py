@@ -66,8 +66,8 @@ abart(g_k, {'l-eye-scale-incr': 1.8, 'r-eye-scale-incr': 1.8, 'head-round': 0.9,
             'nose-scale-vert-decr': 0.6, 'nose-scale-horiz-decr': 0.4})
 yaz('abartıldı', f'{time.time() - t0:.0f} sn')
 # kodla heykel: kaydırıcı sınırının ötesinde karikatür biçim (gönderilen örnekteki gibi uzun iri burun, büyük kulak, ağır kaş)
-N_E = heykel.heykel(g_e, r_e, burun=(3.0, 1.35, 1.3, 11), burun_ucu=0.016, yumru=0.9, kulak=1.5, kas_cikinti=0.006, yuz_uzun=1.1)
-N_K = heykel.heykel(g_k, r_k, burun=(1.7, 1.1, 1.1, 5), burun_ucu=0.007, yumru=0.5, kulak=1.15, dudak=0.003)
+N_E = heykel.heykel(g_e, r_e, burun=(3.1, 1.45, 1.35, 5), burun_ucu=0.019, yumru=0.5, kulak=1.5, kas_cikinti=0.006, yuz_uzun=1.1)
+N_K = heykel.heykel(g_k, r_k, burun=(1.45, 1.08, 1.08, 3), burun_ucu=0.011, yumru=0.2, kulak=1.15, dudak=0.003)
 # ten: dokunun lekeleri bastırılır, sıcak düz ton (doğrusal renk), gözenek kabartısı yok
 mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 # mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
