@@ -226,6 +226,9 @@ alında şerit), kulak çevresi kafa derisinden çıkarılır (yoksa kulak kask 
 ağız şekli (A E I O U W M F S K), metin parçaları (noktalama) sesin sessizlik bölümlerine eşlenir, harfler ağırlıkla yayılır,
 Gauss geçişle karışır, çene sesin şiddetiyle ölçeklenir; `vurgu` (şiddet tepeleri). `ev.py` `yuz()`: her karede birimler + çene kemiği
 (16°), gülümseme + yanak/gamze, kahkahada göz kısılır, vurguda kaş ve baş, `sakkad` göz kaçamakları. Kontrol `ciktilar/blender/dudak1/`.
+**Yeni yüz + saç + dudak senkronuyla diyalog HAZIR (2026-12-10):** `ciktilar/blender/klip/ev-diyalog.mp4` (+ `-yazisiz`), kareler
+`ciktilar/blender/klip3/`; 20 sunucu, parça başına 22–26 dk. Ölçüm: 380 karede mobilya/zemin içe geçme yok, el sıkışmada 63 karenin
+hepsi ≤1,5 mm. Kullanıcı onayı bekleniyor.
 Sonra (MakeHuman `faceunits01`/`visemes02` paketleri,
 `https://files.makehumancommunity.org/functional/<paket>.zip`) ve canlı yüz.
 
