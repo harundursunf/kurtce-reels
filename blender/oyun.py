@@ -102,6 +102,7 @@ class Oyuncu:
         self.dinlen, self.gogus_yerel, self.agiz_dinlenme, self.masa = dinlen, gogus_yerel, agiz_dinlenme, masa
         self.iz, self.olay = kanallari_kur(vuruslar, sure)
         self.faz = tohum * 1.7; self.tohum = tohum
+        self.duzelt = {}                                   # (jest, yan) → (yüzeyden ek uzaklık m, dirsek öne-dışa 0…1): ayarla() doldurur
         rr = random.Random(tohum * 13 + 5); t = rr.uniform(1.0, 2.5)
         while t < sure: self.olay['kirp'].append((t, 1.0)); t += rr.uniform(2.2, 4.6)       # kendiliğinden göz kırpma
     def d(self, kanal, t):
@@ -214,12 +215,14 @@ class Oyuncu:
         if ad == 'sun':        # açık avuç, önde, karşıya sunar gibi
             F = (f * 0.75 + p * 0.45 - u * 0.1).normalized(); N = (u * 0.85 + p * 0.25 + f * 0.1).normalized()
             return C + f * 0.30 + o * 0.10 - u * 0.17, F, A_(F, N), ACIK, kt
-        if ad == 'gogus':      # el göğüste ("ben", "yemin ederim")
+        ek, dis = self.duzelt.get((ad, yan), (0.0, 0.0))
+        if ad == 'gogus':      # el göğüste ("ben", "yemin ederim"); dirsek ayarla() ile gövdeden uzak tutulur
             F = (-o * 0.8 + u * 0.55).normalized(); N = -f
-            return c['Gs'] + f * 0.024 + o * 0.03, F, A_(F, N), {1: 0.12, 2: 0.06, 3: 0.06, 4: 0.08, 5: 0.1}, o * 1.0 - u * 0.5 + f * 0.2
+            return (c['Gs'] + f * (0.024 + ek) + o * 0.03, F, A_(F, N), {1: 0.12, 2: 0.06, 3: 0.06, 4: 0.08, 5: 0.1},
+                    o * 1.0 - u * 0.5 + f * 0.2 + (f * 1.0 + u * 0.4) * dis)
         if ad == 'isaret':     # karşıdakini işaret (yakın elle)
-            d_ = (c['kg'] + Vector((0, 0, 0.05)) - sh).normalized(); N = (-u * 0.85 - o * 0.3).normalized()
-            return sh + d_ * 0.38 - u * 0.03, d_, A_(d_, N), ISARET, o * 0.5 - u * 1.0
+            d_ = (c['ky'] - Vector((0, 0, 0.1)) - sh).normalized(); N = (-u * 0.85 - o * 0.3).normalized()
+            return sh + d_ * 0.31 - u * 0.05, d_, A_(d_, N), ISARET, o * 0.5 - u * 1.0
         if ad == 'parmak':     # işaret parmağı havada ("bak şimdi")
             F = (u * 0.95 + f * 0.25).normalized(); N = (p * 0.55 + f * 0.65).normalized()
             return C + f * 0.26 + o * 0.20 + u * 0.05, F, A_(F, N), ISARET, kt
@@ -228,7 +231,8 @@ class Oyuncu:
             return C + f * 0.30 + o * 0.14 - u * 0.02, F, A_(F, N), ACIK, kt
         if ad == 'agiz':       # gülerken el ağzın önünde (parmaklar yatay, yüzden 6 cm uzakta)
             hf, hu = c['hf'], c['hu']; F = (-o * 0.9 + hu * 0.25).normalized(); N = -hf
-            return c['Mo'] + hf * 0.068 - hu * 0.018 + o * 0.035, F, A_(F, N), {1: 0.2, 2: 0.1, 3: 0.14, 4: 0.18, 5: 0.24}, o * 0.9 - u * 0.7 + f * 0.3
+            return (c['Mo'] + hf * (0.068 + ek) - hu * 0.018 + o * 0.035, F, A_(F, N), {1: 0.2, 2: 0.1, 3: 0.14, 4: 0.18, 5: 0.24},
+                    o * 0.9 - u * 0.7 + f * 0.3 + f * 0.6 * dis)
         if ad == 'ac':         # avuç yukarı, yana açık ("işte böyle")
             F = (f * 0.7 + o * 0.55).normalized(); N = (u * 0.9 - o * 0.2).normalized()
             return C + f * 0.26 + o * 0.26 - u * 0.14, F, A_(F, N), ACIK, kt
@@ -267,3 +271,27 @@ class Oyuncu:
         kalan = carpisma.el_hedefle(self.rig, yan, P, F.normalized(), A.normalized(), KT, tekrar=3, egil=0)
         parmaklar(self.rig, yan, {n: max(-0.2, min(1.0, v)) for n, v in K.items()})
         return kalan
+
+    def jest_kur(self, ad, yan):
+        """Tek jesti tam ağırlıkla kurar (ayar ve poz denetimi için)."""
+        c = self.cerceve(); P, F, A, K, KT = self.jest(ad, yan, c)
+        kalan = carpisma.el_hedefle(self.rig, yan, P, F, A, KT, tekrar=4, egil=0); parmaklar(self.rig, yan, K)
+        return kalan
+    def ayarla(self, sifirla, olc):
+        """Yüzeye değen jestleri (göğüs, ağız) ölçerek ayarlar: ön kol + el kendi gövdesine/yüzüne girmeyene kadar el yüzeyden
+        uzaklaşır, dirsek öne-dışa açılır. sifirla(): taban poz; olc(rig, yan) → (girme derinliği m, elin en küçük uzaklığı m)."""
+        for yan in 'LR':
+            for ad in TEMAS:
+                secim, en_iyi = None, None
+                for dis in (0.0, 0.35, 0.7, 1.0, 1.4):
+                    for ek in (0.0, 0.008, 0.016, 0.026, 0.038, 0.052):
+                        self.duzelt[(ad, yan)] = (ek, dis); sifirla(); self.jest_kur(ad, yan)
+                        d, bos = olc(self.rig, yan)
+                        if en_iyi is None or d < en_iyi[0]: en_iyi = (d, ek, dis)
+                        if d < 0.0012 and bos > 0.002: secim = (ek, dis, d, bos); break
+                    if secim: break
+                if secim: self.duzelt[(ad, yan)] = secim[:2]
+                else: self.duzelt[(ad, yan)] = en_iyi[1:]
+                mh.yaz('jest ayarı', self.ad, ad, yan, 'ek %.0f mm dirsek %.2f' % (self.duzelt[(ad, yan)][0] * 1000, self.duzelt[(ad, yan)][1]),
+                       ('girme %.1f mm boşluk %.1f mm' % (secim[2] * 1000, secim[3] * 1000)) if secim else ('ÇÖZÜLEMEDİ, en az girme %.1f mm' % (en_iyi[0] * 1000)))
+        sifirla()

@@ -47,7 +47,9 @@ if (komut === 'baslat') {
   }
 } else if (komut === 'blender') {
   const [betik = 'blender/degirmen.py', args = '--kamera genis,yakin --ornek 128', surum = '5.2.5', mpfb = 'hayir', parca = '1', fps = '24'] = arg;
+  const onceki = (await sonCalisma())?.id;
   await ist('/actions/workflows/blender.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { betik, args, surum, mpfb, parca, fps } }) });
+  for (let i = 0; i < 20 && (await sonCalisma())?.id === onceki; i++) await bekle(2000);   // yeni çalıştırma listeye girene kadar (bekle/durum eskisini görmesin)
   console.log(`başlatıldı: Blender ${surum} · ${betik} ${args}${mpfb === 'evet' ? ' · MakeHuman' : ''} · ${parca} parça`);
 } else if (komut === 'kareler') {
   // node araclar/bulut.mjs kareler [hedef=ciktilar/blender] → son başarılı Blender çalıştırmasının PNG'lerini açar

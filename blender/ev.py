@@ -275,8 +275,8 @@ def yerlestir(r, x, aci):
     r.rotation_euler = (0, 0, math.radians(aci)); mh.guncelle()
     kalca = (dunya(r, 'upperleg01.L') + dunya(r, 'upperleg01.R')) / 2
     r.location += Vector((x, 0.84, OTURAK + 0.09)) - kalca; mh.guncelle()
-yerlestir(r_e, -0.42, 33)      # birbirlerine dönük (yüzler profilden üç çeyreğe)
-yerlestir(r_k, 0.42, -35)
+yerlestir(r_e, -0.47, 31)      # birbirlerine dönük (yüzler profilden üç çeyreğe); dizler arasında pay kalsın
+yerlestir(r_k, 0.46, -33)
 MINDER, SEDIR = bpy.data.objects['minder'], bpy.data.objects['sedir']
 YASTIKLAR = [o for o in bpy.data.objects if o.name.startswith('yastik')]
 ZEMINLER = [bpy.data.objects['zemin'], bpy.data.objects['halı']]
@@ -455,6 +455,17 @@ OY = {'ferzende': oyun.Oyuncu('ferzende', r_e, r_k, +1, PLAN['ferzende'], SURE, 
                               [float(x) for x in (N_E['dudak'] + np.array([0, 0.004, -0.008]))], _masa, tohum=3),
       'nesrin': oyun.Oyuncu('nesrin', r_k, r_e, -1, PLAN['nesrin'], SURE, DINLEN[r_k.name], GOGUS[r_k.name],
                             [float(x) for x in (N_K['dudak'] + np.array([0, 0.004, -0.008]))], _masa, tohum=9)}
+GOVDE_EKSEN = ('spine', 'neck', 'head', 'upperleg', 'lowerleg')
+def kendi_olc(r, yan):
+    """Ön kol + el derisinin kendi gövdesine/başına/bacağına girme derinliği ve elin en küçük uzaklığı (m)."""
+    co, tr = carpisma.kisi_ag(r); et = carpisma.etiketle(r, co)
+    bvh = carpisma.bvh_yap(co, tr, ~carpisma.kol_maskesi(et)); A, B = carpisma.kemik_parcalari(r, GOVDE_EKSEN)
+    d, _ = carpisma.ic_derinlik_eksen(co[carpisma.onkol_maskesi(et, yan, r)], bvh, A, B, 0.06)
+    el = co[carpisma.el_maskesi(et, yan, r)]
+    bos = min([(bvh.find_nearest(Vector(p), 0.1)[3] or 0.1) for p in el[::4]] or [0.1])
+    return d, bos
+for _oy in OY.values(): _oy.ayarla(taban, kendi_olc)
+yaz('jest ayarı bitti', f'{time.time() - t0:.0f} sn')
 AGLAR = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVES') and (o in (g_e, g_k) or o.parent in (r_e, r_k, g_e, g_k))]
 def aglar(gorunur):
     """Poz kurarken ağlar görünümde kapalı tutulur (her kemik adımında yeniden hesaplanmasınlar); ölçüm ve çizimden önce açılır."""
@@ -538,7 +549,6 @@ def kamera_ayar(t):
     KAM[ad].location = konum + yon * it; KAM[ad].data.dof.focus_distance = odak - it
     sc.camera = KAM[ad]
     return ad
-GOVDE_EKSEN = ('spine', 'neck', 'head', 'upperleg', 'lowerleg')
 def olcum(t, sikis):
     """Bu karedeki içe geçmeler (mm): mobilya/zemin; ön kol + elin kendi gövdesine/başına/bacağına ve karşıdakine girmesi; el sıkışma."""
     o = {}; veri = {}
