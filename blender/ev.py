@@ -94,6 +94,7 @@ for r in (r_e, r_k):
 
 # ───────────────────────── pozlar (iskelet uzayı: x sol, -y ön, z yukarı) ─────────────────────────
 def oturt(r, bacak_ac=0.08):
+    r['bacak_ac'] = bacak_ac; r['govde'] = (g_e if r == r_e else g_k).name
     for yan, s in (('L', 1), ('R', -1)): yonlendir(r, f'upperleg01.{yan}', (s * bacak_ac, -1, -0.06))
     carpisma.bacak(r, 'L', 0.3); carpisma.bacak(r, 'R', 0.3)
     dondur(r, 'spine05', (1, 0, 0), -6)   # sırt minderlere hafif yaslı
@@ -325,8 +326,8 @@ def sikis_uygula(M, h, kapa, e=1.0, bas_e=None, bas_k=None):
 EL_KEMIK = ('wrist', 'metacarpal', 'finger')
 def el_el():
     """İki sağ elin birbirine girme derinliği (iki yönde, kemik eksenine göre) ve en yakın uzaklık (temas)."""
-    coE, trE = carpisma.kisi_ag(r_e); elE = carpisma.el_maskesi(carpisma.etiketle(r_e, coE), 'R')
-    coK, trK = carpisma.kisi_ag(r_k); elK = carpisma.el_maskesi(carpisma.etiketle(r_k, coK), 'R')
+    coE, trE = carpisma.kisi_ag(r_e); elE = carpisma.el_maskesi(carpisma.etiketle(r_e, coE), 'R', r_e)
+    coK, trK = carpisma.kisi_ag(r_k); elK = carpisma.el_maskesi(carpisma.etiketle(r_k, coK), 'R', r_k)
     bE, bK = carpisma.bvh_yap(coE, trE, elE), carpisma.bvh_yap(coK, trK, elK)
     d1, _ = carpisma.ic_derinlik_eksen(coE[elE], bK, *carpisma.kemik_parcalari(r_k, EL_KEMIK, 'R'))
     d2, _ = carpisma.ic_derinlik_eksen(coK[elK], bE, *carpisma.kemik_parcalari(r_e, EL_KEMIK, 'R'))

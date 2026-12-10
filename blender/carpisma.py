@@ -27,11 +27,14 @@ def ag(o):
     ev.to_mesh_clear()
     return co, tr
 
+DERI = {}
 def kisi_ag(rig):
-    """Kişinin bütün çarpışma ağları birleşik: köşeler, üçgenler (birleşik dizinle)."""
-    cos, trs, n = [], [], 0
+    """Kişinin bütün çarpışma ağları birleşik: köşeler, üçgenler (birleşik dizinle). DERI[rig.name]: köşe gövdeye (deriye) mi ait."""
+    cos, trs, deri, n = [], [], [], 0
     for o in nesneler(rig):
         c, t = ag(o); cos.append(c); trs.append(t + n); n += len(c)
+        deri.append(np.full(len(c), o.name.endswith('.body') or o.name == rig.get('govde', '')))
+    DERI[rig.name] = np.concatenate(deri)
     return np.concatenate(cos), np.concatenate(trs)
 
 def etiketle(rig, co):
@@ -49,8 +52,11 @@ def etiketle(rig, co):
         k = d < en; en[k] = d[k]; idx[k] = i
     return np.array(ad, dtype=object)[idx]
 
-def el_maskesi(et, yan):
-    return np.array([(e.endswith('.' + yan) and e.startswith(('wrist', 'metacarpal', 'finger', 'lowerarm02'))) for e in et])
+def el_maskesi(et, yan, rig=None):
+    """Elin köşeleri (bilek, tarak, parmak). rig verilirse yalnız deri (kıyafet kolu sayılmaz)."""
+    m = np.array([(e.endswith('.' + yan) and e.startswith(('wrist', 'metacarpal', 'finger'))) for e in et])
+    if rig is not None and rig.name in DERI and len(DERI[rig.name]) == len(m): m &= DERI[rig.name]
+    return m
 def kol_maskesi(et):
     return np.array([e.startswith(('upperarm', 'lowerarm', 'wrist', 'metacarpal', 'finger')) for e in et])
 
@@ -181,9 +187,11 @@ PARMAKLAR = lambda yan: [f'finger{n}-{j}.{yan}' for n in range(1, 6) for j in (1
 KOL = lambda yan: [f'upperarm01.{yan}', f'upperarm02.{yan}', f'lowerarm01.{yan}', f'lowerarm02.{yan}', f'wrist.{yan}'] + PARMAKLAR(yan)
 
 # ───────────── oturma: kalça minderin üstünde, sırt yastıktan önde, baldır sedirin önünde, ayak yerde ─────────────
-def bacak(rig, yan, k, ayak=-0.2):
-    """Baldırı öne (k büyüdükçe öne uzanır) ve ayağı neredeyse yatay yönlendirir (iskelet uzayı)."""
+def bacak(rig, yan, k, ayak=-0.2, diz=None):
+    """Baldırı öne (k büyüdükçe öne uzanır), ayağı (ayak: eğim, küçüldükçe uç aşağı) yönlendirir; diz verilirse uyluk o kadar
+    yukarı kalkar (uzun bacak alçak oturakta: dizler kalçadan yüksek). İskelet uzayı."""
     s = 1 if yan == 'L' else -1
+    if diz is not None: mh.yonlendir(rig, f'upperleg01.{yan}', (s * rig.get('bacak_ac', 0.06), -1, diz))
     mh.yonlendir(rig, f'lowerleg01.{yan}', (s * 0.03, -k, -1))
     mh.yonlendir(rig, f'foot.{yan}', (s * 0.05, -1, ayak))
 
@@ -193,8 +201,8 @@ def _yerel_x(rig, co):
 def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.22, tur=14):
     """Kişiyi engellerden ölçerek çıkarır: minder/sedir üst yüzüne giren → kaldır, yastık ön yüzüne giren → öne it,
     sedir ön yüzüne ya da yere giren bacak → baldırı öne aç. Sonra yerden yüksekte kalan ayağı indirir (girmeden)."""
-    k = {'L': k0, 'R': k0}
-    for y in k: bacak(rig, y, k[y])
+    k = {'L': k0, 'R': k0}; dz_ = {'L': -0.06, 'R': -0.06}; ay = {'L': -0.2, 'R': -0.2}
+    for y in k: bacak(rig, y, k[y], ay[y], dz_[y])
     on_y = float(np.array([list(v) for v in minder.bound_box])[:, 1].min() + minder.matrix_world.translation.y)
     for _ in range(4):   # dizler minderin ön yüzünden en az 11 cm önde olsun (baldır serbest sarksın)
         guncelle(); dz = max((rig.matrix_world @ rig.pose.bones[f'lowerleg01.{y}'].head).y for y in ('L', 'R'))
@@ -234,7 +242,10 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.22, tur=14):
         if kaldir >= 0.001: rig.location.z += min(kaldir, 0.05) + 0.002
         if it.length >= 0.001: rig.location += it + it.normalized() * 0.003
         for y in k:
-            if bac[y] >= 0.001 and k[y] < 0.6: k[y] = min(0.6, k[y] + 0.06); bacak(rig, y, k[y])
+            if bac[y] < 0.001: continue
+            if k[y] < 0.5: k[y] = min(0.5, k[y] + 0.06)
+            elif dz_[y] < 0.6: dz_[y] += 0.07          # baldır yeterince açık: dizi kaldır
+            bacak(rig, y, k[y], ay[y], dz_[y])
         guncelle()
     # ayak havada kalmasın: baldırı dikleştir, girme olursa geri al
     zemin_ust = max(float(np.array([list(v) for v in z.bound_box])[:, 2].max() + z.matrix_world.translation.z) for z in zeminler)
@@ -244,12 +255,21 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.22, tur=14):
             m = (yx > 0) if y == 'L' else (yx <= 0)
             alt = float(co[m][:, 2].min()); bosluk = alt - zemin_ust
             if bosluk < 0.012 or k[y] <= -0.05: break
-            onceki = k[y]; k[y] -= min(0.12, bosluk * 1.5); bacak(rig, y, k[y])
+            onceki = k[y]; k[y] -= min(0.12, bosluk * 1.5); bacak(rig, y, k[y], ay[y], dz_[y])
             kaldir, it, bac, _, _ = olc()
-            if bac[y] > 0.001 or kaldir > 0.001: k[y] = onceki; bacak(rig, y, k[y]); break
+            if bac[y] > 0.001 or kaldir > 0.001: k[y] = onceki; bacak(rig, y, k[y], ay[y], dz_[y]); break
+        for _ in range(8):   # hâlâ havadaysa ayak ucu yere iner
+            co, _ = kisi_ag(rig); yx = _yerel_x(rig, co)
+            m = (yx > 0) if y == 'L' else (yx <= 0)
+            bosluk = float(co[m][:, 2].min()) - zemin_ust
+            if bosluk < 0.008 or ay[y] < -1.6: break
+            onceki = ay[y]; ay[y] -= min(0.25, bosluk * 4); bacak(rig, y, k[y], ay[y], dz_[y])
+            kaldir, it, bac, _, _ = olc()
+            if bac[y] > 0.001: ay[y] = onceki; bacak(rig, y, k[y], ay[y], dz_[y]); break
     kaldir, it, bac, co, yx = olc()
     rapor = dict(tur=i + 1, kaldir_mm=round(kaldir * 1000, 1), yastik_mm=round(it.length * 1000, 1),
                  bacak_mm={y: round(v * 1000, 1) for y, v in bac.items()}, k={y: round(v, 3) for y, v in k.items()},
+                 diz={y: round(v, 3) for y, v in dz_.items()}, ayak={y: round(v, 3) for y, v in ay.items()},
                  ayak_alt={y: round(float(co[(yx > 0) if y == 'L' else (yx <= 0)][:, 2].min()), 4) for y in k})
     yaz('oturma', rig.name, rapor)
     return rapor
@@ -265,7 +285,7 @@ def el_girisim(rig, yan, bacak_yan):
     """Elin (yan) kendi bacağına (bacak_yan) girme derinliği, eksen tabanlı."""
     bvh, co, et = bacak_bvh(rig, bacak_yan)
     A, B = kemik_parcalari(rig, BACAK, bacak_yan)
-    return ic_derinlik_eksen(co[el_maskesi(et, yan)], bvh, A, B)
+    return ic_derinlik_eksen(co[el_maskesi(et, yan, rig)], bvh, A, B)
 
 def el_dize(rig, yan, kapa=0.18, oran=0.62):
     s = 1 if yan == 'L' else -1
