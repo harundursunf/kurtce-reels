@@ -66,15 +66,15 @@ abart(g_k, {'l-eye-scale-incr': 1.8, 'r-eye-scale-incr': 1.8, 'head-round': 0.9,
             'nose-scale-vert-decr': 0.6, 'nose-scale-horiz-decr': 0.4})
 yaz('abartıldı', f'{time.time() - t0:.0f} sn')
 # kodla heykel: kaydırıcı sınırının ötesinde karikatür biçim (gönderilen örnekteki gibi uzun iri burun, büyük kulak, ağır kaş)
-N_E = heykel.heykel(g_e, r_e, burun=(3.3, 1.3, 1.0, 14), burun_ucu=0.0, yumru=1.1, kulak=1.5, kas_cikinti=0.006, yuz_uzun=1.1)
+N_E = heykel.heykel(g_e, r_e, burun=(2.2, 1.2, 1.0, 10), burun_ucu=0.0, yumru=0.7, kulak=1.4, kas_cikinti=0.005, yuz_uzun=1.08)
 N_K = heykel.heykel(g_k, r_k, burun=(1.5, 1.05, 1.0, 3), burun_ucu=0.0, yumru=0.35, kulak=1.15, dudak=0.003)
 # ten: dokunun lekeleri bastırılır, sıcak düz ton (doğrusal renk), gözenek kabartısı yok
 mh.yanak_isaretle(g_e, r_e); mh.yanak_isaretle(g_k, r_k)
 # mat ten (kil gibi, parlamaz): doku büyük ölçüde düz sıcak tona karışır
 ten_stilize(g_e, (0.56, 0.31, 0.2), duzle=0.65, puruz=0.62, yanak=0.4)
 ten_stilize(g_k, (0.76, 0.46, 0.33), duzle=0.65, puruz=0.58, yanak=0.5)
-heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 1.0, (0.18, 0.16, 0.17))
-heykel.burun_topu(g_e, r_e, N_E, 0.019); heykel.burun_topu(g_k, r_k, N_K, 0.0105)   # iri yuvarlak burun ucu
+heykel.sakal_isaretle(g_e, r_e, N_E); heykel.sakal_golgesi(g_e, 0.55, (0.3, 0.26, 0.26)); heykel.sakal_tel(g_e, r_e, N_E)
+heykel.burun_topu(g_e, r_e, N_E, 0.0155); heykel.burun_topu(g_k, r_k, N_K, 0.0105)   # iri yuvarlak burun ucu
 # saç (mat): Ferzende kıvırcık, Nesrîn topuz; kaşlar kalın; Ferzende'ye gür bıyık
 heykel.kivircik_kur(g_e, r_e, (0.03, 0.02, 0.014), adet=650)
 sac_kur(g_k, r_k, 'topuz', (0.045, 0.02, 0.012), tohum=2, adet=200)
@@ -389,7 +389,7 @@ def alan_isik(ad, konum, hedef, enerji, boyut, renk):
 # film ışığı bağlama: ana ve arka ışıklar YALNIZ kişileri aydınlatır (duvarda leke yok, arka plan yüzlerden koyu kalır)
 KISILER = bpy.data.collections.new('kisiler')
 for o in bpy.data.objects:
-    if o.type == 'MESH' and (o in (g_e, g_k) or o.parent in (r_e, r_k, g_e, g_k)): KISILER.objects.link(o)
+    if o.type in ('MESH', 'CURVES') and (o in (g_e, g_k) or o.parent in (r_e, r_k, g_e, g_k)): KISILER.objects.link(o)
 yaz('ışık bağlanan nesne', len(KISILER.objects))
 for lo_ in (alan_isik('ana', (-1.3, -1.25, 2.15), yO + Vector((0, 0, -0.15)), 95, 0.9, (1.0, 0.84, 0.68)),
             alan_isik('arkaE', (-1.15, 1.05, 1.95), yE, 35, 0.4, (1.0, 0.8, 0.6)),
@@ -522,6 +522,8 @@ for gor in ('AgX - Medium High Contrast', 'Medium High Contrast', 'AgX - Punchy'
     except Exception: pass
 sc.view_settings.exposure = 0.0
 r.use_persistent_data = True
+try: sc.cycles_curves.shape = 'THICK'; sc.cycles_curves.subdivisions = 2
+except Exception as e: yaz('saç eğrisi ayarı', e)
 yaz('sahne hazır', f'{time.time() - t0:.0f} sn')
 sureler, olcumler = {}, {}
 if not DIYALOG:

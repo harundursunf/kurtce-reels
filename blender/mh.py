@@ -480,11 +480,16 @@ def sac_kur(govde, rig, bicim, renk, tohum=1, adet=200):
                 if yer is None: continue
                 alan = lambda q, nn, s=s: Vector((s * 0.18, -0.3, -1.0)).normalized()
                 tutam(yer, nr, 0.085 + 0.015 * j, 0.0045, 0.0014, alan, adim=10, dalga=0.003, kabar=0.004)
-    tm = _serit_mesh(f'sacTutam_{govde.name}', seritler)
-    tm.materials.append(malz)
-    to = bpy.data.objects.new(f'sacTutam_{govde.name}', tm); _bagla(to, rig)
-    sub = to.modifiers.new('yum', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1
-    yaz('saç', govde.name, bicim, len(seritler), 'tutam', len(tm.vertices), 'köşe', f'kütle en kalın {enb * 1000:.0f} mm')
+    # tel tel: her kılavuz tutamın çevresine ince teller (kalın şerit yerine)
+    import tel
+    np_ = __import__('numpy')
+    kil = [(np_.array([list(v) for v in nok]), np_.array([list(v) for v in nor])) for nok, nor, gen, kal in seritler]
+    ana, topuz_, kacak = kil[:adet], kil[adet:adet + 22] if bicim == 'topuz' else [], kil[adet + 22:] if bicim == 'topuz' else []
+    teller = tel.cocuklar(ana, 115, 0.0075, toplama=0.3, kabarma=0.35, tohum=tohum)
+    teller += tel.cocuklar(topuz_, 95, 0.0065, toplama=0.35, kabarma=0.6, tohum=tohum + 1)
+    teller += tel.cocuklar(kacak, 28, 0.0016, toplama=0.5, kabarma=0.5, tohum=tohum + 2, dalga=0.0008)
+    to = tel.nesne(f'sacTel_{govde.name}', teller, 0.00028, 0.00008, tel.malzeme(f'sacTel_{govde.name}', 0.82, 0.45, 0.4), rig, 'head')
+    yaz('saç', govde.name, bicim, len(seritler), 'kılavuz', len(teller), 'tel', f'kütle en kalın {enb * 1000:.0f} mm')
     return taban, to
 
 def kas_kur(govde, rig, renk, kalin=1.0, tohum=3):
@@ -514,13 +519,32 @@ def kas_kur(govde, rig, renk, kalin=1.0, tohum=3):
             gen = [kalin * kat * (0.005 * (1 - i / (k - 1)) ** 0.7 + 0.0016) * rnd.uniform(0.9, 1.1) for i in range(k)]
             seritler.append((nok, nor, gen, [kalin * 0.0016] * k))
     if not seritler: yaz('kaş çizgisi çıkmadı', govde.name); return None
-    km = _serit_mesh(f'kas_{govde.name}', seritler)
-    km.materials.append(_sac_malz(f'kas_{govde.name}', renk, 0.82))
-    o = bpy.data.objects.new(f'kas_{govde.name}', km); _bagla_yakin(o, govde, rig, haric=('orbicularis',))
-    sub = o.modifiers.new('yum', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1
+    # tel tel kaş: kaş bandı içinde rastgele kökler, iç uçta yukarı, dışa doğru yatık kısa teller (deriye yakın)
+    import tel
+    np_ = __import__('numpy'); rng = np_.random.default_rng(tohum)
+    nesneler = []
+    for s, yan in ((1, 'L'), (-1, 'R')):
+        ana = [sr for sr in seritler[::3] if (sr[0][0].x - c.x) * s > 0]
+        if not ana: continue
+        nok, nor, gen, _ = ana[0]
+        P = np_.array([list(v) for v in nok]); NN = np_.array([list(v) for v in nor]); G = np_.array(gen) * 1.15
+        k = len(P); teller = []
+        for _ in range(int(950 * kalin)):
+            u = rng.random() ** 0.85 * (k - 1); i = int(min(k - 2, u)); f = u - i
+            m = P[i] * (1 - f) + P[i + 1] * f; n_ = NN[i] * (1 - f) + NN[i + 1] * f; n_ /= np_.linalg.norm(n_)
+            tg = P[i + 1] - P[i]; tg /= np_.linalg.norm(tg)
+            dik = np_.cross(n_, tg); dik /= np_.linalg.norm(dik)
+            if dik[2] < 0: dik = -dik
+            v = rng.uniform(-1, 1); kok = m + dik * v * (G[i] * (1 - f) + G[i + 1] * f) - n_ * 0.0003
+            ic = 1 - u / (k - 1)                                                   # iç uçta teller yukarı bakar
+            yon = tg * (0.85 - 0.6 * ic) + dik * (0.25 + 0.6 * ic) + rng.normal(0, 0.12, 3); yon /= np_.linalg.norm(yon)
+            uz = rng.uniform(0.006, 0.011) * kalin ** 0.3
+            teller.append(np_.array([kok + yon * uz * t + n_ * (0.0011 * math.sin(math.pi * t * 0.8) + 0.0003) for t in (0, 0.35, 0.7, 1.0)]))
+        nesneler.append(tel.nesne(f'kasTel_{govde.name}_{yan}', teller, 0.00016 * kalin ** 0.5, 0.00005,
+                                  tel.malzeme(f'kas_{govde.name}', 0.92, 0.35, 0.45), rig, f'oculi01.{yan}'))
     kart.hide_render = True; kart.hide_viewport = True
-    yaz('kaş', govde.name, len(seritler), 'şerit')
-    return o
+    yaz('kaş', govde.name, 'tel tel', len(nesneler), 'yan')
+    return nesneler
 
 # ───────────── canlandırma: göz kırpma, çene, kaş (kemiklerle; iskelet uzayı x ekseni) ─────────────
 def kirp(rig, oran, ust=24.0, alt=-5.0):

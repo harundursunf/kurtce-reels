@@ -5,7 +5,7 @@ import bpy, math, random
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-import mh
+import mh, tel
 from mh import yaz, guncelle
 
 def dinlenme_co(govde):
@@ -198,22 +198,21 @@ def biyik_kur(govde, rig, n, renk, gur=1.0, tohum=5):
                 nok.append(q); nor.append(nr.copy())
             gen = [0.0032 * (1 - 0.75 * (k / 6) ** 1.4) + 0.0006 for k in range(7)]
             seritler.append((nok, nor, gen, [0.0022] * 7))
-    me = mh._serit_mesh(f'biyik_{govde.name}', seritler)
-    me.materials.append(mh._sac_malz(f'biyik_{govde.name}', renk, 0.8, 0.0))
-    o = bpy.data.objects.new(f'biyik_{govde.name}', me); mh._bagla_yakin(o, govde, rig)
-    sub = o.modifiers.new('yum', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1
-    yaz('bıyık', govde.name, len(seritler), 'tutam')
+    kil = [(np.array([list(v) for v in nok]), np.array([list(v) for v in nor])) for nok, nor, gen, kal in seritler]
+    teller = tel.cocuklar(kil, 24, 0.0024, toplama=0.45, kabarma=0.7, tohum=tohum)
+    o = tel.nesne(f'biyikTel_{govde.name}', teller, 0.00022, 0.00006, tel.malzeme(f'biyik_{govde.name}', 0.9, 0.35, 0.45), rig, 'head')
+    yaz('bıyık', govde.name, len(seritler), 'kılavuz', len(teller), 'tel')
     return o
 
 def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
     """Kıvırcık mat saç: kafa derisinden kalın kütle + üstünde yuvarlanan sarmal bukleler (yüzeye yatık, iç içe)."""
     rnd = random.Random(tohum)
-    me, c, goz, cizgi = mh._deri_kes(govde, rig, 0.05, 0.018, -0.05, 0.002)   # alçak saç çizgisi
+    me, c, goz, cizgi = mh._deri_kes(govde, rig, 0.05, 0.004, -0.055, 0.002)   # alçak saç çizgisi, şakaklar kapalı
     def sinirla(x): return max(0.0, min(1.0, x))
     def kalinlik(q):
         kenar = 0.35 + 0.65 * sinirla((q.z - cizgi(q)) / 0.025)
         ust = sinirla((q.z - (goz + 0.04)) / 0.08)
-        return kenar * (0.01 + 0.022 * ust)
+        return kenar * (0.005 + 0.011 * ust)
     malz = mh._sac_malz(f'sac_{govde.name}', renk, 0.78, 0.0)
     bvh = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(p.vertices) for p in me.polygons])
     taban = bpy.data.objects.new(f'sacKutle_{govde.name}', me); me.materials.append(malz); mh._bagla(taban, rig)
@@ -248,10 +247,10 @@ def kivircik_kur(govde, rig, renk, adet=420, tohum=7):
         m = len(nok)
         seritler.append((nok, nor, [0.0058 * (1 - 0.55 * (k / (m - 1)) ** 2) + 0.001 for k in range(m)],
                          [0.0036 * (1 - 0.35 * (k / (m - 1)) ** 2) + 0.0008 for k in range(m)]))
-    tm = mh._serit_mesh(f'sacBukle_{govde.name}', seritler); tm.materials.append(malz)
-    to = bpy.data.objects.new(f'sacBukle_{govde.name}', tm); mh._bagla(to, rig)
-    s2 = to.modifiers.new('yum', 'SUBSURF'); s2.levels = 0; s2.render_levels = 1
-    yaz('kıvırcık saç', govde.name, len(seritler), 'bukle', f'kütle {enb * 1000:.0f} mm')
+    kil = [(np.array([list(v) for v in nok]), np.array([list(v) for v in nor])) for nok, nor, gen, kal in seritler]
+    teller = tel.cocuklar(kil, 19, 0.0026, toplama=0.25, kabarma=0.9, kisalma=0.1, tohum=tohum)
+    to = tel.nesne(f'sacTel_{govde.name}', teller, 0.00026, 0.0001, tel.malzeme(f'sacTel_{govde.name}', 0.9, 0.35, 0.45), rig, 'head')
+    yaz('kıvırcık saç', govde.name, len(seritler), 'bukle', len(teller), 'tel', f'kütle {enb * 1000:.0f} mm')
     return taban, to
 
 def burun_topu(govde, rig, n, R, bas_olcek=1.0):
@@ -277,3 +276,31 @@ def burun_topu(govde, rig, n, R, bas_olcek=1.0):
     m.use_transform = True; m.object = bos; m.vertex_group = 'burun_topu'
     yaz('burun topu', govde.name, f'R {R * 1000:.0f} mm', int((agirlik > 0.05).sum()), 'köşe', 'değiştiriciler', [x.type for x in govde.modifiers])
     return bos
+
+
+def sakal_tel(govde, rig, n, adet=16000, tohum=11):
+    """Kısa sakal telleri ('sakal' alanından, alana göre yoğun): ağız çizgisinin altındakiler çene kemiğine, üstündekiler kafaya
+    bağlı (ağız açılınca çenedeki sakal çeneyle iner). Kökler derinin 0,3 mm içinde, teller deriden dışa ve aşağı."""
+    co = dinlenme_co(govde)
+    w = np.empty(len(co), np.float32); govde.data.attributes['sakal'].data.foreach_get('value', w)
+    me = govde.data; me.calc_loop_triangles()
+    tri = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', tri); tri = tri.reshape(-1, 3)
+    A, B, C = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]
+    cr = np.cross(B - A, C - A); alan = np.linalg.norm(cr, axis=1) / 2
+    agirlik = alan * w[tri].mean(1)
+    if agirlik.sum() <= 0: yaz('sakal alanı boş'); return []
+    rng = np.random.default_rng(tohum)
+    sec = rng.choice(len(tri), size=adet, p=agirlik / agirlik.sum())
+    u, v = rng.random(adet), rng.random(adet); ters = u + v > 1; u[ters], v[ters] = 1 - u[ters], 1 - v[ters]
+    P = A[sec] + (B[sec] - A[sec]) * u[:, None] + (C[sec] - A[sec]) * v[:, None]
+    N = cr[sec] / np.maximum(np.linalg.norm(cr[sec], axis=1, keepdims=True), 1e-12)
+    N[((P - n['c']) * N).sum(1) < 0] *= -1                                     # dışa baksın
+    yon = N * 0.5 + np.array([0, 0, -0.5]) + rng.normal(0, 0.15, (adet, 3)); yon /= np.linalg.norm(yon, axis=1, keepdims=True)
+    uz = rng.uniform(0.0012, 0.0026, adet)
+    teller = [np.stack([p - nn * 0.0003, p + y * l * 0.5 + nn * 0.0002, p + y * l]) for p, nn, y, l in zip(P, N, yon, uz)]
+    ag = n['dudak'][2] - 0.012
+    alt = [t for t, p in zip(teller, P) if p[2] < ag]; ust = [t for t, p in zip(teller, P) if p[2] >= ag]
+    m = tel.malzeme(f'sakal_{govde.name}', 0.95, 0.3, 0.5)
+    o1 = tel.nesne(f'sakalTel_{govde.name}_cene', alt, 0.00009, 0.00004, m, rig, 'jaw')
+    o2 = tel.nesne(f'sakalTel_{govde.name}_ust', ust, 0.00009, 0.00004, m, rig, 'head')
+    return [o1, o2]
