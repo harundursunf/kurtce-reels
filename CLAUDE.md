@@ -139,6 +139,19 @@ kepenekli Miro, meşale, sis, ay; `--kamera genis,yakin,cark --ornek N --yuzde N
 **Ders:** ışık, sis, yansıma Blender'da belirgin iyi; ama koddan kurulan karakter ve yapılar yine kaba (Miro ilkel şekiller).
 Beğenilen Blender videolarının kalitesi hazır modellerden (Poly Haven, MakeHuman/MPFB, Mixamo) ve GPU'dan gelir.
 Bu bilgisayarda Blender çalıştırma izni verilmedi (`.blender/` indirildi, git dışı, kullanılmıyor).
+**Kullanıcı önerimi seçti (1. yol): Blender = model atölyesi, çizim three.js'te kalır.** Karakterler MakeHuman ile:
+`blender/insan.py` (bulutta, `node araclar/bulut.mjs blender blender/insan.py "--karakter miro --dolap hayir" 5.2.5 evet`):
+MPFB 2.0.18 + CC0 sistem varlıkları (önbellekli) → `KARAKTERLER` (phenotype, hedefler, ten/göz/kaş/kirpik/saç/kıyafet) → şekil
+anahtarları ve değiştiriciler işlenir, 1 kat inceltme → `<ad>.glb` (163 kemik: çene, göz kapağı `orbicularis03/04`, parmaklar),
+`dokular/`, `bilgi.json`, önizleme. `--dolap kiyafet|sac` seçenekleri yan yana çizer (`--glb hayir` ile hızlı). Varlık adları tam
+eşleşir (`male_` ≠ `female_`). Miro: 1,65 m, `young_caucasian_male` + three.js'te esmer çarpan, `short04` saç (kumun altına oturur),
+`eyebrow001`, `eyelashes01`, `male_casualsuit05` (ceket+gömlek+pantolon) + `shoes01`. Model `public/model/miro.glb` (21 MB, henüz git'te değil).
+three.js: `src/mh/MiroKarsilastirma.jsx` (`glbYukle`, `mhHazirla`: opak gövde, saça alfa kesme, **göz tek yüzlü sade malzeme**
+(GLB'nin iki yüzlüsünde göz kara çıkıyordu), kıyafet dokusu renk tonuna göre yeniden boyanır `yenidenBoya`, kum kafatasından
+ölçülüp kafa kemiğine bağlanır; `MIRO_GIYIM`), `src/mh/mhKisi.js` (Insan4 benzeri arayüz: `poz({sagIleri, sagYan, sagDirsek,
+sagTut, basX, basY, agiz, kirp, kas, govdeX})`, `yuru`, `avuc`). Kareler `ciktilar/mh/MH-Hepsi.png` (eski/yeni yüz ve boy),
+deneme klibi `ciktilar/mh/MH-Canli.mp4` (meşale kaldırma, tutma, kırpma, konuşma, baş çevirme). Kalan: meşale gölgesi basamaklı
+(gölge haritası 2048), yürüme denenmedi, aynı modelden birden çok kişi için `SkeletonUtils.clone`.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey

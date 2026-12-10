@@ -6,6 +6,8 @@ import { Derzi1, DERZI1_SURE } from './derzi/Bolum1.jsx';
 import { YAZI_STILLERI, YaziHepsi } from './stiller/YaziStilleri.jsx';
 import { KAPANISLAR, KapanisHepsi } from './stiller/Kapanislar.jsx';
 import { KarakterDeneme } from './derzi/KarakterDeneme.jsx';
+import { MHKarsilastirma, MH_CEKIMLER } from './mh/MiroKarsilastirma.jsx';
+import { MhCanli } from './mh/MhCanli.jsx';
 import { Derzi2, DERZI2_SURE } from './derzi/Bolum2.jsx';
 import { Derzi3, DERZI3_SURE } from './derzi/Bolum3.jsx';
 import { Derzi4, DERZI4_SURE } from './derzi/Bolum4.jsx';
@@ -86,5 +88,8 @@ export const Root = () => (
     <Composition id="Natirsim-Film-Yatay" component={NatirsimFilmYatay} durationInFrames={NSF_SURE} fps={30} width={1920} height={1080} />
     <Composition id="YT-DD-Kucukresim" component={DDKucukresim} durationInFrames={DD3_SURE} fps={30} width={1280} height={720} />
     <Composition id="Karakter-Deneme" component={KarakterDeneme} durationInFrames={30} fps={30} width={1080} height={1920} />
+    <Composition id="MH-Canli" component={MhCanli} durationInFrames={120} fps={30} width={1080} height={1920} />
+    <Composition id="MH-Canli-Genis" component={MhCanli} defaultProps={{ genis: true }} durationInFrames={120} fps={30} width={1080} height={1920} />
+    {MH_CEKIMLER.map((c) => <Composition key={`MH-${c}`} id={`MH-${c}`} component={MHKarsilastirma} defaultProps={{ cekim: c }} durationInFrames={30} fps={30} width={1080} height={1920} />)}
   </>
 );
