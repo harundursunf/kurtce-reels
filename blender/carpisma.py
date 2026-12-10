@@ -70,6 +70,31 @@ def ic_derinlik(noktalar, bvh, menzil=0.05):
             en = max(en, -s); yon += n * (-s)
     return en, (yon.normalized() if yon.length else yon)
 
+def kemik_parcalari(rig, onekler, yan=None):
+    """Seçilen kemiklerin dünya uzayındaki parçaları (baş, uç): ağın 'dışarı' yönü kemik ekseninden yüzeye doğrudur."""
+    guncelle(); A, B = [], []
+    for pb in rig.pose.bones:
+        if not pb.name.startswith(onekler) or (yan and not pb.name.endswith('.' + yan)): continue
+        A.append(list(rig.matrix_world @ pb.head)); B.append(list(rig.matrix_world @ pb.tail))
+    return np.array(A), np.array(B)
+
+def ic_derinlik_eksen(noktalar, bvh, A, B, menzil=0.05):
+    """Noktaların bir uzvun (bvh: uzvun deri + kıyafet üçgenleri) içine ne kadar girdiği. Dışarı yönü üçgen sırasından değil,
+    en yakın yüzey noktasının uzvun kemik ekseninden uzaklaşma yönünden alınır (ağ yönü ters/delik olsa da doğru)."""
+    en, yon = 0.0, Vector()
+    if bvh is None or not len(A): return en, yon
+    AB = B - A; ab2 = np.maximum((AB * AB).sum(1), 1e-12)
+    for p in noktalar:
+        p = Vector(p); loc, _, _, _ = bvh.find_nearest(p, menzil)
+        if loc is None: continue
+        l = np.array(loc); t = np.clip(((l - A) * AB).sum(1) / ab2, 0, 1); c = A + t[:, None] * AB
+        i = int(np.linalg.norm(l - c, axis=1).argmin()); dis = Vector(l - c[i])
+        if dis.length < 1e-6: continue
+        dn = dis.normalized(); s_ = (p - loc).dot(dn)
+        # nokta eksene yüzeyden daha yakınsa içeridedir
+        if s_ < -0.0004 and (p - Vector(c[i])).length < dis.length: en = max(en, -s_); yon += dn * (-s_)
+    return en, (yon.normalized() if yon.length else yon)
+
 def kutu_ic(co, o):
     """Kutu biçimli nesnenin (yerel sınır kutusu) içine giren köşeler: (maske, en yakın yüz 0..5 = -x +x -y +y -z +z, derinlik)."""
     Mi = np.array(o.matrix_world.inverted())
@@ -165,11 +190,17 @@ def bacak(rig, yan, k, ayak=-0.2):
 def _yerel_x(rig, co):
     Mi = np.array(rig.matrix_world.inverted()); return co @ Mi[0, :3] + Mi[0, 3]
 
-def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.3, tur=16):
+def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.22, tur=14):
     """Kişiyi engellerden ölçerek çıkarır: minder/sedir üst yüzüne giren → kaldır, yastık ön yüzüne giren → öne it,
     sedir ön yüzüne ya da yere giren bacak → baldırı öne aç. Sonra yerden yüksekte kalan ayağı indirir (girmeden)."""
     k = {'L': k0, 'R': k0}
     for y in k: bacak(rig, y, k[y])
+    on_y = float(np.array([list(v) for v in minder.bound_box])[:, 1].min() + minder.matrix_world.translation.y)
+    for _ in range(4):   # dizler minderin ön yüzünden en az 11 cm önde olsun (baldır serbest sarksın)
+        guncelle(); dz = max((rig.matrix_world @ rig.pose.bones[f'lowerleg01.{y}'].head).y for y in ('L', 'R'))
+        fazla = dz - (on_y - 0.11)
+        if fazla <= 0.002: break
+        rig.location.y -= fazla
     def olc():
         co, _ = kisi_ag(rig); yx = _yerel_x(rig, co); et = etiketle(rig, co)
         kalca = np.array([e.startswith(('pelvis', 'root', 'spine', 'upperleg01')) for e in et])
@@ -203,7 +234,7 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.3, tur=16):
         if kaldir >= 0.001: rig.location.z += min(kaldir, 0.05) + 0.002
         if it.length >= 0.001: rig.location += it + it.normalized() * 0.003
         for y in k:
-            if bac[y] >= 0.001: k[y] += 0.08; bacak(rig, y, k[y])
+            if bac[y] >= 0.001 and k[y] < 0.6: k[y] = min(0.6, k[y] + 0.06); bacak(rig, y, k[y])
         guncelle()
     # ayak havada kalmasın: baldırı dikleştir, girme olursa geri al
     zemin_ust = max(float(np.array([list(v) for v in z.bound_box])[:, 2].max() + z.matrix_world.translation.z) for z in zeminler)
@@ -223,31 +254,38 @@ def oturma_coz(rig, minder, sedir, yastiklar, zeminler, k0=0.3, tur=16):
     yaz('oturma', rig.name, rapor)
     return rapor
 
-# ───────────── el dizde: avuç dizin üstüne konur, kendi bacağına/kıyafetine girmez ─────────────
-def kendi_girisim(rig, yan):
+# ───────────── el uylukta: avuç uyluğun üst yüzüne konur (yukarıdan ışınla bulunur), bacağa/kıyafete girmez ─────────────
+BACAK = ('upperleg', 'lowerleg')
+def bacak_bvh(rig, yan):
     co, tr = kisi_ag(rig); et = etiketle(rig, co)
-    el = el_maskesi(et, yan); kol = kol_maskesi(et)
-    return ic_derinlik(co[el], bvh_yap(co, tr, ~kol)), co, et
+    m = np.array([e.startswith(BACAK) and e.endswith('.' + yan) for e in et])
+    return bvh_yap(co, tr, m), co, et
 
-def el_dize(rig, yan, kapa=0.18):
+def el_girisim(rig, yan, bacak_yan):
+    """Elin (yan) kendi bacağına (bacak_yan) girme derinliği, eksen tabanlı."""
+    bvh, co, et = bacak_bvh(rig, bacak_yan)
+    A, B = kemik_parcalari(rig, BACAK, bacak_yan)
+    return ic_derinlik_eksen(co[el_maskesi(et, yan)], bvh, A, B)
+
+def el_dize(rig, yan, kapa=0.18, oran=0.62):
     s = 1 if yan == 'L' else -1
     R = rig.matrix_world.to_3x3(); guncelle()
-    diz = (rig.matrix_world @ rig.pose.bones[f'upperleg01.{yan}'].head).lerp(rig.matrix_world @ rig.pose.bones[f'lowerleg01.{yan}'].head, 0.68)
-    co, _ = kisi_ag(rig)
-    yakin = co[np.linalg.norm(co - np.array(diz), axis=1) < 0.07]
-    ust_z = float(yakin[:, 2].max()) if len(yakin) else diz.z + 0.06
+    P = (rig.matrix_world @ rig.pose.bones[f'upperleg01.{yan}'].head).lerp(rig.matrix_world @ rig.pose.bones[f'lowerleg01.{yan}'].head, oran)
+    bvh, _, _ = bacak_bvh(rig, yan)
+    vur = bvh.ray_cast(P + Vector((0, 0, 0.3)), Vector((0, 0, -1)), 0.6) if bvh else (None,)
+    ust = vur[0] if vur and vur[0] is not None else P + Vector((0, 0, 0.07))
     ileri = (R @ Vector((0, -1, 0))); ileri.z = 0; ileri.normalize()
-    hedef = Vector((diz.x, diz.y, ust_z + 0.016)) - ileri * 0.015
-    f_t = (ileri + Vector((0, 0, -0.3))).normalized()
+    hedef = ust + Vector((0, 0, 0.013))
+    f_t = (ileri + Vector((0, 0, -0.15))).normalized()
     a_t = R @ Vector((-s, 0, 0))
     kutup = R @ Vector((s * 0.6, 0.4, -1))
     mh.el_kapa(rig, yan, kapa, 0.4)
     kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
     d = 0.0
     for _ in range(8):
-        (d, yon), _, _ = kendi_girisim(rig, yan)
-        if d < 0.0015: break
-        hedef += Vector((0, 0, 1)) * (d + 0.002)
-        el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
-    yaz('el dizde', rig.name, yan, f'girme {d * 1000:.1f} mm', f'hedefe {kalan * 1000:.1f} mm')
+        d, _ = el_girisim(rig, yan, yan)
+        if d < 0.0012: break
+        hedef += Vector((0, 0, 1)) * (d + 0.0015)
+        kalan = el_hedefle(rig, yan, hedef, f_t, a_t, kutup)
+    yaz('el uylukta', rig.name, yan, f'girme {d * 1000:.1f} mm', f'hedefe {kalan * 1000:.1f} mm', f'yüzeyden {(hedef - ust).length * 1000:.0f} mm')
     return d

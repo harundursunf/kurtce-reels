@@ -322,12 +322,14 @@ def sikis_uygula(M, h, kapa, e=1.0, bas_e=None, bas_k=None):
     dE = carpisma.el_hedefle(r_e, 'R', *hE, KUTUP_E); dK = carpisma.el_hedefle(r_k, 'R', *hK, KUTUP_K)
     if kapa: el_kapa(r_e, 'R', kapa, 0.6); el_kapa(r_k, 'R', kapa, 0.6)
     return dE, dK
+EL_KEMIK = ('wrist', 'metacarpal', 'finger')
 def el_el():
-    """İki sağ elin birbirine girme derinliği (iki yönde) ve en yakın uzaklık (temas)."""
+    """İki sağ elin birbirine girme derinliği (iki yönde, kemik eksenine göre) ve en yakın uzaklık (temas)."""
     coE, trE = carpisma.kisi_ag(r_e); elE = carpisma.el_maskesi(carpisma.etiketle(r_e, coE), 'R')
     coK, trK = carpisma.kisi_ag(r_k); elK = carpisma.el_maskesi(carpisma.etiketle(r_k, coK), 'R')
     bE, bK = carpisma.bvh_yap(coE, trE, elE), carpisma.bvh_yap(coK, trK, elK)
-    d1, _ = carpisma.ic_derinlik(coE[elE], bK, 0.08); d2, _ = carpisma.ic_derinlik(coK[elK], bE, 0.08)
+    d1, _ = carpisma.ic_derinlik_eksen(coE[elE], bK, *carpisma.kemik_parcalari(r_k, EL_KEMIK, 'R'))
+    d2, _ = carpisma.ic_derinlik_eksen(coK[elK], bE, *carpisma.kemik_parcalari(r_e, EL_KEMIK, 'R'))
     yak = min([(bK.find_nearest(Vector(p), 0.2)[3] or 1.0) for p in coE[elE][::5]] or [1.0]) if bK else 1.0
     return max(d1, d2), yak
 taban(); sikis_govde(1)
@@ -475,11 +477,12 @@ def olcum(t, sikis):
     """Bu karedeki içe geçmeler (mm): minder/sedir/yastık/zemin, eller (dizde ya da el sıkışmada)."""
     o = {}
     for r in (r_e, r_k):
-        co, _ = carpisma.kisi_ag(r); en = 0.0
-        for e in [MINDER, SEDIR] + YASTIKLAR + ZEMINLER:
-            ic, yuz, der = carpisma.kutu_ic(co, e)
-            if len(der): en = max(en, float(der.max()))
-        o[r.name] = round(en * 1000, 1)
+        co, _ = carpisma.kisi_ag(r); en = {}
+        for ad_, liste in (('minder', [MINDER]), ('sedir', [SEDIR]), ('yastik', YASTIKLAR), ('zemin', ZEMINLER)):
+            for e in liste:
+                ic, yuz, der = carpisma.kutu_ic(co, e)
+                if len(der): en[ad_] = max(en.get(ad_, 0), round(float(der.max()) * 1000, 1))
+        o[r.name] = en
     if sikis > 0.5: d, yak = el_el(); o['el_el'] = round(d * 1000, 2); o['el_bosluk'] = round(yak * 1000, 2)
     return o
 
