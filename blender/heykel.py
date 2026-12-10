@@ -82,7 +82,11 @@ def heykel(govde, rig, burun=(1.0, 1.0, 1.0, 0.0), burun_ucu=0.0, kulak=1.0, kas
         etki = _yumusak((burun_ucu * 2.3 - r) / (burun_ucu * 1.3)) * w * (yeni[:, 2] > n['alt'][2] - 0.002)
         hedef = merkez + (yeni - merkez) / np.maximum(r[:, None], 1e-6) * burun_ucu
         disari = (r < burun_ucu) | (yeni[:, 1] < merkez[1])                 # topun içi dışa, öndeki sivrilik içe
-        yeni += ((hedef - yeni) * (etki * disari)[:, None])
+        oteleme = (hedef - yeni) * (etki * disari)[:, None]
+        yaz('burun ucu', govde.name, 'uç', [round(float(x), 3) for x in uc2], 'merkez', [round(float(x), 3) for x in merkez],
+            'etkilenen', int((etki * disari > 0.3).sum()), 'en çok', f'{float(np.linalg.norm(oteleme, axis=1).max()) * 1000:.1f} mm',
+            'z eşiği', round(float(n['alt'][2] - 0.002), 3), 'w>0.3', int(sec.sum()))
+        yeni += oteleme
     # kulaklar: kök çevresinde büyüt, biraz dışa aç
     for yan, k in n['kulak'].items():
         s = 1 if yan == 'L' else -1
