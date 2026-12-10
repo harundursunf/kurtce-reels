@@ -4,7 +4,8 @@
 //   node araclar/bulut.mjs durum            → son çalıştırma ve işlerin durumu
 //   node araclar/bulut.mjs bekle            → bitene kadar 30 sn'de bir yoklar, iş durumlarını yazar
 //   node araclar/bulut.mjs indir [hedef=ciktilar]  → son başarılı çalıştırmanın "video" çıktısını indirir, açar
-//   node araclar/bulut.mjs blender [betik] ["args"] [sürüm] [mpfb]  → Blender çizimi (blender.yml); kareler [hedef] [çalıştırma no] → PNG'leri indirir
+//   node araclar/bulut.mjs blender [betik] ["args"] [sürüm] [mpfb] [parca=1] [fps=24]  → Blender çizimi (blender.yml, parça parça paralel);
+//   kareler [hedef] [çalıştırma no] → PNG'leri (ve klip.mp4'ü) indirir
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, renameSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -45,13 +46,13 @@ if (komut === 'baslat') {
     await bekle(30000);
   }
 } else if (komut === 'blender') {
-  const [betik = 'blender/degirmen.py', args = '--kamera genis,yakin --ornek 128', surum = '5.2.5', mpfb = 'hayir'] = arg;
-  await ist('/actions/workflows/blender.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { betik, args, surum, mpfb } }) });
-  console.log(`başlatıldı: Blender ${surum} · ${betik} ${args}${mpfb === 'evet' ? ' · MakeHuman' : ''}`);
+  const [betik = 'blender/degirmen.py', args = '--kamera genis,yakin --ornek 128', surum = '5.2.5', mpfb = 'hayir', parca = '1', fps = '24'] = arg;
+  await ist('/actions/workflows/blender.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { betik, args, surum, mpfb, parca, fps } }) });
+  console.log(`başlatıldı: Blender ${surum} · ${betik} ${args}${mpfb === 'evet' ? ' · MakeHuman' : ''} · ${parca} parça`);
 } else if (komut === 'kareler') {
   // node araclar/bulut.mjs kareler [hedef=ciktilar/blender] → son başarılı Blender çalıştırmasının PNG'lerini açar
   const hedef = join(kok, arg[0] || 'ciktilar/blender');
-  const kosular = (await (await ist('/actions/workflows/blender.yml/runs?per_page=20&status=success')).json()).workflow_runs;
+  const kosular = (await (await ist('/actions/workflows/blender.yml/runs?per_page=20&status=completed')).json()).workflow_runs;
   const c = arg[1] ? kosular.find((x) => String(x.run_number) === String(arg[1])) : kosular[0];
   const a = (await (await ist(`/actions/runs/${c.id}/artifacts`)).json()).artifacts.find((x) => x.name === 'blender');
   if (!a) { console.error('blender çıktısı yok'); process.exit(1); }

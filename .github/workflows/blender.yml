@@ -1,6 +1,7 @@
 # Blender ile çizim GitHub sunucusunda: betik sahneyi koddan kurar, Cycles (işlemci, 4 çekirdek) ile çizer.
-# Çıktı "blender" adlı ek olarak yüklenir (PNG'ler + sureler.json), 7 gün saklanır.
-# Başlatmak: node araclar/bulut.mjs blender <betik> "<argümanlar>" [sürüm] [mpfb: evet|hayir]
+# Çıktı "blender" adlı ek olarak yüklenir (PNG'ler + sureler-N.json, kareler varsa klip.mp4), 7 gün saklanır.
+# Başlatmak: node araclar/bulut.mjs blender <betik> "<argümanlar>" [sürüm] [mpfb: evet|hayir] [parca=1] [fps=24]
+# parca=N: N sunucu paralel çizer, betiğe --parca i/N verilir (betik kendi payını seçer); "birlestir" kare_*.png'leri videoya çevirir.
 # mpfb=evet: MakeHuman eklentisi ve CC0 sistem varlıkları (ten, saç, kaş, kıyafet) önbellekten kurulur; betiğe --varlik <zip> eklenir.
 name: blender
 on:
@@ -10,9 +11,23 @@ on:
       args: { description: 'Betik argümanları', required: true, default: '--kamera genis,yakin --ornek 128' }
       surum: { description: 'Blender sürümü', required: true, default: '5.2.5' }
       mpfb: { description: 'MakeHuman (MPFB 2.0.18 + CC0 sistem varlıkları) kurulsun mu (evet/hayir)', required: true, default: 'hayir' }
+      parca: { description: 'Paralel sunucu sayısı', required: true, default: '1' }
+      fps: { description: 'Kareler videoya çevrilirken saniyedeki kare', required: true, default: '24' }
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      liste: ${{ steps.p.outputs.liste }}
+    steps:
+      - id: p
+        run: echo "liste=$(python3 -c 'import sys,json;print(json.dumps(list(range(int(sys.argv[1])))))' '${{ inputs.parca }}')" >> "$GITHUB_OUTPUT"
   ciz:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(needs.plan.outputs.liste) }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
@@ -57,9 +72,32 @@ jobs:
         run: |
           FS=--factory-startup
           if [ "$MPFB" = evet ]; then FS=; ARGS="$ARGS --varlik $HOME/mh/sistem.zip"; fi
-          xvfb-run -a -s '-screen 0 1280x1024x24' ~/blender/blender -b $FS --python-exit-code 1 -P "$BETIK" -- $ARGS --cikti out/blender 2>&1 \
+          xvfb-run -a -s '-screen 0 1280x1024x24' ~/blender/blender -b $FS --python-exit-code 1 -P "$BETIK" -- $ARGS --parca ${{ matrix.i }}/${{ inputs.parca }} --cikti out/blender 2>&1 \
             | grep --line-buffered -v -E '^Fra:.*\| (Sample|Rendering|Updating|Loading)'
           ls -la out/blender
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parca-${{ matrix.i }}
+          path: out/blender
+          retention-days: 1
+  birlestir:
+    needs: ciz
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parca-*
+          merge-multiple: true
+          path: out/blender
+      - name: Kareleri videoya çevir
+        run: |
+          ls out/blender | head -50
+          if ls out/blender/kare_*.png > /dev/null 2>&1; then
+            ffmpeg -hide_banner -loglevel error -y -framerate ${{ inputs.fps }} -i out/blender/kare_%04d.png \
+              -vf "scale=1080:-2:flags=lanczos" -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p out/blender/klip.mp4
+            ls -la out/blender/klip.mp4
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: blender
