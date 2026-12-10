@@ -153,6 +153,18 @@ sagTut, basX, basY, agiz, kirp, kas, govdeX})`, `yuru`, `avuc`). Kareler `ciktil
 deneme klibi `ciktilar/mh/MH-Canli.mp4` (meşale kaldırma, tutma, kırpma, konuşma, baş çevirme). Kalan: meşale gölgesi basamaklı
 (gölge haritası 2048), yürüme denenmedi, aynı modelden birden çok kişi için `SkeletonUtils.clone`.
 
+## Stilize (Pixar benzeri) deneme · yeni hikâye için (kullanıcı, 2026-12-10)
+Kullanıcı bir Pixar tarzı görsel gösterdi: "yeni bir hikâyede yaparız; bir erkek bir kadın çiz, evde otursunlar, heykel gibi olmasın;
+gerekirse parça parça yaparız". Betik `blender/ev.py` (bulutta Cycles, `node araclar/bulut.mjs blender blender/ev.py "--kamera ikili,erkek,kadin
+--ornek 48 --yuzde 50" 5.2.5 evet`; yarım boy kare ~50 sn), ortak `blender/mh.py` (`kur`, `abart`: hedefler 1'in ötesi + `HS.refit`,
+`yonlendir/dondur/yerel` kemik pozu iskelet uzayında, `el_kapa`, `bak` (baş + gözler bir noktaya), `boya`, `boya_duz`). Kişiler:
+Ferzende (uzun yüz, büyük burun/kulak, yarı kısık gözler, yan gülümseme, el hareketi) ve Nesrin (iri göz, yuvarlak yüz, istikan tutar);
+ENHANCED_SSS ten, ifade birimleri (`mouth-corner-puller`, `eye-*-slit`, `eyebrows-*-up`), baş kemiği ×1,15. Mekân: sedir + minder,
+kilim (numpy ile çizilen desen), sini + istikan + çaydanlık, pencereden güneş (portal), kirişli tavan. Kareler `ciktilar/blender/ev3/`.
+**Ders (önemli):** MakeHuman gövdesi giysisizdir. Kıyafet adı tek dize verilince `bul` harflere bölüp yanlış eşleştirdi; kadın giysisiz
+çizildi (çıktı GitHub'dan ve diskten silindi). Artık `mh.kur` kıyafeti TAM adla arar, bulunamazsa ya da giydirilemezse çizim başlamadan durur.
+Kalan: saç (MakeHuman saçı kask gibi; stilize tutam saç koddan), canlandırma (göz kırpma, konuşma, jest), ışıkta daha fazla kontrast.
+
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
 608×1080 altyazılı video, arkada aynı görüntünün bulanık/karartılmış hâli, üstte saydam yan katman `DD-Film-Yan` n=1..3, sonda 10 sn
