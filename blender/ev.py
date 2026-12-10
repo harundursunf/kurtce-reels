@@ -100,6 +100,9 @@ for r, b in ((r_e, 1.1), (r_k, 1.18)):
     pb = r.pose.bones.get('head')
     if pb: pb.scale = (b, b, b)
 
+# köşe → kemik etiketleri dinlenme duruşunda (kollar gövdeden ayrıkken) bir kez çıkarılır; bütün içe geçme ölçümleri bunu kullanır
+mh.guncelle(); carpisma.etiketleri_kaydet(r_e); carpisma.etiketleri_kaydet(r_k)
+
 # ───────────────────────── pozlar (iskelet uzayı: x sol, -y ön, z yukarı) ─────────────────────────
 def oturt(r, bacak_ac=0.08):
     r['bacak_ac'] = bacak_ac; r['govde'] = (g_e if r == r_e else g_k).name
@@ -322,7 +325,8 @@ from mathutils.kdtree import KDTree as _KD
 _kd = _KD(len(_ck[::3]))
 for _i, _p in enumerate(_ck[::3]): _kd.insert(_p, _i)
 _kd.balance()
-RAPOR['kisiler_arasi_mm'] = round(min(_kd.find(_p)[2] for _p in _ce[::3]) * 1000, 1)
+_en = min(((_kd.find(_p)[2], _p) for _p in _ce[::3]), key=lambda a: a[0])
+RAPOR['kisiler_arasi_mm'] = round(_en[0] * 1000, 1); RAPOR['kisiler_arasi_yer'] = [round(float(v), 2) for v in _en[1]]
 yaz('yerleşim ve çarpışma', f'{time.time() - t0:.0f} sn', json.dumps(RAPOR, ensure_ascii=False))
 
 # ───────────────────────── diyalog verisi, oyun planı, çizilecek anlar ─────────────────────────

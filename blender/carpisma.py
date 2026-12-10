@@ -28,16 +28,32 @@ def ag(o):
     return co, tr
 
 DERI = {}
+ETIKET = {}        # nesne adı → köşe başına kemik adı, DİNLENME duruşunda (kollar gövdeden ayrıkken) çıkarılır
+SON_ETIKET = {}    # rig adı → son kisi_ag çağrısının birleşik etiketleri
+def etiketleri_kaydet(rig):
+    """Dinlenme duruşunda çağrılır. Pozda en yakın kemiğe bakmak yanıltır: el göğse gelince göğüs derisi 'ön kol' sayılır,
+    el uyluktayken pantolon 'el' sayılır. Köşe sırası pozdan bağımsız olduğu için etiketler bir kez çıkarılıp saklanır."""
+    for o in nesneler(rig):
+        co, _ = ag(o); ETIKET[o.name] = _etiketle(rig, co)
+    yaz('etiketler kaydedildi', rig.name, len([o for o in nesneler(rig)]), 'nesne')
 def kisi_ag(rig):
     """Kişinin bütün çarpışma ağları birleşik: köşeler, üçgenler (birleşik dizinle). DERI[rig.name]: köşe gövdeye (deriye) mi ait."""
-    cos, trs, deri, n = [], [], [], 0
+    cos, trs, deri, ets, n = [], [], [], [], 0
     for o in nesneler(rig):
         c, t = ag(o); cos.append(c); trs.append(t + n); n += len(c)
         deri.append(np.full(len(c), o.name.endswith('.body') or o.name == rig.get('govde', '')))
+        e = ETIKET.get(o.name); ets.append(e if e is not None and len(e) == len(c) else None)
     DERI[rig.name] = np.concatenate(deri)
+    SON_ETIKET[rig.name] = np.concatenate(ets) if all(e is not None for e in ets) else None
     return np.concatenate(cos), np.concatenate(trs)
 
 def etiketle(rig, co):
+    """Köşe etiketleri: dinlenme duruşunda saklananlar (varsa), yoksa o anki poza göre en yakın kemik."""
+    e = SON_ETIKET.get(rig.name)
+    if e is not None and len(e) == len(co): return e
+    return _etiketle(rig, co)
+
+def _etiketle(rig, co):
     """Her köşeye en yakın gövde kemiğinin adı (kemik parçalarına uzaklık, dünya uzayında)."""
     guncelle()
     ad, a, b = [], [], []
