@@ -14,6 +14,7 @@ VARLIK = sec('varlik', '')
 CIKTI = os.path.abspath(sec('cikti', 'out/blender'))
 DOLAP = sec('dolap', 'evet') == 'evet'
 ORNEK = int(sec('ornek', '48'))
+INCELT = int(sec('incelt', '1'))   # yüzey inceltme (subdivision) katı, GLB'ye işlenir
 os.makedirs(CIKTI, exist_ok=True)
 t0 = time.time()
 def yaz(*a): print('[insan]', *a, flush=True)
@@ -23,13 +24,13 @@ def yaz(*a): print('[insan]', *a, flush=True)
 KARAKTERLER = {
     'miro': dict(
         ad='Miro',
-        phenotype=dict(gender=1.0, age=0.27, muscle=0.42, weight=0.36, proportions=0.6, height=0.38, cupsize=0.5, firmness=0.5,
+        phenotype=dict(gender=1.0, age=0.3, muscle=0.45, weight=0.4, proportions=0.6, height=0.62, cupsize=0.5, firmness=0.5,
                        race=dict(caucasian=0.72, asian=0.08, african=0.2)),
         targets={'nose-hump-incr': 0.3, 'nose-scale-vert-incr': 0.15, 'eyebrows-angle-up': 0.25, 'eyebrows-trans-down': 0.15},
         skin=('young_caucasian_male', 'young_', 'male'),
         eyes=('high-poly', 'low-poly'), eyebrows=('eyebrow010', 'eyebrow001'), eyelashes=('eyelashes02', 'eyelashes01'),
         teeth=('teeth_base', 'teeth'), tongue=('tongue01', 'tongue'), hair=('short02', 'short'),
-        clothes=[('male_casualsuit01', 'male_casualsuit'), ('shoes06', 'shoes0')],
+        clothes=[('male_casualsuit05', 'male_casualsuit'), ('shoes01', 'shoes0')],
     ),
 }
 K = KARAKTERLER[KARAKTER]
@@ -68,10 +69,12 @@ VARLIKLAR = {alt: listele(alt, uz) for alt, uz in [('skins', '.mhmat'), ('eyes',
                                                      ('teeth', '.mhclo'), ('tongue', '.mhclo'), ('hair', '.mhclo'), ('clothes', '.mhclo'), ('proxymeshes', '.mhclo')]}
 for k, v in VARLIKLAR.items(): yaz(f'{k} ({len(v)}):', ' '.join(v))
 def bul(alt, tercih):
+    """Önce tam ad, sonra ad başı, en son içerme (male_ ≠ female_)."""
     l = VARLIKLAR[alt]
     for t in tercih:
-        for f in l:
-            if t in f: return f
+        for kosul in (lambda f: os.path.splitext(f)[0] == t, lambda f: f.startswith(t), lambda f: t in f):
+            for f in l:
+                if kosul(f): return f
     return l[0] if l else ''
 
 def insan_kur(k, kiyafet=None, ad=None):
@@ -89,7 +92,7 @@ def insan_kur(k, kiyafet=None, ad=None):
     hi['clothes_material_type'] = 'MAKESKIN'
     hi['name'] = ad or k['ad']
     ayar = HS.get_default_deserialization_settings()
-    ayar.update(subdiv_levels=0, material_instances='NEVER', load_clothes=True)
+    ayar.update(subdiv_levels=INCELT, material_instances='NEVER', load_clothes=True)
     yaz('kuruluyor:', json.dumps({x: hi[x] for x in ('eyes', 'eyebrows', 'eyelashes', 'teeth', 'tongue', 'hair', 'clothes', 'skin_mhmat')}))
     govde = HS.deserialize_from_dict(hi, ayar)
     iskelet = govde.parent if govde.parent and govde.parent.type == 'ARMATURE' else None
@@ -107,6 +110,7 @@ def pisir(ob):
             bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
         for m in list(ob.modifiers):
             if m.type == 'ARMATURE': continue
+            if m.type == 'SUBSURF': m.levels = max(m.levels, m.render_levels)
             try: bpy.ops.object.modifier_apply(modifier=m.name)
             except Exception as e:
                 yaz('değiştirici uygulanamadı, siliniyor:', ob.name, m.name, e); ob.modifiers.remove(m)
@@ -200,8 +204,8 @@ for ad, kam in (('yuz', kamera('yuz', bas + Vector((0.28, -0.95, 0.02)), bas + V
 
 # ───────────── 5. dolap: aynı bedende sistem paketindeki erkek kıyafetleri ─────────────
 if DOLAP:
-    secenekler = [c for c in VARLIKLAR['clothes'] if c.startswith('male_')]
-    ayakkabi = [c for c in VARLIKLAR['clothes'] if c.startswith('shoes')][:1]
+    secenekler = [os.path.splitext(c)[0] for c in VARLIKLAR['clothes'] if c.startswith('male_')]
+    ayakkabi = [os.path.splitext(c)[0] for c in VARLIKLAR['clothes'] if c.startswith('shoes')][:1]
     for i, c in enumerate(secenekler):
         g, isk, _ = insan_kur(K, [(c,)] + [(a,) for a in ayakkabi], ad=f'dolap{i}')
         (isk or g).location.x = (i + 1) * 0.75
