@@ -163,7 +163,11 @@ ENHANCED_SSS ten, ifade birimleri (`mouth-corner-puller`, `eye-*-slit`, `eyebrow
 kilim (numpy ile çizilen desen), sini + istikan + çaydanlık, pencereden güneş (portal), kirişli tavan. Kareler `ciktilar/blender/ev3/`.
 **Ders (önemli):** MakeHuman gövdesi giysisizdir. Kıyafet adı tek dize verilince `bul` harflere bölüp yanlış eşleştirdi; kadın giysisiz
 çizildi (çıktı GitHub'dan ve diskten silindi). Artık `mh.kur` kıyafeti TAM adla arar, bulunamazsa ya da giydirilemezse çizim başlamadan durur.
-Kalan: saç (MakeHuman saçı kask gibi; stilize tutam saç koddan), canlandırma (göz kırpma, konuşma, jest), ışıkta daha fazla kontrast.
+**Saç ve ışık (kullanıcı istedi, aynı gün):** MakeHuman saçı yerine `mh.sac_kur(govde, rig, 'daginik'|'topuz', renk)`: kafa derisinden
+kesilen taban (saç çizgisi alında yüksek, yanda kulak üstü, ensede aşağı) + yüzeye sarılan kalın konik tutamlar (BVH ile yüzeye yatık),
+kafa kemiğine bağlı. Işık: sıcak yumuşak ana ışık yüzlere, iki arka ışık (sıcak/soğuk), çok hafif dolgu, kısık gök + güneş, koyu sıva.
+Son kareler `ciktilar/blender/ev6/ev-hepsi.png`. Kalan: Ferzende'nin yüzü hâlâ tekinsiz (soluk ten, göz), ten daha sıcak/pürüzsüz,
+tutamlar biraz "sosis" gibi (yassı tutam denenebilir), sonra canlandırma (kırpma, konuşma, jest) ve hareketli kısa klip.
 
 ## YouTube: Dengê Dayikê tek parça film (2026-12-07) · bu bilgisayarda, bulut kotası harcamadan
 3B bölümler yeniden çizilmez (~500 dk bulut olurdu): `node araclar/dd-film.mjs` yayın videolarını ffmpeg ile birleştirir (ortada dikey
