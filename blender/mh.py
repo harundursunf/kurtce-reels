@@ -85,8 +85,25 @@ def kur(k, ad, incelt=1):
                     if n.type == 'GROUP' and 'IrisMinorColor' in n.inputs:   # ayarları kendimiz de yazarız (soket sınıf adları sürüme göre değişebilir)
                         for ad_, v in k['goz'].items():
                             if ad_ in n.inputs: n.inputs[ad_].default_value = v
+                        _kornea_saydam(n.node_tree)
                         yaz('göz malzemesi', o.name, s.material.name, 'iris', list(n.inputs['IrisMajorColor'].default_value)[:3])
     return govde, rig
+
+def _kornea_saydam(gt):
+    """MPFB göz grubunda kornea katmanı kırılan camdır (Transmission 1): kırılan ışık (caustics) kapalıyken arkasındaki iris ve ak
+    ışık alamaz, göz kapkara çıkar. Kornea bölgesi kırılma yerine saydam (alpha 0) yapılır; parıltıyı irisin üstündeki cila (coat) verir."""
+    if gt.get('kornea_saydam'): return
+    p = next((x for x in gt.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+    if not p: yaz('göz grubunda principled yok'); return
+    tw = p.inputs['Transmission Weight']
+    if not tw.links: yaz('kornea bağı yok'); return
+    kaynak = tw.links[0].from_socket
+    gt.links.remove(tw.links[0]); tw.default_value = 0.0
+    if p.inputs['Alpha'].links: gt.links.remove(p.inputs['Alpha'].links[0])
+    ters = gt.nodes.new('ShaderNodeMath'); ters.operation = 'SUBTRACT'; ters.inputs[0].default_value = 1.0
+    gt.links.new(kaynak, ters.inputs[1]); gt.links.new(ters.outputs[0], p.inputs['Alpha'])
+    gt['kornea_saydam'] = True
+    yaz('kornea saydam yapıldı', gt.name)
 
 # ───────────── stilize ten: dokunun lekeleri bastırılır, sıcak düz bir tonla karışır, gözenek kabartısı kalkar ─────────────
 def ten_stilize(govde, ton, duzle=0.55, puruz=0.48, normal=0.2, sss=None):

@@ -22,8 +22,8 @@ sc = bpy.context.scene
 # ───────────────────────── kişiler ─────────────────────────
 # koyu kahve iri iris, sıcak ak (MPFB procedural_eyes); Pixar gözü: iris büyük, ak az
 GOZ_E = {'IrisMajorColor': [0.2, 0.085, 0.03, 1], 'IrisMinorColor': [0.07, 0.03, 0.012, 1], 'IrisSection4Color': [0.02, 0.01, 0.006, 1],
-         'IrisToEyeWhiteRelation': 0.47, 'PupilSize': 0.34, 'EyeWhiteColor': [0.92, 0.88, 0.85, 1], 'Clearcoat': 0.6}
-GOZ_K = dict(GOZ_E, IrisMajorColor=[0.3, 0.14, 0.045, 1], IrisMinorColor=[0.1, 0.045, 0.015, 1], IrisToEyeWhiteRelation=0.49)
+         'IrisToEyeWhiteRelation': 0.42, 'PupilSize': 0.34, 'EyeWhiteColor': [0.9, 0.86, 0.82, 1], 'Clearcoat': 1.0, 'Clearcoat Roughness': 0.02}
+GOZ_K = dict(GOZ_E, IrisMajorColor=[0.3, 0.14, 0.045, 1], IrisMinorColor=[0.1, 0.045, 0.015, 1], IrisToEyeWhiteRelation=0.44)
 ERKEK = dict(
     phenotype=dict(gender=1.0, age=0.5, muscle=0.45, weight=0.4, proportions=0.35, height=0.75, cupsize=0.5, firmness=0.5,
                    race=dict(caucasian=0.78, asian=0.08, african=0.14)),
