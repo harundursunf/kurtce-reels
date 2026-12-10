@@ -28,7 +28,7 @@ KARAKTERLER = {
                        race=dict(caucasian=0.72, asian=0.08, african=0.2)),
         targets={'nose-hump-incr': 0.3, 'nose-scale-vert-incr': 0.15, 'eyebrows-angle-up': 0.25, 'eyebrows-trans-down': 0.15},
         skin=('young_caucasian_male', 'young_', 'male'),
-        eyes=('high-poly', 'low-poly'), eyebrows=('eyebrow010', 'eyebrow001'), eyelashes=('eyelashes02', 'eyelashes01'),
+        eyes=('high-poly', 'low-poly'), eyebrows=('eyebrow001',), eyelashes=('eyelashes01',),
         teeth=('teeth_base', 'teeth'), tongue=('tongue01', 'tongue'), hair=('short02', 'short'),
         clothes=[('male_casualsuit05', 'male_casualsuit'), ('shoes01', 'shoes0')],
     ),
