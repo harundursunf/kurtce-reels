@@ -30,7 +30,7 @@ KARAKTERLER = {
         targets={'nose-hump-incr': 0.3, 'nose-scale-vert-incr': 0.15, 'eyebrows-angle-up': 0.25, 'eyebrows-trans-down': 0.15},
         skin=('young_caucasian_male', 'young_', 'male'),
         eyes=('high-poly', 'low-poly'), eyebrows=('eyebrow001',), eyelashes=('eyelashes01',),
-        teeth=('teeth_base', 'teeth'), tongue=('tongue01', 'tongue'), hair=('short02', 'short'),
+        teeth=('teeth_base', 'teeth'), tongue=('tongue01', 'tongue'), hair=('short04', 'short'),
         clothes=[('male_casualsuit05', 'male_casualsuit'), ('shoes01', 'shoes0')],
     ),
 }
@@ -234,7 +234,7 @@ if DOLAP == 'sac':   # saç seçenekleri: aynı yüz, önden ve yandan (iki sır
     n = len(saclar)
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 700, 100
     orta = Vector(((n - 1) * 0.45 / 2, 0, zmax - 0.15))
-    d = kamera('sackam', orta + Vector((0, -3.4, 0.05)), orta, 85)
+    d = kamera('sackam', orta + Vector((0, -5.2, 0.05)), orta, 85)
     genel = isik('genel', 'AREA', orta + Vector((0.8, -3, 1.5)), 300, (1, 0.92, 0.85), 3); bak(genel, orta)
     arka = isik('arka', 'AREA', orta + Vector((-1, 2, 1.5)), 150, (0.6, 0.7, 1.0), 3); bak(arka, orta)
     sc.camera = d; sc.cycles.samples = 24; sc.render.filepath = os.path.join(CIKTI, f'{KARAKTER}-saclar.png')
