@@ -68,10 +68,11 @@ def tara(govde, rig, bicim, renk_melanin=(0.9, 0.3), kilavuz=380, cocuk=110, toh
         yan_isareti = 1.0 if r.x >= 0 else -1.0
         faz = rnd.uniform(0, 6.28); faz2 = rnd.uniform(0, 6.28)
         if bicim == 'geri_dalgali':
-            akis = Vector((r.x * 0.35, 1.0, 0.25 * on - 0.25 * (1 - ust) - 0.6 * arka)).normalized()   # geriye; yanlar kulak üstünden geriye
-            uzun = (0.055 + 0.06 * ust + 0.03 * arka) * rnd.uniform(0.85, 1.15)
+            ense = _yum((goz + 0.02 - p.z) / 0.04)                                                     # kulak hizasının altı: ense
+            akis = Vector((r.x * 0.35, 1.0, 0.25 * on - 0.25 * (1 - ust) - 0.35 * arka)).normalized()  # geriye; yanlar kulak üstünden geriye
+            uzun = (0.05 + 0.06 * ust) * (1 - 0.45 * ense) * rnd.uniform(0.85, 1.15)                   # ensede kısa
             hacim = lambda s, u=ust: 0.004 + (0.007 + 0.024 * u) * _yum(s / 0.05)
-            dalga, dalga_boy, yercekimi = 0.0055, rnd.uniform(0.05, 0.07), 0.15 + 0.5 * arka
+            dalga, dalga_boy, yercekimi = 0.0055, rnd.uniform(0.05, 0.07), 0.12 + 0.2 * arka
         else:
             sol = r.x > ayrim - c.x                                                            # ayrımın solu sola, sağı sağa taranır
             akis = Vector((0.9 if sol else -0.9, 0.25 * arka - 0.1 + 0.45 * on, -0.6 + 0.3 * on)).normalized()   # öndekiler gözden uzağa, yana
@@ -87,6 +88,8 @@ def tara(govde, rig, bicim, renk_melanin=(0.9, 0.3), kilavuz=380, cocuk=110, toh
             n1 = _dis_normal(loc, n1, c) if loc is not None else nn
             yuzeyde = (akis - n1 * akis.dot(n1)); yuzeyde = yuzeyde.normalized() if yuzeyde.length > 1e-6 else akis
             hedef = (yuzeyde + Vector((0, 0, -1)) * (yercekimi * min(1.0, s / 0.05))).normalized()
+            if bicim == 'geri_dalgali' and k > adim - 5 and arka > 0.3:   # arkada uçlar yukarı-dışa kıvrılır
+                hedef = (hedef + Vector((0, 0.4, 0.9)) * arka).normalized()
             if bicim == 'kut_dalgali' and k > adim - 4:          # küt uçlar hafif içe kıvrılır
                 hedef = (hedef - (P[-1] - Vector((c.x, c.y, P[-1].z))).normalized() * 0.5).normalized()
             d = (d * 0.65 + hedef * 0.35).normalized()
